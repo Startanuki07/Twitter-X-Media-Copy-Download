@@ -9,7 +9,7 @@
 // @name:fr      Twitter / X — Copier & Télécharger les Médias
 // @name:ru      Twitter / X — Копирование и загрузка медиа
 // @namespace    https://greasyfork.org/en/users/1575945-star-tanuki07
-// @version      3.4.0.1
+// @version      3.4.1.0
 // @homepageURL  https://github.com/Startanuki07
 // @license      MIT
 // @author       Star_tanuki07
@@ -792,9 +792,11 @@ const _callPageFn = (fn, thisArg, args) => Reflect.apply(fn, thisArg, args);
             sp_dock_reset_pos:         'Reset Panel Position',
             sp_dock_reset_pos_desc:    'Restore panel to default coordinates (dock side kept)',
             sp_dock_reset_btn:         'Reset',
-            sp_disable_history:        'Disable Download History',
+            sp_disable_history:        'Download History',
             sp_disable_history_desc:   'Also disables the "already downloaded" badge and Group on Download. Existing records are kept; only new ones stop being saved. Text bookmarks are not affected.',
-            menu_disable_history:      '🚫 Disable Download History',
+            menu_disable_history:      '📋 Download History',
+            hist_badge_tip_on:         'Download history is ON — click to turn it off',
+            hist_badge_tip_off:        'Download history is OFF — click to turn it back on',
 
             sp_tip_change_lang:    "Change the script's interface language.",
             sp_tip_click_domain:   'Choose which domain the copy-link button links to.',
@@ -1147,9 +1149,11 @@ const _callPageFn = (fn, thisArg, args) => Reflect.apply(fn, thisArg, args);
             sp_dock_reset_pos:         '重置面板位置',
             sp_dock_reset_pos_desc:    '還原面板至預設座標（停靠側不變）',
             sp_dock_reset_btn:         '重置',
-            sp_disable_history:        '關閉下載紀錄',
+            sp_disable_history:        '下載紀錄開關',
             sp_disable_history_desc:   '同時停用「已下載」徽章與下載後分組功能。既有紀錄不受影響，僅從此刻起不再新增紀錄；文字書籤不受此設定影響。',
-            menu_disable_history:      '🚫 關閉下載紀錄',
+            menu_disable_history:      '📋 下載紀錄',
+            hist_badge_tip_on:         '下載紀錄已開啟 — 點擊關閉',
+            hist_badge_tip_off:        '下載紀錄已關閉 — 點擊重新開啟',
 
             sp_tip_change_lang:    '更改腳本的介面語言。',
             sp_tip_click_domain:   '選擇連結複製按鈕要連向哪個網域。',
@@ -1501,9 +1505,11 @@ const _callPageFn = (fn, thisArg, args) => Reflect.apply(fn, thisArg, args);
             sp_dock_reset_pos:         '重置面板位置',
             sp_dock_reset_pos_desc:    '还原面板至默认坐标（停靠侧不变）',
             sp_dock_reset_btn:         '重置',
-            sp_disable_history:        '关闭下载记录',
+            sp_disable_history:        '下载记录开关',
             sp_disable_history_desc:   '同时停用"已下载"徽章与下载后分组功能。现有记录不受影响，仅从此刻起不再新增记录；文字书签不受此设置影响。',
-            menu_disable_history:      '🚫 关闭下载记录',
+            menu_disable_history:      '📋 下载记录',
+            hist_badge_tip_on:         '下载记录已开启 — 点击关闭',
+            hist_badge_tip_off:        '下载记录已关闭 — 点击重新开启',
 
             sp_tip_change_lang:    '更改脚本的界面语言。',
             sp_tip_click_domain:   '选择链接复制按钮要链接到哪个域名。',
@@ -1855,9 +1861,11 @@ const _callPageFn = (fn, thisArg, args) => Reflect.apply(fn, thisArg, args);
             sp_dock_reset_pos:         'パネル位置をリセット',
             sp_dock_reset_pos_desc:    'パネルを初期座標に戻します（ドック側は維持）',
             sp_dock_reset_btn:         'リセット',
-            sp_disable_history:        'ダウンロード履歴を無効化',
+            sp_disable_history:        'ダウンロード履歴（オン/オフ）',
             sp_disable_history_desc:   '「ダウンロード済み」バッジとダウンロード後のグループ化も無効になります。既存の記録には影響しません。以後の新規記録のみ保存されなくなります。テキストブックマークへの影響はありません。',
-            menu_disable_history:      '🚫 ダウンロード履歴を無効化',
+            menu_disable_history:      '📋 ダウンロード履歴',
+            hist_badge_tip_on:         'ダウンロード履歴は有効です — クリックで無効化',
+            hist_badge_tip_off:        'ダウンロード履歴は無効です — クリックで再度有効化',
 
             sp_tip_change_lang:    'スクリプトの表示言語を変更します。',
             sp_tip_click_domain:   'リンクコピーボタンがリンクするドメインを選択します。',
@@ -2209,9 +2217,11 @@ const _callPageFn = (fn, thisArg, args) => Reflect.apply(fn, thisArg, args);
             sp_dock_reset_pos:         '패널 위치 재설정',
             sp_dock_reset_pos_desc:    '패널을 기본 좌표로 복원합니다 (도크 방향은 유지)',
             sp_dock_reset_btn:         '초기화',
-            sp_disable_history:        '다운로드 기록 끄기',
+            sp_disable_history:        '다운로드 기록 켜기/끄기',
             sp_disable_history_desc:   '"다운로드됨" 배지와 다운로드 후 그룹화 기능도 함께 비활성화됩니다. 기존 기록은 영향을 받지 않으며, 이 시점부터 새 기록만 저장되지 않습니다. 텍스트 북마크에는 영향을 주지 않습니다.',
-            menu_disable_history:      '🚫 다운로드 기록 끄기',
+            menu_disable_history:      '📋 다운로드 기록',
+            hist_badge_tip_on:         '다운로드 기록이 켜져 있습니다 — 클릭하여 끄기',
+            hist_badge_tip_off:        '다운로드 기록이 꺼져 있습니다 — 클릭하여 다시 켜기',
 
             sp_tip_change_lang:    '스크립트의 인터페이스 언어를 변경합니다.',
             sp_tip_click_domain:   '링크 복사 버튼이 연결할 도메인을 선택합니다.',
@@ -2563,9 +2573,11 @@ const _callPageFn = (fn, thisArg, args) => Reflect.apply(fn, thisArg, args);
             sp_dock_reset_pos:         'Restablecer posición del panel',
             sp_dock_reset_pos_desc:    'Restaura el panel a las coordenadas predeterminadas (mantiene el lado de anclaje)',
             sp_dock_reset_btn:         'Restablecer',
-            sp_disable_history:        'Desactivar historial de descargas',
+            sp_disable_history:        'Historial de descargas',
             sp_disable_history_desc:   'También desactiva la insignia de "ya descargado" y Group on Download. Los registros existentes no se ven afectados; solo se dejan de guardar los nuevos. Los marcadores de texto no se ven afectados.',
-            menu_disable_history:      '🚫 Desactivar historial de descargas',
+            menu_disable_history:      '📋 Historial de descargas',
+            hist_badge_tip_on:         'El historial de descargas está ACTIVADO — haz clic para desactivarlo',
+            hist_badge_tip_off:        'El historial de descargas está DESACTIVADO — haz clic para reactivarlo',
 
             sp_tip_change_lang:    'Cambia el idioma de la interfaz del script.',
             sp_tip_click_domain:   'Elige a qué dominio enlaza el botón de copiar enlace.',
@@ -2917,9 +2929,11 @@ const _callPageFn = (fn, thisArg, args) => Reflect.apply(fn, thisArg, args);
             sp_dock_reset_pos:         'Redefinir posição do painel',
             sp_dock_reset_pos_desc:    'Restaura o painel para as coordenadas padrão (lado de ancoragem mantido)',
             sp_dock_reset_btn:         'Redefinir',
-            sp_disable_history:        'Desativar histórico de downloads',
+            sp_disable_history:        'Histórico de downloads',
             sp_disable_history_desc:   'Também desativa o selo de "já baixado" e o Group on Download. Os registros existentes não são afetados; apenas novos registros deixam de ser salvos. Os marcadores de texto não são afetados.',
-            menu_disable_history:      '🚫 Desativar histórico de downloads',
+            menu_disable_history:      '📋 Histórico de downloads',
+            hist_badge_tip_on:         'O histórico de downloads está ATIVADO — clique para desativar',
+            hist_badge_tip_off:        'O histórico de downloads está DESATIVADO — clique para reativar',
 
             sp_tip_change_lang:    'Altera o idioma da interface do script.',
             sp_tip_click_domain:   'Escolha para qual domínio o botão de copiar link aponta.',
@@ -3271,9 +3285,11 @@ const _callPageFn = (fn, thisArg, args) => Reflect.apply(fn, thisArg, args);
             sp_dock_reset_pos:         'Réinitialiser la position du panneau',
             sp_dock_reset_pos_desc:    "Restaure le panneau aux coordonnées par défaut (côté d'ancrage conservé)",
             sp_dock_reset_btn:         'Réinitialiser',
-            sp_disable_history:        "Désactiver l'historique des téléchargements",
+            sp_disable_history:        "Historique des téléchargements",
             sp_disable_history_desc:   "Désactive aussi le badge « déjà téléchargé » et le regroupement après téléchargement. Les enregistrements existants ne sont pas affectés ; seuls les nouveaux ne seront plus enregistrés. Les signets texte ne sont pas concernés.",
-            menu_disable_history:      "🚫 Désactiver l'historique des téléchargements",
+            menu_disable_history:      "📋 Historique des téléchargements",
+            hist_badge_tip_on:         "L'historique des téléchargements est ACTIVÉ — cliquez pour le désactiver",
+            hist_badge_tip_off:        "L'historique des téléchargements est DÉSACTIVÉ — cliquez pour le réactiver",
 
             sp_tip_change_lang:    "Change la langue de l'interface du script.",
             sp_tip_click_domain:   'Choisissez le domaine vers lequel le bouton de copie de lien pointe.',
@@ -3625,9 +3641,11 @@ const _callPageFn = (fn, thisArg, args) => Reflect.apply(fn, thisArg, args);
             sp_dock_reset_pos:         'Сбросить позицию панели',
             sp_dock_reset_pos_desc:    'Восстанавливает панель в исходные координаты (сторона стыковки сохраняется)',
             sp_dock_reset_btn:         'Сбросить',
-            sp_disable_history:        'Отключить историю загрузок',
+            sp_disable_history:        'История загрузок',
             sp_disable_history_desc:   'Также отключает значок «уже загружено» и группировку после загрузки. Существующие записи не затрагиваются; перестают сохраняться только новые. Текстовые закладки не затрагиваются.',
-            menu_disable_history:      '🚫 Отключить историю загрузок',
+            menu_disable_history:      '📋 История загрузок',
+            hist_badge_tip_on:         'История загрузок ВКЛЮЧЕНА — нажмите, чтобы отключить',
+            hist_badge_tip_off:        'История загрузок ОТКЛЮЧЕНА — нажмите, чтобы включить снова',
 
             sp_tip_change_lang:    'Изменить язык интерфейса скрипта.',
             sp_tip_click_domain:   'Выберите домен, на который ведёт кнопка копирования ссылки.',
@@ -4665,14 +4683,16 @@ const _callPageFn = (fn, thisArg, args) => Reflect.apply(fn, thisArg, args);
             showHistoryPanel();
         }));
 
-        const _histDisabled = GM_getValue(KEY_DISABLE_HISTORY, false);
+        const _histOn = !GM_getValue(KEY_DISABLE_HISTORY, false);
         menuIds.push(GM_registerMenuCommand(
-            (T.menu_disable_history || '🚫 Disable Download History') + ` [${_histDisabled ? (T.status_on || 'On') : (T.status_off || 'Off')}]`,
+            (T.menu_disable_history || '📋 Download History') + ` [${_histOn ? (T.status_on || 'On') : (T.status_off || 'Off')}]`,
             () => {
-                const next = !GM_getValue(KEY_DISABLE_HISTORY, false);
-                GM_setValue(KEY_DISABLE_HISTORY, next);
-                showToast('🚫 ' + (T.menu_disable_history || 'Disable Download History') + ' → ' + (next ? (T.status_on || 'On') : (T.status_off || 'Off')));
+                const curHistOn  = !GM_getValue(KEY_DISABLE_HISTORY, false);
+                const nextHistOn = !curHistOn;
+                GM_setValue(KEY_DISABLE_HISTORY, !nextHistOn);
+                showToast('📋 ' + (T.menu_disable_history || 'Download History') + ' → ' + (nextHistOn ? (T.status_on || 'On') : (T.status_off || 'Off')));
                 registerMenus();
+                document.dispatchEvent(new CustomEvent('tm-disable-history-sync'));
             }
         ));
 
@@ -7234,7 +7254,7 @@ const _callPageFn = (fn, thisArg, args) => Reflect.apply(fn, thisArg, args);
                 return row;
             };
 
-            const makeSwitchRow = (label, getOn, onToggle, featureId = null) => {
+            const makeSwitchRow = (label, getOn, onToggle, featureId = null, syncEventName = null) => {
                 const row = document.createElement('div');
                 row.className = 'tm-sp-row tm-sp-switch-row';
                 const left = document.createElement('div');
@@ -7264,6 +7284,9 @@ const _callPageFn = (fn, thisArg, args) => Reflect.apply(fn, thisArg, args);
                     onToggle(!getOn());
                     _render();
                 });
+                if (syncEventName) {
+                    document.addEventListener(syncEventName, _render, { signal: _spClickAC.signal });
+                }
                 row.appendChild(sw);
                 return row;
             };
@@ -9475,13 +9498,16 @@ const _callPageFn = (fn, thisArg, args) => Reflect.apply(fn, thisArg, args);
             {
                 const _disableHistRow = makeSwitchRow(
                     T.sp_disable_history || 'Disable Download History',
-                    () => GM_getValue(KEY_DISABLE_HISTORY, false),
-                    (next) => {
+                    () => !GM_getValue(KEY_DISABLE_HISTORY, false),
+                    (nextHistOn) => {
+                        const next = !nextHistOn;
                         GM_setValue(KEY_DISABLE_HISTORY, next);
-                        showToast('🚫 ' + (T.sp_disable_history || 'Disable Download History') + ' → ' + (next ? (T.status_on || 'On') : (T.status_off || 'Off')));
+                        showToast('📋 ' + (T.menu_disable_history || 'Download History') + ' → ' + (nextHistOn ? (T.status_on || 'On') : (T.status_off || 'Off')));
                         registerMenus();
+                        document.dispatchEvent(new CustomEvent('tm-disable-history-sync'));
                     },
-                    'sp_disable_history'
+                    'sp_disable_history',
+                    'tm-disable-history-sync'
                 );
                 const _disableHistDesc = document.createElement('span');
                 _disableHistDesc.className = 'tm-sp-row-desc';
@@ -14174,6 +14200,26 @@ const _callPageFn = (fn, thisArg, args) => Reflect.apply(fn, thisArg, args);
                 color: ${dark ? '#e8c988' : '#3d3527'};
                 white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
             }
+            .tm-hist-badge { cursor: pointer; position: relative; }
+            .tm-hist-badge.is-hist-on .tm-hist-badge-icon,
+            .tm-hist-badge.is-hist-on .tm-hist-badge-text {
+                color: ${dark ? '#38bdf8' : '#3d3527'} !important;
+                text-shadow: ${dark ? '0 0 6px rgba(56,189,248,0.85), 0 0 14px rgba(56,189,248,0.45)' : 'none'};
+            }
+            .tm-hist-badge.is-hist-off .tm-hist-badge-icon,
+            .tm-hist-badge.is-hist-off .tm-hist-badge-text {
+                color: ${dark ? '#f87171' : '#8a3a35'} !important;
+                text-shadow: ${dark ? '0 0 6px rgba(248,113,113,0.8), 0 0 14px rgba(248,113,113,0.45)' : 'none'};
+            }
+            .tm-hist-badge-new-dot {
+                position: absolute; top: -2px; right: -2px;
+                width: 8px; height: 8px; border-radius: 50%;
+                background: #1d9bf0; pointer-events: none;
+                animation: tm-sp-new-pulse 1.8s ease-in-out infinite;
+            }
+            @media (prefers-reduced-motion: reduce) {
+                .tm-hist-badge-new-dot { animation: none; }
+            }
             .tm-hist-icon-btn {
                 width: 26px; height: 26px; border-radius: 6px; border: none;
                 background: transparent; cursor: pointer;
@@ -14988,13 +15034,40 @@ const _callPageFn = (fn, thisArg, args) => Reflect.apply(fn, thisArg, args);
 
         const titleText = document.createElement('span');
         titleText.className = 'tm-hist-badge-text';
-        titleText.textContent = 'History';
 
         const titleBadge = document.createElement('span');
         titleBadge.className = 'tm-hist-badge';
-        titleBadge.title = 'Download History';
         titleBadge.appendChild(titleIcon);
         titleBadge.appendChild(titleText);
+
+        let _histNewDot = null;
+        if (isFeatureNew('sp_disable_history')) {
+            _histNewDot = document.createElement('span');
+            _histNewDot.className = 'tm-hist-badge-new-dot';
+            titleBadge.appendChild(_histNewDot);
+        }
+
+        const _syncHistBadgeState = () => {
+            const disabled = GM_getValue(KEY_DISABLE_HISTORY, false);
+            titleText.textContent = disabled ? 'Hist OFF' : 'Hist ON';
+            titleBadge.classList.toggle('is-hist-on', !disabled);
+            titleBadge.classList.toggle('is-hist-off', disabled);
+            titleBadge.title = disabled
+                ? (T.hist_badge_tip_off || 'Download history is OFF — click to turn it back on')
+                : (T.hist_badge_tip_on  || 'Download history is ON — click to turn it off');
+        };
+        _syncHistBadgeState();
+        titleBadge.addEventListener('click', (e) => {
+            e.stopPropagation();
+            const next = !GM_getValue(KEY_DISABLE_HISTORY, false);
+            const nextHistOn = !next;
+            GM_setValue(KEY_DISABLE_HISTORY, next);
+            showToast('📋 ' + (T.menu_disable_history || 'Download History') + ' → ' + (nextHistOn ? (T.status_on || 'On') : (T.status_off || 'Off')));
+            _syncHistBadgeState();
+            registerMenus();
+            if (_histNewDot) { markFeatureSeen('sp_disable_history'); _histNewDot.remove(); _histNewDot = null; }
+            document.dispatchEvent(new CustomEvent('tm-disable-history-sync'));
+        });
 
         const titleEl = document.createElement('span');
         titleEl.className = 'tm-hist-title';
@@ -15807,6 +15880,8 @@ const _callPageFn = (fn, thisArg, args) => Reflect.apply(fn, thisArg, args);
             _panelAC.abort();
             if (_loadSentinelObserver) { _loadSentinelObserver.disconnect(); _loadSentinelObserver = null; }
         };
+
+        document.addEventListener('tm-disable-history-sync', _syncHistBadgeState, _acSignal);
 
         let _stopDrag = null;
         const _startMouseDrag = (onMove, onEnd) => {
@@ -17420,8 +17495,13 @@ const _callPageFn = (fn, thisArg, args) => Reflect.apply(fn, thisArg, args);
         });
 
         if (!results.length) {
-            document.querySelectorAll('li[id^="verticalGridItem-"]').forEach(li => {
-                const anchor = li.querySelector('a[href*="/status/"]');
+            let _gridSel = GRID_ITEM_SEL;
+            try {
+                if (!/\/media$/.test(location.pathname)) _gridSel = 'li[id^="verticalGridItem-"]';
+            } catch (_) {}
+            document.querySelectorAll(_gridSel).forEach(li => {
+                const anchor = li.querySelector('a[href*="/photo/"], a[href*="/video/"]')
+                    || li.querySelector('a[href*="/status/"]');
                 if (!anchor) return;
                 const href = anchor.getAttribute('href') || '';
                 const m = href.match(/^\/([^/]+)\/status\/(\d+)\/(photo|video)\/(\d+)/);
@@ -20844,6 +20924,9 @@ const _callPageFn = (fn, thisArg, args) => Reflect.apply(fn, thisArg, args);
     const GRID_BTN_CLASS = 'tm-grid-media-btn';
     const _processedGridItems = new WeakSet();
 
+    const GRID_ITEM_SEL = 'li[id^="verticalGridItem-"], div[role="listitem"]';
+    const GRID_ITEM_MARKER_CLASS = 'tm-grid-item-marker';
+
     if (!document.getElementById('tm-grid-btn-style')) {
         const _gridStyle = document.createElement('style');
         _gridStyle.id = 'tm-grid-btn-style';
@@ -20853,7 +20936,8 @@ const _callPageFn = (fn, thisArg, args) => Reflect.apply(fn, thisArg, args);
                 opacity: 0; transition: opacity 0.15s ease;
                 z-index: 2;
             }
-            li[id^="verticalGridItem-"]:hover .tm-grid-btn-layer { opacity: 1; }
+            li[id^="verticalGridItem-"]:hover .tm-grid-btn-layer,
+            .${GRID_ITEM_MARKER_CLASS}:hover .tm-grid-btn-layer { opacity: 1; }
             .${GRID_BTN_CLASS} {
                 position: absolute; width: 26px; height: 26px;
                 border-radius: 6px; border: none; pointer-events: auto;
@@ -20903,16 +20987,22 @@ const _callPageFn = (fn, thisArg, args) => Reflect.apply(fn, thisArg, args);
 
     insertGridMediaButtons = function () {
         if (!GM_getValue(KEY_GRID_MEDIA_BTN, true)) return;
+        let _sel = GRID_ITEM_SEL;
+        try {
+            if (!/\/media$/.test(location.pathname)) _sel = 'li[id^="verticalGridItem-"]';
+        } catch (_) {}
 
-        document.querySelectorAll('li[id^="verticalGridItem-"]').forEach(li => {
-            const anchor = li.querySelector('a[href*="/status/"]');
+        document.querySelectorAll(_sel).forEach(li => {
+            const anchor = li.querySelector('a[href*="/photo/"], a[href*="/video/"]')
+                || li.querySelector('a[href*="/status/"]');
             if (!anchor) return;
+            if (!li.classList.contains(GRID_ITEM_MARKER_CLASS)) li.classList.add(GRID_ITEM_MARKER_CLASS);
             const href = anchor.getAttribute('href') || '';
             let m = href.match(/^\/([^/]+)\/status\/(\d+)\/(photo|video)\/(\d+)/);
             let isCard = false;
             if (!m) {
                 const mc = href.match(/^\/([^/]+)\/status\/(\d+)\/?$/);
-                if (mc && anchor.querySelector('img[src*="/card_img/"]')) { m = mc; isCard = true; }
+                if (mc && li.querySelector('img[src*="/card_img/"]')) { m = mc; isCard = true; }
             }
             if (!m) {
                 if (li.dataset.tmGridHref) {
@@ -21455,6 +21545,8 @@ const _callPageFn = (fn, thisArg, args) => Reflect.apply(fn, thisArg, args);
     };
     _startScanInterval();
 
+    _scheduleNavScan();
     setTimeout(scanAndInsert, 1000);
+    setTimeout(scanAndInsert, 1800);
     }
 })();
