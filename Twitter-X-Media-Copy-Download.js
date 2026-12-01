@@ -9,7 +9,7 @@
 // @name:fr      Twitter / X — Copier & Télécharger les Médias
 // @name:ru      Twitter / X — Копирование и загрузка медиа
 // @namespace    https://greasyfork.org/en/users/1575945-star-tanuki07
-// @version      3.4.1.0
+// @version      3.4.1.5
 // @homepageURL  https://github.com/Startanuki07
 // @license      MIT
 // @author       Star_tanuki07
@@ -4701,6 +4701,9 @@ const _callPageFn = (fn, thisArg, args) => Reflect.apply(fn, thisArg, args);
     registerMenus();
 
     const _isTwitterDomain = ['twitter.com', 'x.com'].includes(location.hostname);
+
+    const GRID_ITEM_SEL_LEGACY = 'li[id^="verticalGridItem-"]';
+    const GRID_ITEM_SEL = GRID_ITEM_SEL_LEGACY + ', div[role="listitem"]';
 
     const THEME_PRESETS = {
         deep:  { bg: '#16202b', text: '#e7e9ea', sub: '#8b98a5' },
@@ -17497,7 +17500,7 @@ const _callPageFn = (fn, thisArg, args) => Reflect.apply(fn, thisArg, args);
         if (!results.length) {
             let _gridSel = GRID_ITEM_SEL;
             try {
-                if (!/\/media$/.test(location.pathname)) _gridSel = 'li[id^="verticalGridItem-"]';
+                if (!/\/media$/.test(location.pathname)) _gridSel = GRID_ITEM_SEL_LEGACY;
             } catch (_) {}
             document.querySelectorAll(_gridSel).forEach(li => {
                 const anchor = li.querySelector('a[href*="/photo/"], a[href*="/video/"]')
@@ -20924,7 +20927,6 @@ const _callPageFn = (fn, thisArg, args) => Reflect.apply(fn, thisArg, args);
     const GRID_BTN_CLASS = 'tm-grid-media-btn';
     const _processedGridItems = new WeakSet();
 
-    const GRID_ITEM_SEL = 'li[id^="verticalGridItem-"], div[role="listitem"]';
     const GRID_ITEM_MARKER_CLASS = 'tm-grid-item-marker';
 
     if (!document.getElementById('tm-grid-btn-style')) {
@@ -20989,7 +20991,7 @@ const _callPageFn = (fn, thisArg, args) => Reflect.apply(fn, thisArg, args);
         if (!GM_getValue(KEY_GRID_MEDIA_BTN, true)) return;
         let _sel = GRID_ITEM_SEL;
         try {
-            if (!/\/media$/.test(location.pathname)) _sel = 'li[id^="verticalGridItem-"]';
+            if (!/\/media$/.test(location.pathname)) _sel = GRID_ITEM_SEL_LEGACY;
         } catch (_) {}
 
         document.querySelectorAll(_sel).forEach(li => {
