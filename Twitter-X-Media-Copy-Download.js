@@ -9,7 +9,7 @@
 // @name:fr      Twitter / X — Copier & Télécharger les Médias
 // @name:ru      Twitter / X — Копирование и загрузка медиа
 // @namespace    https://greasyfork.org/en/users/1575945-star-tanuki07
-// @version      3.4.1.5
+// @version      3.4.1.6
 // @homepageURL  https://github.com/Startanuki07
 // @license      MIT
 // @author       Star_tanuki07
@@ -548,6 +548,13 @@ const _callPageFn = (fn, thisArg, args) => Reflect.apply(fn, thisArg, args);
             cfn_token_displayName_desc: 'Display name',
             cfn_token_date: '{date}',
             cfn_token_date_desc: 'Date',
+            cfn_token_year: '{year}',
+            cfn_token_year_desc: 'Year',
+            cfn_token_month: '{month}',
+            cfn_token_month_desc: 'Month',
+            cfn_token_day: '{day}',
+            cfn_token_day_desc: 'Day',
+            lb_img_failed: 'Image failed to load',
             cfn_token_id: '{id}',
             cfn_token_id_desc: 'Tweet ID',
             cfn_token_index: '{index}',
@@ -907,6 +914,13 @@ const _callPageFn = (fn, thisArg, args) => Reflect.apply(fn, thisArg, args);
             cfn_token_displayName_desc: '顯示名稱',
             cfn_token_date: '{date}',
             cfn_token_date_desc: '日期',
+            cfn_token_year: '{year}',
+            cfn_token_year_desc: '年',
+            cfn_token_month: '{month}',
+            cfn_token_month_desc: '月',
+            cfn_token_day: '{day}',
+            cfn_token_day_desc: '日',
+            lb_img_failed: '圖片載入失敗',
             cfn_token_id: '{id}',
             cfn_token_id_desc: '推文ID',
             cfn_token_index: '{index}',
@@ -1263,6 +1277,13 @@ const _callPageFn = (fn, thisArg, args) => Reflect.apply(fn, thisArg, args);
             cfn_token_displayName_desc: '显示名称',
             cfn_token_date: '{date}',
             cfn_token_date_desc: '日期',
+            cfn_token_year: '{year}',
+            cfn_token_year_desc: '年',
+            cfn_token_month: '{month}',
+            cfn_token_month_desc: '月',
+            cfn_token_day: '{day}',
+            cfn_token_day_desc: '日',
+            lb_img_failed: '图片加载失败',
             cfn_token_id: '{id}',
             cfn_token_id_desc: '推文ID',
             cfn_token_index: '{index}',
@@ -1619,6 +1640,13 @@ const _callPageFn = (fn, thisArg, args) => Reflect.apply(fn, thisArg, args);
             cfn_token_displayName_desc: '表示名',
             cfn_token_date: '{date}',
             cfn_token_date_desc: '日付',
+            cfn_token_year: '{year}',
+            cfn_token_year_desc: '年',
+            cfn_token_month: '{month}',
+            cfn_token_month_desc: '月',
+            cfn_token_day: '{day}',
+            cfn_token_day_desc: '日',
+            lb_img_failed: '画像の読み込みに失敗しました',
             cfn_token_id: '{id}',
             cfn_token_id_desc: 'ツイートID',
             cfn_token_index: '{index}',
@@ -1975,6 +2003,13 @@ const _callPageFn = (fn, thisArg, args) => Reflect.apply(fn, thisArg, args);
             cfn_token_displayName_desc: '표시 이름',
             cfn_token_date: '{date}',
             cfn_token_date_desc: '날짜',
+            cfn_token_year: '{year}',
+            cfn_token_year_desc: '연도',
+            cfn_token_month: '{month}',
+            cfn_token_month_desc: '월',
+            cfn_token_day: '{day}',
+            cfn_token_day_desc: '일',
+            lb_img_failed: '이미지를 불러오지 못했습니다',
             cfn_token_id: '{id}',
             cfn_token_id_desc: '트윗 ID',
             cfn_token_index: '{index}',
@@ -2331,6 +2366,13 @@ const _callPageFn = (fn, thisArg, args) => Reflect.apply(fn, thisArg, args);
             cfn_token_displayName_desc: 'Nombre',
             cfn_token_date: '{date}',
             cfn_token_date_desc: 'Fecha',
+            cfn_token_year: '{year}',
+            cfn_token_year_desc: 'Año',
+            cfn_token_month: '{month}',
+            cfn_token_month_desc: 'Mes',
+            cfn_token_day: '{day}',
+            cfn_token_day_desc: 'Día',
+            lb_img_failed: 'No se pudo cargar la imagen',
             cfn_token_id: '{id}',
             cfn_token_id_desc: 'ID del tuit',
             cfn_token_index: '{index}',
@@ -2687,6 +2729,13 @@ const _callPageFn = (fn, thisArg, args) => Reflect.apply(fn, thisArg, args);
             cfn_token_displayName_desc: 'Nome',
             cfn_token_date: '{date}',
             cfn_token_date_desc: 'Data',
+            cfn_token_year: '{year}',
+            cfn_token_year_desc: 'Ano',
+            cfn_token_month: '{month}',
+            cfn_token_month_desc: 'Mês',
+            cfn_token_day: '{day}',
+            cfn_token_day_desc: 'Dia',
+            lb_img_failed: 'Falha ao carregar a imagem',
             cfn_token_id: '{id}',
             cfn_token_id_desc: 'ID do tweet',
             cfn_token_index: '{index}',
@@ -3043,6 +3092,13 @@ const _callPageFn = (fn, thisArg, args) => Reflect.apply(fn, thisArg, args);
             cfn_token_displayName_desc: 'Nom affich\u00e9',
             cfn_token_date: '{date}',
             cfn_token_date_desc: 'Date',
+            cfn_token_year: '{year}',
+            cfn_token_year_desc: 'Année',
+            cfn_token_month: '{month}',
+            cfn_token_month_desc: 'Mois',
+            cfn_token_day: '{day}',
+            cfn_token_day_desc: 'Jour',
+            lb_img_failed: "Échec du chargement de l'image",
             cfn_token_id: '{id}',
             cfn_token_id_desc: 'ID du tweet',
             cfn_token_index: '{index}',
@@ -3399,6 +3455,13 @@ const _callPageFn = (fn, thisArg, args) => Reflect.apply(fn, thisArg, args);
             cfn_token_displayName_desc: 'Отображаемое имя',
             cfn_token_date: '{date}',
             cfn_token_date_desc: 'Дата',
+            cfn_token_year: '{year}',
+            cfn_token_year_desc: 'Год',
+            cfn_token_month: '{month}',
+            cfn_token_month_desc: 'Месяц',
+            cfn_token_day: '{day}',
+            cfn_token_day_desc: 'День',
+            lb_img_failed: 'Не удалось загрузить изображение',
             cfn_token_id: '{id}',
             cfn_token_id_desc: 'ID твита',
             cfn_token_index: '{index}',
@@ -8875,7 +8938,6 @@ const _callPageFn = (fn, thisArg, args) => Reflect.apply(fn, thisArg, args);
             grpGroups.append(labelColorRow);
 
             const _maskCfg        = _grpCfgRaw;
-            const _maskEnabled    = _maskCfg.fanMaskEnabled !== false;
             const _maskColorHex   = _maskCfg.fanMaskColor   || _getAutoFanMaskColor();
             const _maskAlpha      = Number(_maskCfg.fanMaskAlpha   ?? 0.45);
             const _maskSpanDeg    = Number(_maskCfg.fanMaskSpanDeg ?? 160);
@@ -13130,7 +13192,6 @@ const _callPageFn = (fn, thisArg, args) => Reflect.apply(fn, thisArg, args);
                 if (isCollapsed) return;
 
                 const sortedRecs = recs.slice().sort((a, b) => (b.ts || 0) - (a.ts || 0));
-                let _cbShiftDown = false;
                 sortedRecs.forEach(rec => {
                     const row = document.createElement('div');
                     row.className = 'tm-hist-row tm-text-author-item' + (selectedIds.has(rec.id) ? ' selected' : '');
@@ -13146,11 +13207,9 @@ const _callPageFn = (fn, thisArg, args) => Reflect.apply(fn, thisArg, args);
                             cb.type = 'checkbox';
                             cb.className = 'tm-hist-cb';
                             cb.checked = selectedIds.has(rec.id);
-                            cb.addEventListener('mousedown', e => { _cbShiftDown = e.shiftKey; });
                             cb.addEventListener('change', e => {
                                 e.stopPropagation();
                                 getToggleTextRowSel()(rec.id, row, cb);
-                                _cbShiftDown = false;
                             });
                             row.appendChild(cb);
                         } else {
@@ -13803,7 +13862,6 @@ const _callPageFn = (fn, thisArg, args) => Reflect.apply(fn, thisArg, args);
 
     function _createImportExportController(deps) {
         const { getRecords, btnExp, render, _invalidateRecordsCache } = deps;
-        let _expMenu = null;
 
         function _exportCSV() {
             const csvCell = v => {
@@ -13900,11 +13958,10 @@ const _callPageFn = (fn, thisArg, args) => Reflect.apply(fn, thisArg, args);
 
         function _showExpMenu() {
             const existing = document.getElementById('tm-exp-menu');
-            if (existing) { existing.remove(); _expMenu = null; return; }
+            if (existing) { existing.remove(); return; }
 
             const menu = document.createElement('div');
             menu.id = 'tm-exp-menu';
-            _expMenu = menu;
 
             const btnRect = btnExp.getBoundingClientRect();
             const menuWidth = 152;
@@ -13946,7 +14003,7 @@ const _callPageFn = (fn, thisArg, args) => Reflect.apply(fn, thisArg, args);
                 item.addEventListener('mouseout',  () => item.style.background = 'transparent');
                 item.addEventListener('click', (e) => {
                     e.stopPropagation();
-                    menu.remove(); _expMenu = null;
+                    menu.remove();
                     document.removeEventListener('click', closeMenu, true);
                     onClick();
                 });
@@ -13969,7 +14026,7 @@ const _callPageFn = (fn, thisArg, args) => Reflect.apply(fn, thisArg, args);
 
             const closeMenu = (e) => {
                 if (menu.contains(e.target) || e.target === btnExp) return;
-                menu.remove(); _expMenu = null;
+                menu.remove();
             };
             setTimeout(() => document.addEventListener('click', closeMenu, { capture: true, once: true }), 80);
         }
@@ -14045,7 +14102,6 @@ const _callPageFn = (fn, thisArg, args) => Reflect.apply(fn, thisArg, args);
         const collapsedGroups = new Set();
         let anchorIdx          = -1;
         let _navRecords        = [];
-        let _crossKeyHandlerRef = null;
         const _textAuthorCollapsed = new Set();
         const _textAuthorAutoCollapsedApplied = new Set();
         let _textAuthorScrollTarget = null;
@@ -14074,12 +14130,7 @@ const _callPageFn = (fn, thisArg, args) => Reflect.apply(fn, thisArg, args);
             getSearchDrop: () => _searchDrop,
             setQuery: (v) => { query = v; },
         });
-        const _loadSearchHist      = searchHistCtl.load;
-        const _saveSearchHist      = searchHistCtl.save;
         const _addSearchHist       = searchHistCtl.add;
-        const _getSortedHist       = searchHistCtl.getSorted;
-        const _buildSearchHistRow  = searchHistCtl.buildRow;
-        const _renderSearchDrop    = searchHistCtl.renderDrop;
         const _showSearchDrop      = searchHistCtl.show;
         const _hideSearchDrop      = searchHistCtl.hide;
 
@@ -15470,8 +15521,6 @@ const _callPageFn = (fn, thisArg, args) => Reflect.apply(fn, thisArg, args);
             setScrollTarget: (v) => { _textAuthorScrollTarget = v; },
             setViewMode: (v) => { viewMode = v; },
         });
-        const _getTextBmContentColor = textRenderer.getTextBmContentColor;
-        const _showTextPreview       = textRenderer.showTextPreview;
         const renderTextAuthorList   = textRenderer.renderAuthorList;
         const renderTextAuthorThumb  = textRenderer.renderAuthorThumb;
 
@@ -15479,10 +15528,7 @@ const _callPageFn = (fn, thisArg, args) => Reflect.apply(fn, thisArg, args);
             _openHistMediaLightbox,
             getNavRecords: () => _navRecords,
         });
-        const _getCrossNavNeighbor    = crossNavCtl.getNeighbor;
-        const _removeCrossNavButtons  = crossNavCtl.removeCrossNavButtons;
         const _injectHistCrossNav     = crossNavCtl.injectCrossNav;
-        const _buildCrossNavButtons   = crossNavCtl.buildCrossNavButtons;
 
         const mediaRenderer = _createMediaRenderer({
             body, selectedIds, collapsedGroups, dark, delSelBtn,
@@ -15496,13 +15542,8 @@ const _callPageFn = (fn, thisArg, args) => Reflect.apply(fn, thisArg, args);
         const renderList         = mediaRenderer.renderList;
         const renderThumb        = mediaRenderer.renderThumb;
         const _renderEmpty       = mediaRenderer.renderEmpty;
-        const _handleCheckbox    = mediaRenderer.handleCheckbox;
         const _toggleTextRowSel  = mediaRenderer.toggleTextRowSel;
         const _deleteOne         = mediaRenderer.deleteOne;
-        const _thumbUrl          = mediaRenderer.thumbUrl;
-        const _showZoom          = mediaRenderer.showZoom;
-        const _hideZoom          = mediaRenderer.hideZoom;
-        const _moveZoom          = mediaRenderer.moveZoom;
 
         function _openHistMediaLightbox(rec, startIdx, originEl) {
             const media = rec.mediaUrls && rec.mediaUrls.length > 0 ? rec.mediaUrls : null;
@@ -15702,9 +15743,6 @@ const _callPageFn = (fn, thisArg, args) => Reflect.apply(fn, thisArg, args);
         }
 
         const importExportCtl = _createImportExportController({ getRecords, btnExp, render, _invalidateRecordsCache });
-        const _exportCSV    = importExportCtl.exportCSV;
-        const _exportJSON   = importExportCtl.exportJSON;
-        const _importJSON   = importExportCtl.importJSON;
         const _showExpMenu  = importExportCtl.showExportMenu;
 
         function _mkIconBtn(svg, title) {
@@ -15940,12 +15978,10 @@ const _callPageFn = (fn, thisArg, args) => Reflect.apply(fn, thisArg, args);
         panel.addEventListener('click', e => e.stopPropagation());
 
         const _dockTabGeometry = dockCtl.dockTabGeometry;
-        const _buildDockTab    = dockCtl.buildDockTab;
         const _dock            = dockCtl.dock;
         const _peekOut         = dockCtl.peekOut;
         const _retract         = dockCtl.retract;
         const _exitDockMode    = dockCtl.exitDockMode;
-        const _forceResetDock  = dockCtl.forceResetDock;
 
         dockTriggerL.addEventListener('click', (e) => {
             e.stopPropagation();
