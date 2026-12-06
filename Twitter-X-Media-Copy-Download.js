@@ -9,7 +9,7 @@
 // @name:fr      Twitter / X — Copier & Télécharger les Médias
 // @name:ru      Twitter / X — Копирование и загрузка медиа
 // @namespace    https://greasyfork.org/en/users/1575945-star-tanuki07
-// @version      3.5.0.0
+// @version      3.5.0.2
 // @homepageURL  https://github.com/Startanuki07
 // @license      MIT
 // @author       Star_tanuki07
@@ -440,6 +440,8 @@ const _callPageFn = (fn, thisArg, args) => Reflect.apply(fn, thisArg, args);
     const KEY_AVATAR_MEDIA_BTN  = 'app_avatar_media_btn';
     const KEY_UNIFIED_MEDIA_TAB = 'app_unified_media_tab';
     const KEY_AVATAR_TO_UM      = 'app_avatar_to_um';
+    const KEY_UM_VIDEO_VOLUME   = 'app_um_video_volume';
+    const KEY_UM_VIDEO_MUTED    = 'app_um_video_muted';
     const KEY_APP_THEME         = 'app_theme';
     const KEY_THEME_SYNC        = 'app_theme_sync';
     const KEY_APP_THEME_HISTORY = 'app_theme_history';
@@ -22286,6 +22288,12 @@ const _callPageFn = (fn, thisArg, args) => Reflect.apply(fn, thisArg, args);
             vid.playsInline = true;
             vid.controls = true;
             vid.draggable = false;
+            vid.volume = Math.max(0, Math.min(1, parseFloat(GM_getValue(KEY_UM_VIDEO_VOLUME, '1')) || 1));
+            vid.muted = GM_getValue(KEY_UM_VIDEO_MUTED, true);
+            vid.addEventListener('volumechange', () => {
+                GM_setValue(KEY_UM_VIDEO_VOLUME, String(vid.volume));
+                GM_setValue(KEY_UM_VIDEO_MUTED, vid.muted);
+            });
             vid.play().catch(() => { vid.muted = true; vid.play().catch(() => {}); });
             ov.appendChild(vid);
         } else {
@@ -22397,8 +22405,10 @@ const _callPageFn = (fn, thisArg, args) => Reflect.apply(fn, thisArg, args);
                 if (e.clientY - r.top > r.height - 40) return;
             }
             e.preventDefault();
-            const _otherPinnedCount = _umPinnedFloats.size - (_umPinnedFloats.has(ov) ? 1 : 0);
-            if (_otherPinnedCount > 0) document.body.appendChild(ov);
+            if (_umPinnedFloats.has(ov)) {
+                const _otherPinnedCount = _umPinnedFloats.size - 1;
+                if (_otherPinnedCount > 0) document.body.appendChild(ov);
+            }
             _umDrag = {
                 ov, media, cell,
                 offsetX: e.clientX - (ov._umCurLeft ?? 0),
