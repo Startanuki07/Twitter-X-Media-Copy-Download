@@ -9,7 +9,7 @@
 // @name:fr      Twitter / X — Copier & Télécharger les Médias
 // @name:ru      Twitter / X — Копирование и загрузка медиа
 // @namespace    https://greasyfork.org/en/users/1575945-star-tanuki07
-// @version      3.4.1.6
+// @version      3.5.0.0
 // @homepageURL  https://github.com/Startanuki07
 // @license      MIT
 // @author       Star_tanuki07
@@ -157,6 +157,8 @@ const _callPageFn = (fn, thisArg, args) => Reflect.apply(fn, thisArg, args);
     let insertGridMediaButtons = null;
     let _processAvatarBatch = null;
     let insertAvatarMediaButtons = null;
+    let _umEnsureTab = null;
+    let _umCloseOverlay = null;
     let _tfRegistry = null;
     const _GROUP_LIST_TRIGGER_SVG = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="4" cy="6" r="1.4" fill="currentColor" stroke="none"/><line x1="9" y1="6" x2="21" y2="6"/><circle cx="4" cy="12" r="1.4" fill="currentColor" stroke="none"/><line x1="9" y1="12" x2="21" y2="12"/><circle cx="4" cy="18" r="1.4" fill="currentColor" stroke="none"/><line x1="9" y1="18" x2="21" y2="18"/></svg>';
     const StarPipState = {
@@ -436,6 +438,8 @@ const _callPageFn = (fn, thisArg, args) => Reflect.apply(fn, thisArg, args);
     const KEY_SCAN_INTERVAL     = 'app_scan_interval';
     const KEY_GRID_MEDIA_BTN    = 'app_grid_media_btn';
     const KEY_AVATAR_MEDIA_BTN  = 'app_avatar_media_btn';
+    const KEY_UNIFIED_MEDIA_TAB = 'app_unified_media_tab';
+    const KEY_AVATAR_TO_UM      = 'app_avatar_to_um';
     const KEY_APP_THEME         = 'app_theme';
     const KEY_THEME_SYNC        = 'app_theme_sync';
     const KEY_APP_THEME_HISTORY = 'app_theme_history';
@@ -443,7 +447,6 @@ const _callPageFn = (fn, thisArg, args) => Reflect.apply(fn, thisArg, args);
     const KEY_CUSTOM_THEME_COLORS  = 'app_custom_theme_colors';
 
     const KEY_TF_CSS_SIMPLIFY = 'app_tf_css_simplify';
-    const KEY_TF_FEED_PRUNE   = 'app_tf_feed_prune';
     const KEY_LEGACY_MEDIA_GRID = 'app_legacy_media_grid';
     const DEFAULT_LEGACY_GRID_CONFIRM_MSG =
         'Legacy Media Grid {state}.<br><br>' +
@@ -477,7 +480,6 @@ const _callPageFn = (fn, thisArg, args) => Reflect.apply(fn, thisArg, args);
         'click_mode_menu',
         'custom_media_actions',
         'pt_css_simplify',
-        'pt_feed_prune',
         'grid_media_btn',
         'avatar_media_btn',
         'custom_filename_toggle',
@@ -492,6 +494,7 @@ const _callPageFn = (fn, thisArg, args) => Reflect.apply(fn, thisArg, args);
         'menu_preview_lightbox',
         'lb_mosaic_overview',
         'sp_disable_history',
+        'unified_media_tab',
     ];
 
     if (GM_getValue(KEY_SEEN_FEATURES, null) === null) {
@@ -535,8 +538,22 @@ const _callPageFn = (fn, thisArg, args) => Reflect.apply(fn, thisArg, args);
             grid_menu_item_image: 'Image {n}',
             grid_menu_item_video: 'Video {n}',
             avatar_media_btn_tip: 'Go to /media page',
+            avatar_media_btn_um_tip: 'Open Media Wall',
             sp_avatar_media_btn_label: 'Avatar Media Shortcut',
             sp_avatar_media_btn_desc: 'Show a subtle badge on timeline avatars to open that user\'s /media page',
+            sp_avatar_to_um_label: 'Open Media Wall instead',
+            sp_avatar_to_um_disabled_tip: 'Enable Media Wall Tab first to use this option',
+            sp_avatar_to_um_on_tip: 'Clicking the avatar shortcut opens the Media Wall instead of the /media page',
+            sp_avatar_to_um_off_tip: 'Clicking the avatar shortcut goes to the /media page as usual',
+            sp_unified_media_tab_label: 'Media Wall Tab',
+            sp_unified_media_tab_desc: 'Where to see it: a new tab next to Posts/Replies/Reposts on any profile page — a full-screen, chronological mixed photo+video grid (restores the old "mosaic" /media layout). Experimental, off by default.',
+            unified_media_tab: 'Media Wall',
+            unified_media_loading: 'Loading…',
+            unified_media_load_error: 'Failed to load. Scroll to retry.',
+            unified_media_empty: 'No media posts found.',
+            unified_media_load_more: 'Load more',
+            unified_media_pin_recall_tip: 'Bring pinned media windows back into view',
+            unified_media_pin_close_tip: 'Close this pinned window',
             sp_custom_filename_label: 'Custom Filename',
             cfn_input_tip: 'Available tokens: {screenName} {displayName} {date} {id} {index} {ext} {origName} {text}\nNote: {ext} does not include the dot — write .{ext} if you need one. {origName} is the original Twitter CDN filename code (e.g. HP_yBXibUAA2-Qu), without extension, empty if unavailable. {text} is truncated but may still make filenames long.',
             cfn_preview_label: 'Preview',
@@ -710,8 +727,6 @@ const _callPageFn = (fn, thisArg, args) => Reflect.apply(fn, thisArg, args);
             pt_group_title:           '⚡ Performance Tweaks',
             pt_css_simplify_label:    'CSS Simplify',
             pt_css_simplify_desc:     'Remove blur/shadow/gradient globally',
-            pt_feed_prune_label:      'Feed Memory Limit',
-            pt_feed_prune_desc:       'Freeze off-screen tweets (>70 nodes)',
             
             sp_group_advanced:      '⚙ Advanced',
             sp_backup_settings:     '📤 Backup settings',
@@ -901,8 +916,22 @@ const _callPageFn = (fn, thisArg, args) => Reflect.apply(fn, thisArg, args);
             grid_menu_item_image: '圖片 {n}',
             grid_menu_item_video: '影片 {n}',
             avatar_media_btn_tip: '前往 /media 頁面',
+            avatar_media_btn_um_tip: '開啟媒體牆',
             sp_avatar_media_btn_label: '頭像媒體捷徑',
             sp_avatar_media_btn_desc: '在 timeline 頭像旁顯示低調徽章，點擊直達該使用者的 /media 頁面',
+            sp_avatar_to_um_label: '改為開啟媒體牆',
+            sp_avatar_to_um_disabled_tip: '請先開啟「Media Wall Tab」才能使用此選項',
+            sp_avatar_to_um_on_tip: '點擊頭像捷徑會開啟媒體牆，而非前往 /media 頁面',
+            sp_avatar_to_um_off_tip: '點擊頭像捷徑會照常前往 /media 頁面',
+            sp_unified_media_tab_label: '媒體牆分頁',
+            sp_unified_media_tab_desc: '在哪裡看得到：個人頁「貼文／回覆／轉發」分頁列旁新增一個分頁——全螢幕、依時間排序的圖片+影片混合格子（還原舊版「馬賽克」/media 排版）。實驗性功能，預設關閉。',
+            unified_media_tab: '媒體牆',
+            unified_media_loading: '載入中…',
+            unified_media_load_error: '載入失敗，捲動可重試',
+            unified_media_empty: '沒有找到媒體貼文',
+            unified_media_load_more: '載入更多',
+            unified_media_pin_recall_tip: '把釘選的浮動視窗尋回畫面內',
+            unified_media_pin_close_tip: '關閉這個釘選視窗',
             sp_custom_filename_label: '自訂檔名',
             cfn_input_tip: '可用 token：{screenName} {displayName} {date} {id} {index} {ext} {origName} {text}\n注意：{ext} 不含點號——若需要請自行寫成 .{ext}。{origName} 是原始 Twitter CDN 檔名代碼（例如 HP_yBXibUAA2-Qu），不含副檔名，若無法取得則為空。{text} 已截斷，但與其他 token 組合後仍可能產生過長的檔名。',
             cfn_preview_label: '預覽',
@@ -1077,8 +1106,6 @@ const _callPageFn = (fn, thisArg, args) => Reflect.apply(fn, thisArg, args);
             pt_group_title:           '⚡ 效能微調',
             pt_css_simplify_label:    '簡化樣式',
             pt_css_simplify_desc:     '全域移除模糊/陰影/漸層效果',
-            pt_feed_prune_label:      '動態消息記憶體限制',
-            pt_feed_prune_desc:       '凍結畫面外推文（超過 70 則）',
             sp_group_advanced:      '⚙ 進階設定',
             sp_backup_settings:     '📤 備份設定',
             sp_backup_btn:          '匯出 JSON',
@@ -1264,8 +1291,22 @@ const _callPageFn = (fn, thisArg, args) => Reflect.apply(fn, thisArg, args);
             grid_menu_item_image: '图片 {n}',
             grid_menu_item_video: '视频 {n}',
             avatar_media_btn_tip: '前往 /media 页面',
+            avatar_media_btn_um_tip: '打开媒体墙',
             sp_avatar_media_btn_label: '头像媒体快捷方式',
             sp_avatar_media_btn_desc: '在 timeline 头像旁显示低调徽章，点击直达该用户的 /media 页面',
+            sp_avatar_to_um_label: '改为打开媒体墙',
+            sp_avatar_to_um_disabled_tip: '请先打开「Media Wall Tab」才能使用此选项',
+            sp_avatar_to_um_on_tip: '点击头像快捷方式会打开媒体墙，而非前往 /media 页面',
+            sp_avatar_to_um_off_tip: '点击头像快捷方式会照常前往 /media 页面',
+            sp_unified_media_tab_label: '媒体墙分页',
+            sp_unified_media_tab_desc: '在哪里看得到：个人页「帖子／回复／转发」分页列旁新增一个分页——全屏、按时间排序的图片+视频混合格子（还原旧版「马赛克」/media 排版）。实验性功能，默认关闭。',
+            unified_media_tab: '媒体墙',
+            unified_media_loading: '加载中…',
+            unified_media_load_error: '加载失败，滚动可重试',
+            unified_media_empty: '没有找到媒体帖子',
+            unified_media_load_more: '加载更多',
+            unified_media_pin_recall_tip: '把固定的浮动窗口找回画面内',
+            unified_media_pin_close_tip: '关闭这个固定窗口',
             sp_custom_filename_label: '自定义文件名',
             cfn_input_tip: '可用 token：{screenName} {displayName} {date} {id} {index} {ext} {origName} {text}\n注意：{ext} 不含点号——如需要请自行写成 .{ext}。{origName} 是原始 Twitter CDN 文件名代码（例如 HP_yBXibUAA2-Qu），不含扩展名，若无法获取则为空。{text} 已截断，但与其他 token 组合后仍可能产生过长的文件名。',
             cfn_preview_label: '预览',
@@ -1440,8 +1481,6 @@ const _callPageFn = (fn, thisArg, args) => Reflect.apply(fn, thisArg, args);
             pt_group_title:           '⚡ 性能微调',
             pt_css_simplify_label:    '简化样式',
             pt_css_simplify_desc:     '全局移除模糊/阴影/渐变效果',
-            pt_feed_prune_label:      '动态消息内存限制',
-            pt_feed_prune_desc:       '冻结屏幕外推文（超过 70 条）',
             sp_group_advanced:      '⚙ 高级设置',
             sp_backup_settings:     '📤 备份设置',
             sp_backup_btn:          '导出 JSON',
@@ -1627,8 +1666,22 @@ const _callPageFn = (fn, thisArg, args) => Reflect.apply(fn, thisArg, args);
             grid_menu_item_image: '画像 {n}',
             grid_menu_item_video: '動画 {n}',
             avatar_media_btn_tip: '/media ページへ移動',
+            avatar_media_btn_um_tip: 'メディアウォールを開く',
             sp_avatar_media_btn_label: 'アバターメディアショートカット',
             sp_avatar_media_btn_desc: 'タイムラインのアバター横に控えめなバッジを表示し、そのユーザーの /media ページへ移動',
+            sp_avatar_to_um_label: '代わりにメディアウォールを開く',
+            sp_avatar_to_um_disabled_tip: 'このオプションを使うには先に「Media Wall Tab」を有効にしてください',
+            sp_avatar_to_um_on_tip: 'アバターショートカットをクリックすると /media ページではなくメディアウォールが開きます',
+            sp_avatar_to_um_off_tip: 'アバターショートカットをクリックすると通常どおり /media ページへ移動します',
+            sp_unified_media_tab_label: 'メディアウォールタブ',
+            sp_unified_media_tab_desc: '表示場所：プロフィールページの「ポスト／返信／リポスト」タブの隣に新しいタブを追加——時系列順の全画面、写真+動画混合グリッド（旧「モザイク」/media レイアウトを復元）。実験的機能、デフォルトでオフ。',
+            unified_media_tab: 'メディアウォール',
+            unified_media_loading: '読み込み中…',
+            unified_media_load_error: '読み込みに失敗しました。スクロールで再試行',
+            unified_media_empty: 'メディア投稿が見つかりません',
+            unified_media_load_more: 'もっと読み込む',
+            unified_media_pin_recall_tip: 'ピン留めしたウィンドウを画面内に戻す',
+            unified_media_pin_close_tip: 'このピン留めウィンドウを閉じる',
             sp_custom_filename_label: 'カスタムファイル名',
             cfn_input_tip: '使用可能なトークン：{screenName} {displayName} {date} {id} {index} {ext} {origName} {text}\n注：{ext} にはドットが含まれません——必要な場合は .{ext} と記述してください。{origName} は元の Twitter CDN ファイル名コード（例：HP_yBXibUAA2-Qu）で、拡張子を含まず、取得できない場合は空になります。{text} は切り詰められますが、他のトークンと組み合わせるとファイル名が長くなる場合があります。',
             cfn_preview_label: 'プレビュー',
@@ -1803,8 +1856,6 @@ const _callPageFn = (fn, thisArg, args) => Reflect.apply(fn, thisArg, args);
             pt_group_title:           '⚡ パフォーマンス調整',
             pt_css_simplify_label:    'スタイル簡略化',
             pt_css_simplify_desc:     'ぼかし/影/グラデーションを全体的に削除',
-            pt_feed_prune_label:      'フィードメモリ制限',
-            pt_feed_prune_desc:       '画面外のツイートを凍結（70件超）',
             sp_group_advanced:      '⚙ 詳細設定',
             sp_backup_settings:     '📤 設定バックアップ',
             sp_backup_btn:          'JSON 書き出し',
@@ -1990,8 +2041,22 @@ const _callPageFn = (fn, thisArg, args) => Reflect.apply(fn, thisArg, args);
             grid_menu_item_image: '이미지 {n}',
             grid_menu_item_video: '동영상 {n}',
             avatar_media_btn_tip: '/media 페이지로 이동',
+            avatar_media_btn_um_tip: '미디어 월 열기',
             sp_avatar_media_btn_label: '아바타 미디어 바로가기',
             sp_avatar_media_btn_desc: '타임라인 아바타 옆에 은은한 배지를 표시하여 해당 사용자의 /media 페이지로 이동',
+            sp_avatar_to_um_label: '대신 미디어 월 열기',
+            sp_avatar_to_um_disabled_tip: '이 옵션을 사용하려면 먼저 "Media Wall Tab"을 켜주세요',
+            sp_avatar_to_um_on_tip: '아바타 바로가기를 클릭하면 /media 페이지 대신 미디어 월이 열립니다',
+            sp_avatar_to_um_off_tip: '아바타 바로가기를 클릭하면 평소처럼 /media 페이지로 이동합니다',
+            sp_unified_media_tab_label: '미디어 월 탭',
+            sp_unified_media_tab_desc: '확인 위치: 프로필 페이지의 게시물/답글/리포스트 탭 옆에 새 탭 추가 — 시간순 전체 화면 사진+동영상 혼합 그리드(이전 "모자이크" /media 레이아웃 복원). 실험적 기능, 기본값 꺼짐.',
+            unified_media_tab: '미디어 월',
+            unified_media_loading: '불러오는 중…',
+            unified_media_load_error: '불러오기 실패. 스크롤하면 다시 시도합니다',
+            unified_media_empty: '미디어 게시물을 찾을 수 없습니다',
+            unified_media_load_more: '더 불러오기',
+            unified_media_pin_recall_tip: '고정된 창을 화면 안으로 가져오기',
+            unified_media_pin_close_tip: '이 고정된 창 닫기',
             sp_custom_filename_label: '사용자 지정 파일 이름',
             cfn_input_tip: '사용 가능한 토큰: {screenName} {displayName} {date} {id} {index} {ext} {origName} {text}\n참고: {ext}에는 점이 포함되지 않습니다——필요한 경우 직접 .{ext}로 작성하세요. {origName}은 원본 Twitter CDN 파일명 코드(예: HP_yBXibUAA2-Qu)이며 확장자를 포함하지 않고, 가져올 수 없는 경우 비어 있습니다. {text}는 잘리지만 다른 토큰과 결합하면 파일 이름이 너무 길어질 수 있습니다.',
             cfn_preview_label: '미리보기',
@@ -2166,8 +2231,6 @@ const _callPageFn = (fn, thisArg, args) => Reflect.apply(fn, thisArg, args);
             pt_group_title:           '⚡ 성능 조정',
             pt_css_simplify_label:    '스타일 단순화',
             pt_css_simplify_desc:     '블러/그림자/그라데이션 전역 제거',
-            pt_feed_prune_label:      '피드 메모리 제한',
-            pt_feed_prune_desc:       '화면 밖 트윗 동결 (70개 초과 시)',
             sp_group_advanced:      '⚙ 고급 설정',
             sp_backup_settings:     '📤 설정 백업',
             sp_backup_btn:          'JSON 내보내기',
@@ -2353,8 +2416,22 @@ const _callPageFn = (fn, thisArg, args) => Reflect.apply(fn, thisArg, args);
             grid_menu_item_image: 'Imagen {n}',
             grid_menu_item_video: 'Video {n}',
             avatar_media_btn_tip: 'Ir a la página /media',
+            avatar_media_btn_um_tip: 'Abrir el Muro de Medios',
             sp_avatar_media_btn_label: 'Atajo de Medios del Avatar',
             sp_avatar_media_btn_desc: 'Mostrar una insignia sutil junto a los avatares para abrir la página /media de ese usuario',
+            sp_avatar_to_um_label: 'Abrir el Muro de Medios en su lugar',
+            sp_avatar_to_um_disabled_tip: 'Activa primero "Media Wall Tab" para usar esta opción',
+            sp_avatar_to_um_on_tip: 'Al hacer clic en el atajo del avatar se abrirá el Muro de Medios en lugar de la página /media',
+            sp_avatar_to_um_off_tip: 'Al hacer clic en el atajo del avatar irás a la página /media como de costumbre',
+            sp_unified_media_tab_label: 'Pestaña Muro de Medios',
+            sp_unified_media_tab_desc: 'Dónde verlo: una nueva pestaña junto a Publicaciones/Respuestas/Republicaciones en cualquier perfil — una cuadrícula a pantalla completa, cronológica, de fotos y videos mezclados (restaura el antiguo diseño "mosaico" de /media). Experimental, desactivado por defecto.',
+            unified_media_tab: 'Muro de Medios',
+            unified_media_loading: 'Cargando…',
+            unified_media_load_error: 'Error al cargar. Desplázate para reintentar',
+            unified_media_empty: 'No se encontraron publicaciones con medios',
+            unified_media_load_more: 'Cargar más',
+            unified_media_pin_recall_tip: 'Traer las ventanas fijadas de vuelta a la vista',
+            unified_media_pin_close_tip: 'Cerrar esta ventana fijada',
             sp_custom_filename_label: 'Nombre de archivo personalizado',
             cfn_input_tip: 'Tokens disponibles: {screenName} {displayName} {date} {id} {index} {ext} {origName} {text}\nNota: {ext} no incluye el punto — escribe .{ext} si lo necesitas. {origName} es el código de nombre de archivo original de la CDN de Twitter (p. ej., HP_yBXibUAA2-Qu), sin extensión, vacío si no está disponible. {text} se trunca, pero al combinarlo con otros tokens el nombre del archivo puede seguir siendo demasiado largo.',
             cfn_preview_label: 'Vista previa',
@@ -2529,8 +2606,6 @@ const _callPageFn = (fn, thisArg, args) => Reflect.apply(fn, thisArg, args);
             pt_group_title:           '⚡ Ajustes de rendimiento',
             pt_css_simplify_label:    'Simplificar estilos',
             pt_css_simplify_desc:     'Eliminar difuminado/sombra/degradado globalmente',
-            pt_feed_prune_label:      'Límite de memoria del feed',
-            pt_feed_prune_desc:       'Congelar tuits fuera de pantalla (>70 nodos)',
             sp_group_advanced:      '⚙ Configuración avanzada',
             sp_backup_settings:     '📤 Copia de seguridad',
             sp_backup_btn:          'Exportar JSON',
@@ -2716,8 +2791,22 @@ const _callPageFn = (fn, thisArg, args) => Reflect.apply(fn, thisArg, args);
             grid_menu_item_image: 'Imagem {n}',
             grid_menu_item_video: 'Vídeo {n}',
             avatar_media_btn_tip: 'Ir para a página /media',
+            avatar_media_btn_um_tip: 'Abrir o Mural de Mídia',
             sp_avatar_media_btn_label: 'Atalho de Mídia do Avatar',
             sp_avatar_media_btn_desc: 'Mostrar um selo discreto ao lado dos avatares para abrir a página /media desse usuário',
+            sp_avatar_to_um_label: 'Abrir o Mural de Mídia em vez disso',
+            sp_avatar_to_um_disabled_tip: 'Ative primeiro o "Media Wall Tab" para usar esta opção',
+            sp_avatar_to_um_on_tip: 'Clicar no atalho do avatar abrirá o Mural de Mídia em vez da página /media',
+            sp_avatar_to_um_off_tip: 'Clicar no atalho do avatar irá para a página /media normalmente',
+            sp_unified_media_tab_label: 'Aba Mural de Mídia',
+            sp_unified_media_tab_desc: 'Onde ver: uma nova aba ao lado de Posts/Respostas/Reposts em qualquer perfil — uma grade em tela cheia, cronológica, de fotos e vídeos misturados (restaura o antigo layout "mosaico" de /media). Experimental, desativado por padrão.',
+            unified_media_tab: 'Mural de Mídia',
+            unified_media_loading: 'Carregando…',
+            unified_media_load_error: 'Falha ao carregar. Role para tentar novamente',
+            unified_media_empty: 'Nenhuma postagem com mídia encontrada',
+            unified_media_load_more: 'Carregar mais',
+            unified_media_pin_recall_tip: 'Trazer as janelas fixadas de volta à vista',
+            unified_media_pin_close_tip: 'Fechar esta janela fixada',
             sp_custom_filename_label: 'Nome de arquivo personalizado',
             cfn_input_tip: 'Tokens disponíveis: {screenName} {displayName} {date} {id} {index} {ext} {origName} {text}\nNota: {ext} não inclui o ponto — escreva .{ext} se precisar. {origName} é o código de nome de arquivo original da CDN do Twitter (ex.: HP_yBXibUAA2-Qu), sem extensão, vazio se não estiver disponível. {text} é truncado, mas ao combinar com outros tokens o nome do arquivo ainda pode ficar muito longo.',
             cfn_preview_label: 'Pré-visualização',
@@ -2892,8 +2981,6 @@ const _callPageFn = (fn, thisArg, args) => Reflect.apply(fn, thisArg, args);
             pt_group_title:           '⚡ Ajustes de desempenho',
             pt_css_simplify_label:    'Simplificar estilos',
             pt_css_simplify_desc:     'Remover desfoque/sombra/gradiente globalmente',
-            pt_feed_prune_label:      'Limite de memória do feed',
-            pt_feed_prune_desc:       'Congelar tweets fora da tela (>70 nós)',
             sp_group_advanced:      '⚙ Configurações avançadas',
             sp_backup_settings:     '📤 Backup de configurações',
             sp_backup_btn:          'Exportar JSON',
@@ -3079,8 +3166,22 @@ const _callPageFn = (fn, thisArg, args) => Reflect.apply(fn, thisArg, args);
             grid_menu_item_image: 'Image {n}',
             grid_menu_item_video: 'Vid\u00e9o {n}',
             avatar_media_btn_tip: 'Aller \u00e0 la page /media',
+            avatar_media_btn_um_tip: 'Ouvrir le Mur de M\u00e9dias',
             sp_avatar_media_btn_label: 'Raccourci M\u00e9dia de l\u2019Avatar',
             sp_avatar_media_btn_desc: 'Afficher un badge discret pr\u00e8s des avatars pour ouvrir la page /media de cet utilisateur',
+            sp_avatar_to_um_label: 'Ouvrir le Mur de M\u00e9dias \u00e0 la place',
+            sp_avatar_to_um_disabled_tip: 'Activez d\u2019abord \u00ab Media Wall Tab \u00bb pour utiliser cette option',
+            sp_avatar_to_um_on_tip: 'Cliquer sur le raccourci de l\u2019avatar ouvrira le Mur de M\u00e9dias au lieu de la page /media',
+            sp_avatar_to_um_off_tip: 'Cliquer sur le raccourci de l\u2019avatar ira vers la page /media comme d\u2019habitude',
+            sp_unified_media_tab_label: 'Onglet Mur M\u00e9dia',
+            sp_unified_media_tab_desc: 'O\u00f9 le voir\u00a0: un nouvel onglet \u00e0 c\u00f4t\u00e9 de Posts/R\u00e9ponses/Reposts sur un profil \u2014 une grille plein \u00e9cran, chronologique, mixte photos+vid\u00e9os (restaure l\u2019ancienne disposition \u00ab\u00a0mosa\u00efque\u00a0\u00bb /media). Exp\u00e9rimental, d\u00e9sactiv\u00e9 par d\u00e9faut.',
+            unified_media_tab: 'Mur M\u00e9dia',
+            unified_media_loading: 'Chargement\u2026',
+            unified_media_load_error: '\u00c9chec du chargement. Faites d\u00e9filer pour r\u00e9essayer',
+            unified_media_empty: 'Aucune publication avec m\u00e9dia trouv\u00e9e',
+            unified_media_load_more: 'Charger plus',
+            unified_media_pin_recall_tip: "Ramener les fenêtres épinglées à l'écran",
+            unified_media_pin_close_tip: 'Fermer cette fenêtre épinglée',
             sp_custom_filename_label: 'Nom de fichier personnalis\u00e9',
             cfn_input_tip: 'Jetons disponibles : {screenName} {displayName} {date} {id} {index} {ext} {origName} {text}\nRemarque : {ext} n\u2019inclut pas le point \u2014 \u00e9crivez .{ext} si n\u00e9cessaire. {origName} est le code de nom de fichier original du CDN Twitter (ex. HP_yBXibUAA2-Qu), sans extension, vide si indisponible. {text} est tronqu\u00e9, mais combin\u00e9 \u00e0 d\u2019autres jetons, le nom de fichier peut rester trop long.',
             cfn_preview_label: 'Aper\u00e7u',
@@ -3255,8 +3356,6 @@ const _callPageFn = (fn, thisArg, args) => Reflect.apply(fn, thisArg, args);
             pt_group_title:           '⚡ Ajustements de performance',
             pt_css_simplify_label:    'Simplifier les styles',
             pt_css_simplify_desc:     'Supprimer flou/ombre/dégradé globalement',
-            pt_feed_prune_label:      'Limite mémoire du fil',
-            pt_feed_prune_desc:       'Geler les tweets hors écran (>70 nœuds)',
             sp_group_advanced:      '⚙ Paramètres avancés',
             sp_backup_settings:     '📤 Sauvegarder les paramètres',
             sp_backup_btn:          'Exporter JSON',
@@ -3442,8 +3541,22 @@ const _callPageFn = (fn, thisArg, args) => Reflect.apply(fn, thisArg, args);
             grid_menu_item_image: 'Изображение {n}',
             grid_menu_item_video: 'Видео {n}',
             avatar_media_btn_tip: 'Перейти на страницу /media',
+            avatar_media_btn_um_tip: 'Открыть медиастену',
             sp_avatar_media_btn_label: 'Ярлык медиа аватара',
             sp_avatar_media_btn_desc: 'Показывать скромный значок рядом с аватарами для перехода на страницу /media этого пользователя',
+            sp_avatar_to_um_label: 'Открывать медиастену вместо этого',
+            sp_avatar_to_um_disabled_tip: 'Сначала включите «Media Wall Tab», чтобы использовать эту опцию',
+            sp_avatar_to_um_on_tip: 'Клик по значку на аватаре откроет медиастену вместо страницы /media',
+            sp_avatar_to_um_off_tip: 'Клик по значку на аватаре перейдёт на страницу /media как обычно',
+            sp_unified_media_tab_label: 'Вкладка «Медиастена»',
+            sp_unified_media_tab_desc: 'Где увидеть: новая вкладка рядом с Посты/Ответы/Репосты в профиле — полноэкранная хронологическая сетка из фото и видео вперемешку (восстанавливает старую «мозаичную» раскладку /media). Экспериментально, по умолчанию выключено.',
+            unified_media_tab: 'Медиастена',
+            unified_media_loading: 'Загрузка…',
+            unified_media_load_error: 'Не удалось загрузить. Прокрутите для повтора',
+            unified_media_empty: 'Посты с медиа не найдены',
+            unified_media_load_more: 'Загрузить ещё',
+            unified_media_pin_recall_tip: 'Вернуть закреплённые окна в область просмотра',
+            unified_media_pin_close_tip: 'Закрыть это закреплённое окно',
             sp_custom_filename_label: 'Пользовательское имя файла',
             cfn_input_tip: 'Доступные токены: {screenName} {displayName} {date} {id} {index} {ext} {origName} {text}\nПримечание: {ext} не включает точку — напишите .{ext}, если нужно. {origName} — это исходный код имени файла Twitter CDN (напр., HP_yBXibUAA2-Qu), без расширения, пусто, если недоступно. {text} обрезается, но в сочетании с другими токенами имя файла всё равно может получиться слишком длинным.',
             cfn_preview_label: 'Предпросмотр',
@@ -3618,8 +3731,6 @@ const _callPageFn = (fn, thisArg, args) => Reflect.apply(fn, thisArg, args);
             pt_group_title:           '⚡ Настройки производительности',
             pt_css_simplify_label:    'Упростить стили',
             pt_css_simplify_desc:     'Глобально убрать размытие/тень/градиент',
-            pt_feed_prune_label:      'Лимит памяти ленты',
-            pt_feed_prune_desc:       'Замораживать твиты за экраном (>70 узлов)',
             sp_group_advanced:      '⚙ Дополнительно',
             sp_backup_settings:     '📤 Резервное копирование',
             sp_backup_btn:          'Экспорт JSON',
@@ -5731,53 +5842,6 @@ const _callPageFn = (fn, thisArg, args) => Reflect.apply(fn, thisArg, args);
 
     if (_isTwitterDomain) {
     const _tf = {};
-    _tf.feedPrune = (() => {
-        let enabled = false;
-        let timerId = null;
-        const LIMIT_FEED = 70;
-        let prunedSet = new WeakSet();
-        const pruneTweet = (el) => {
-            if (!el || prunedSet.has(el)) return;
-            prunedSet.add(el);
-            let h = 0;
-            try { h = Math.max(0, Math.floor(el.getBoundingClientRect().height || 0)); } catch (_) {}
-            if (!h) h = 800;
-            try {
-                el.dataset.tfPrevStyle = el.getAttribute('style') || '';
-                el.style.contain = 'layout paint style';
-                el.style.contentVisibility = 'hidden';
-                el.style.containIntrinsicSize = `${h}px`;
-                el.style.height = `${h}px`;
-                el.style.overflow = 'hidden';
-            } catch (_) {}
-            try { el.querySelectorAll('video').forEach(v => { try { v.pause(); } catch (_) {} }); } catch (_) {}
-        };
-        const gcFeed = () => {
-            const nodes = document.querySelectorAll('article[role="article"]');
-            if (nodes.length <= LIMIT_FEED) return;
-            const over = nodes.length - LIMIT_FEED;
-            for (let i = 0; i < over; i++) pruneTweet(nodes[i]);
-        };
-        return {
-            get enabled() { return enabled; },
-            enable() {
-                if (enabled) return;
-                timerId = setInterval(gcFeed, 1500);
-                enabled = true;
-            },
-            disable() {
-                if (!enabled) return;
-                clearInterval(timerId);
-                timerId = null;
-                document.querySelectorAll('[data-tf-prev-style]').forEach(el => {
-                    el.setAttribute('style', el.dataset.tfPrevStyle || '');
-                    delete el.dataset.tfPrevStyle;
-                });
-                prunedSet = new WeakSet();
-                enabled = false;
-            },
-        };
-    })();
 
     _tf.cssSimplify = (() => {
         let enabled = false;
@@ -5786,12 +5850,12 @@ const _callPageFn = (fn, thisArg, args) => Reflect.apply(fn, thisArg, args);
             * { backdrop-filter: none !important; -webkit-backdrop-filter: none !important; }
             [style*="backdrop-filter"], [style*="filter: blur"], *[style*="blur("] { filter: none !important; }
             html, body { scroll-behavior: auto !important; }
-            [data-testid="cellInnerDiv"], [data-testid="sidebarColumn"] {
+            [data-testid="cellInnerDiv"], [data-testid="sidebarColumn"], main li[data-index], aside {
                 content-visibility: auto !important;
                 contain: layout paint style !important;
                 contain-intrinsic-size: 800px !important;
             }
-            article[role="article"] {
+            article[role="article"], [data-href] > article {
                 contain: layout paint !important;
             }
             [class*="shadow"], [style*="box-shadow"] { box-shadow: none !important; }
@@ -5820,7 +5884,6 @@ const _callPageFn = (fn, thisArg, args) => Reflect.apply(fn, thisArg, args);
     })();
 
     const _restoreTfState = () => {
-        if (GM_getValue(KEY_TF_FEED_PRUNE, false))   _tf.feedPrune.enable();
         if (GM_getValue(KEY_TF_CSS_SIMPLIFY, false)) _tf.cssSimplify.enable();
     };
     if (document.head) {
@@ -7357,6 +7420,65 @@ const _callPageFn = (fn, thisArg, args) => Reflect.apply(fn, thisArg, args);
                 return row;
             };
 
+            const _makeMiniToggle = (opts) => {
+                const {
+                    onColor = '#1d9bf0', titleOn = '', titleOff = '',
+                    disabled = false, titleDisabled = '', onToggle, featureId = null,
+                } = opts;
+                let on = opts.on;
+
+                const toggleWrap = document.createElement('button');
+                toggleWrap.type = 'button';
+                const knob = document.createElement('span');
+                knob.style.cssText = `
+                    position: absolute; top: 2px;
+                    width: 12px; height: 12px; border-radius: 50%; background: #fff;
+                    transition: left 0.15s; pointer-events: none;
+                    box-shadow: 0 1px 2px rgba(0,0,0,0.25);
+                `;
+
+                const _applyVisual = () => {
+                    toggleWrap.style.cssText = `
+                        position: relative; display: flex; align-items: center;
+                        width: 28px; height: 16px; padding: 0;
+                        border: none; border-radius: 8px;
+                        cursor: ${disabled ? 'not-allowed' : 'pointer'}; flex-shrink: 0; transition: background 0.15s, opacity 0.15s;
+                        background: ${on ? onColor : (dark ? 'rgba(255,255,255,0.18)' : 'rgba(15,20,25,0.18)')};
+                        opacity: ${disabled ? '0.4' : '1'};
+                    `;
+                    knob.style.left = on ? '14px' : '2px';
+                    toggleWrap.title = disabled ? (titleDisabled || titleOff) : (on ? titleOn : titleOff);
+                    toggleWrap.setAttribute('aria-checked', String(on));
+                };
+
+                toggleWrap.appendChild(knob);
+                _applyVisual();
+                toggleWrap.setAttribute('role', 'switch');
+                if (disabled) toggleWrap.setAttribute('aria-disabled', 'true');
+
+                let newDot = null;
+                if (!disabled && featureId && isFeatureNew(featureId)) {
+                    newDot = document.createElement('span');
+                    newDot.style.cssText = `
+                        position: absolute; top: -4px; right: -4px; width: 7px; height: 7px;
+                        border-radius: 50%; background: #1d9bf0; animation: tm-sp-new-pulse 1.8s ease-in-out infinite;
+                        pointer-events: none;
+                    `;
+                    toggleWrap.appendChild(newDot);
+                }
+
+                toggleWrap.addEventListener('click', e => {
+                    e.stopPropagation();
+                    if (disabled) return;
+                    if (featureId) markFeatureSeen(featureId);
+                    if (newDot) { newDot.remove(); newDot = null; }
+                    on = !on;
+                    _applyVisual();
+                    onToggle(on);
+                });
+                return toggleWrap;
+            };
+
             const SVG_RESET = `<svg viewBox="0 0 24 24" width="12" height="12" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/><path d="M3 3v5h5"/></svg>`;
 
             const _makeResetBtn = (onReset) => {
@@ -7647,43 +7769,12 @@ const _callPageFn = (fn, thisArg, args) => Reflect.apply(fn, thisArg, args);
                     lbl.style.lineHeight = '16px';
                     lbl.style.justifyContent = 'space-between';
 
-                    const toggleWrap = document.createElement('button');
-                    toggleWrap.type = 'button';
-                    toggleWrap.style.cssText = `
-                        position: relative; display: flex; align-items: center;
-                        width: 28px; height: 16px; padding: 0;
-                        border: none; border-radius: 8px;
-                        cursor: pointer; flex-shrink: 0; transition: background 0.15s;
-                        background: ${visCtl.show ? '#1d9bf0' : (dark ? 'rgba(255,255,255,0.18)' : 'rgba(15,20,25,0.18)')};
-                    `;
-                    const knob = document.createElement('span');
-                    knob.style.cssText = `
-                        position: absolute; top: 2px; left: ${visCtl.show ? '14px' : '2px'};
-                        width: 12px; height: 12px; border-radius: 50%; background: #fff;
-                        transition: left 0.15s; pointer-events: none;
-                        box-shadow: 0 1px 2px rgba(0,0,0,0.25);
-                    `;
-                    toggleWrap.appendChild(knob);
-                    toggleWrap.title = visCtl.show ? (T.sp_btn_hide_tip || 'Hide this button') : (T.sp_btn_show_tip || 'Show this button');
-                    toggleWrap.setAttribute('role', 'switch');
-                    toggleWrap.setAttribute('aria-checked', String(visCtl.show));
-
-                    let newDot = null;
-                    if (visCtl.featureId && isFeatureNew(visCtl.featureId)) {
-                        newDot = document.createElement('span');
-                        newDot.style.cssText = `
-                            position: absolute; top: -4px; right: -4px; width: 7px; height: 7px;
-                            border-radius: 50%; background: #1d9bf0; animation: tm-sp-new-pulse 1.8s ease-in-out infinite;
-                            pointer-events: none;
-                        `;
-                        toggleWrap.appendChild(newDot);
-                    }
-
-                    toggleWrap.addEventListener('click', e => {
-                        e.stopPropagation();
-                        if (visCtl.featureId) markFeatureSeen(visCtl.featureId);
-                        if (newDot) { newDot.remove(); newDot = null; }
-                        visCtl.onToggle(!visCtl.show);
+                    const toggleWrap = _makeMiniToggle({
+                        on: visCtl.show,
+                        titleOn: T.sp_btn_hide_tip || 'Hide this button',
+                        titleOff: T.sp_btn_show_tip || 'Show this button',
+                        onToggle: (next) => visCtl.onToggle(next),
+                        featureId: visCtl.featureId,
                     });
                     lbl.appendChild(toggleWrap);
                 }
@@ -8440,6 +8531,86 @@ const _callPageFn = (fn, thisArg, args) => Reflect.apply(fn, thisArg, args);
             avatarBtnRow.title =
                 T.sp_avatar_media_btn_desc || 'Where to see it: a small shortcut button next to user avatars on the timeline, linking directly to that user\'s /media page.';
             grpMedia.append(avatarBtnRow);
+
+            const UM_AMBER_COLOR = dark ? '#f59e0b' : '#b45309';
+
+            const umAvatarWrap = document.createElement('div');
+            umAvatarWrap.className = 'tm-sp-row';
+            umAvatarWrap.style.cssText = 'display: flex; align-items: center; justify-content: space-between; cursor: default; padding-top: 2px; padding-bottom: 10px;';
+            const umAvatarLbl = document.createElement('span');
+            umAvatarLbl.className = 'tm-sp-row-label';
+            umAvatarLbl.style.cssText = 'font-size: 12px; opacity: 0.75; padding-left: 20px;';
+            umAvatarLbl.textContent = T.sp_avatar_to_um_label || 'Open Media Wall instead';
+            umAvatarWrap.appendChild(umAvatarLbl);
+
+            const _renderUmAvatarToggle = () => {
+                const umTabOn = GM_getValue(KEY_UNIFIED_MEDIA_TAB, true);
+                const childOn = GM_getValue(KEY_AVATAR_TO_UM, true);
+                const toggle = _makeMiniToggle({
+                    on: umTabOn && childOn,
+                    onColor: UM_AMBER_COLOR,
+                    disabled: !umTabOn,
+                    titleDisabled: T.sp_avatar_to_um_disabled_tip || 'Enable Media Wall Tab first to use this option',
+                    titleOn: T.sp_avatar_to_um_on_tip || 'Clicking the avatar shortcut opens the Media Wall instead of the /media page',
+                    titleOff: T.sp_avatar_to_um_off_tip || 'Clicking the avatar shortcut goes to the /media page as usual',
+                    onToggle: (next) => {
+                        GM_setValue(KEY_AVATAR_TO_UM, next);
+                        showToast((T.sp_avatar_to_um_label || 'Open Media Wall instead') + ' → ' + (next ? (T.status_on || 'On') : (T.status_off || 'Off')));
+                    },
+                });
+                const old = umAvatarWrap.querySelector('button[role="switch"]');
+                if (old) old.replaceWith(toggle); else umAvatarWrap.appendChild(toggle);
+            };
+            _renderUmAvatarToggle();
+            document.addEventListener('tm-um-tab-sync', _renderUmAvatarToggle, { signal: _spClickAC.signal });
+            grpMedia.append(umAvatarWrap);
+
+            const umTabWrap = document.createElement('div');
+            umTabWrap.className = 'tm-sp-row';
+            umTabWrap.style.cssText = 'display: flex; flex-direction: column; align-items: stretch; cursor: default;';
+            const umTabTop = document.createElement('div');
+            umTabTop.style.cssText = 'display: flex; align-items: center; justify-content: space-between; width: 100%;';
+            const umTabLbl = document.createElement('span');
+            umTabLbl.className = 'tm-sp-row-label';
+            setHTML(umTabLbl, '<svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" style="vertical-align:-2px;margin-right:6px;"><rect x="3" y="3" width="8" height="8" rx="1"/><rect x="13" y="3" width="8" height="5" rx="1"/><rect x="13" y="10" width="8" height="4" rx="1"/><rect x="3" y="13" width="5" height="8" rx="1"/><rect x="10" y="16" width="5" height="5" rx="1"/><rect x="16" y="16" width="5" height="5" rx="1"/></svg>');
+            umTabLbl.append(T.sp_unified_media_tab_label || 'Media Wall Tab');
+            umTabTop.prepend(umTabLbl);
+            if (isFeatureNew('unified_media_tab')) {
+                const umTabBadge = document.createElement('span');
+                umTabBadge.className = 'tm-sp-new-badge';
+                umTabBadge.textContent = 'NEW';
+                umTabTop.appendChild(umTabBadge);
+            }
+            const umTabToggle = _makeMiniToggle({
+                on: GM_getValue(KEY_UNIFIED_MEDIA_TAB, true),
+                onColor: UM_AMBER_COLOR,
+                titleOn: T.status_on || 'On',
+                titleOff: T.status_off || 'Off',
+                onToggle: (next) => {
+                    GM_setValue(KEY_UNIFIED_MEDIA_TAB, next);
+                    showToast((T.sp_unified_media_tab_label || 'Media Wall Tab') + ' → ' + (next ? (T.status_on || 'On') : (T.status_off || 'Off')));
+                    if (isFeatureNew('unified_media_tab')) {
+                        markFeatureSeen('unified_media_tab');
+                        umTabTop.querySelector('.tm-sp-new-badge')?.remove();
+                    }
+                    try {
+                        if (next) {
+                            _umEnsureTab();
+                        } else {
+                            document.querySelectorAll(`.${UM_TAB_CLASS}`).forEach(el => el.remove());
+                            _umCloseOverlay();
+                        }
+                    } catch (e) {
+                        _log('UM', 'tab toggle side-effect failed:', e);
+                    }
+                    document.dispatchEvent(new CustomEvent('tm-um-tab-sync'));
+                },
+            });
+            umTabTop.appendChild(umTabToggle);
+            umTabWrap.appendChild(umTabTop);
+            umTabWrap.title =
+                T.sp_unified_media_tab_desc || 'Where to see it: a new tab next to Posts/Replies/Reposts on any profile page — a full-screen, chronological mixed photo+video grid (restores the old "mosaic" /media layout). Experimental, off by default.';
+            grpMedia.append(umTabWrap);
 
             const CUSTOM_FN_DEFAULT_TEMPLATE = '[twitter] {displayName}(@{screenName})_{date}_{id}_{index}.{ext}';
             const CUSTOM_FN_TOKENS = [
@@ -9590,7 +9761,7 @@ const _callPageFn = (fn, thisArg, args) => Reflect.apply(fn, thisArg, args);
                 KEY_DOCK_STYLE, KEY_DOCK_HOVER_DELAY, KEY_DOCK_TRIGGER_L, KEY_DOCK_TRIGGER_R,
                 KEY_DOCK_PERSISTED, KEY_DOCK_REMEMBER_POS, KEY_GROUP_ON_DOWNLOAD, KEY_SCAN_INTERVAL,
                 KEY_CUSTOM_MEDIA_ACTIONS, KEY_CUSTOM_LINK_ACTIONS, KEY_GROUP_PANEL_CFG,
-                KEY_TF_CSS_SIMPLIFY, KEY_TF_FEED_PRUNE, KEY_GRID_MEDIA_BTN,
+                KEY_TF_CSS_SIMPLIFY, KEY_GRID_MEDIA_BTN,
                 KEY_AVATAR_MEDIA_BTN, KEY_CUSTOM_FILENAME_ENABLED, KEY_CUSTOM_FILENAME_TEMPLATE,
                 KEY_GROUP_POPUP_STYLE, KEY_TEXT_BM_CFG,
                 KEY_LEGACY_MEDIA_GRID,
@@ -9600,6 +9771,7 @@ const _callPageFn = (fn, thisArg, args) => Reflect.apply(fn, thisArg, args);
                 KEY_SHOW_LINK_BTN, KEY_SHOW_MEDIA_BTN,
                 KEY_LB_MOSAIC_NUMBERS, KEY_LB_MOSAIC_GAP_X, KEY_LB_MOSAIC_GAP_Y, KEY_LB_MOSAIC_RADIUS,
                 KEY_DISABLE_HISTORY,
+                KEY_UNIFIED_MEDIA_TAB,
             ];
             function _exportSettings() {
                 const snap = {};
@@ -9977,8 +10149,7 @@ const _callPageFn = (fn, thisArg, args) => Reflect.apply(fn, thisArg, args);
                 grpAdv.append(tfGroupBody);
 
                 const _tfItems = [
-                    [T.pt_css_simplify_label || 'CSS Simplify',      T.pt_css_simplify_desc || 'Remove blur/shadow/gradient globally', KEY_TF_CSS_SIMPLIFY, 'cssSimplify', 'pt_css_simplify'],
-                    [T.pt_feed_prune_label   || 'Feed Memory Limit', T.pt_feed_prune_desc   || 'Freeze off-screen tweets (>70 nodes)', KEY_TF_FEED_PRUNE,   'feedPrune',   'pt_feed_prune'],
+                    [T.pt_css_simplify_label || 'CSS Simplify', T.pt_css_simplify_desc || 'Remove blur/shadow/gradient globally', KEY_TF_CSS_SIMPLIFY, 'cssSimplify', 'pt_css_simplify'],
                 ];
 
                 const _makeTfToggleRow = (label, desc, key, tfKey, featureId) => {
@@ -10291,6 +10462,9 @@ const _callPageFn = (fn, thisArg, args) => Reflect.apply(fn, thisArg, args);
     }
     window.addEventListener('popstate', _scheduleNavScan, { passive: true });
     window.addEventListener('popstate', _lbCloseOnNavigate, { passive: true });
+    window.addEventListener('popstate', () => {
+        try { _umCloseOverlay?.(); } catch (e) { _log('UM', 'popstate close overlay failed:', e); }
+    }, { passive: true });
 
     (() => {
         const _pageHistory = (typeof unsafeWindow !== 'undefined' && unsafeWindow) ? unsafeWindow.history : history;
@@ -10299,6 +10473,7 @@ const _callPageFn = (fn, thisArg, args) => Reflect.apply(fn, thisArg, args);
             try {
                 hideStarPip?.();
                 _lbCloseOnNavigate();
+                _umCloseOverlay?.();
                 _scheduleNavScan();
                 if (GM_getValue(KEY_HIST_PINNED, false) && !document.getElementById('tm-hist-panel')) {
                     setTimeout(() => {
@@ -15818,7 +15993,7 @@ const _callPageFn = (fn, thisArg, args) => Reflect.apply(fn, thisArg, args);
             const deletedTweetIds = _batchDeleteRecords(selectedIds);
             const deletedSet = new Set(deletedTweetIds);
             deletedTweetIds.forEach(tid => _downloadedIds.delete(tid));
-            document.querySelectorAll('article[role="article"]').forEach(art => {
+            document.querySelectorAll('article').forEach(art => {
                 const tid = _getTweetIdFromArticle(art);
                 if (!tid || !deletedSet.has(tid)) return;
                 const btn = art.querySelector('.' + BUTTON_CLASS);
@@ -20999,6 +21174,16 @@ const _callPageFn = (fn, thisArg, args) => Reflect.apply(fn, thisArg, args);
             .${GRID_BTN_CLASS}.tm-grid-btn-dl     { top: 36px; right: 6px; }
             .${GRID_BTN_CLASS}.tm-grid-btn-preview{ top: 66px; right: 6px; }
             .${GRID_BTN_CLASS} svg { width: 14px; height: 14px; pointer-events: none; }
+
+            [role="listitem"] > [role="link"][data-href*="/status/"] > .overflow-hidden >
+            .blur-2xl[aria-hidden="true"]:has(> img):has(+ .absolute.inset-0 > svg[data-icon="icon-eye-off"]) {
+                filter: none;
+            }
+            [role="listitem"] > [role="link"][data-href*="/status/"] > .overflow-hidden >
+            .blur-2xl[aria-hidden="true"]:has(> img) + .absolute.inset-0:has(> svg[data-icon="icon-eye-off"]) {
+                opacity: 0;
+                pointer-events: none;
+            }
         `;
         const _appendGridStyle = () => document.head.appendChild(_gridStyle);
         if (document.head) {
@@ -21432,12 +21617,18 @@ const _callPageFn = (fn, thisArg, args) => Reflect.apply(fn, thisArg, args);
             const mediaHref = `https://${location.hostname}/${screenName}/media?filter=photo`;
             badge.href = mediaHref;
             badge.rel = 'noopener noreferrer';
-            badge.title = T.avatar_media_btn_tip || 'Go to /media page';
+            const _umRedirect = _umAvatarRedirectEnabled();
+            badge.title = _umRedirect
+                ? (T.avatar_media_btn_um_tip || 'Open Media Wall')
+                : (T.avatar_media_btn_tip || 'Go to /media page');
             setHTML(badge, SVG_AVATAR_STACK);
             badge.addEventListener('click', e => {
                 e.stopPropagation();
                 if (e.button !== 0 || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
                 e.preventDefault();
+                if (_umAvatarRedirectEnabled()) {
+                    try { _umOpenOverlay(screenName); return; } catch (e2) { _log('UM', 'avatar shortcut → overlay failed, falling back to /media nav:', e2); }
+                }
                 try {
                     history.pushState({ tmNav: true }, '', `/${screenName}/media?filter=photo`);
                     window.dispatchEvent(new Event('popstate'));
@@ -21458,7 +21649,9 @@ const _callPageFn = (fn, thisArg, args) => Reflect.apply(fn, thisArg, args);
     insertAvatarMediaButtons = function (enabled) {
         if (!enabled) return;
 
+        const _isComposerAvatar = (el) => !!el.closest('form');
         document.querySelectorAll(`article ${AVATAR_SEL_LEGACY_WRAP}, article ${AVATAR_SEL_NEW_WRAP}`).forEach(avatarWrap => {
+            if (_isComposerAvatar(avatarWrap)) return;
             if (!_processedAvatars.has(avatarWrap) && !_avatarBatchQueued.has(avatarWrap)) {
                 _avatarBatchQueue.push(avatarWrap);
                 _avatarBatchQueued.add(avatarWrap);
@@ -21467,6 +21660,7 @@ const _callPageFn = (fn, thisArg, args) => Reflect.apply(fn, thisArg, args);
 
         document.querySelectorAll(`article ${AVATAR_SEL_NEWEST_INNER}`).forEach(avatarBox => {
             if (avatarBox.closest(AVATAR_SEL_LEGACY_WRAP) || avatarBox.closest(AVATAR_SEL_NEW_WRAP)) return;
+            if (_isComposerAvatar(avatarBox)) return;
             const avatarWrap = avatarBox.closest('a[href]')?.parentElement || avatarBox;
             if (!_processedAvatars.has(avatarWrap) && !_avatarBatchQueued.has(avatarWrap)) {
                 _avatarBatchQueue.push(avatarWrap);
@@ -21531,6 +21725,933 @@ const _callPageFn = (fn, thisArg, args) => Reflect.apply(fn, thisArg, args);
         insertGridMediaButtons();
 
         insertAvatarMediaButtons(GM_getValue(KEY_AVATAR_MEDIA_BTN, true));
+
+        _umEnsureTab();
+    }
+
+    const _UM_DEFAULT_GQL_IDS = {
+        UserByScreenName: 'Gb-d6r0vxPOADdG62OEBpQ',
+        UserMedia: 'VyudDWQnr9vJNw7GasFz2g',
+    };
+    const _UM_GQL_IDS_KEY = 'app_gql_unified_media_ids';
+    let _umGqlIdsCache = null;
+    let _umGqlIdsPending = null;
+
+    function _umMainBundleUrl() {
+        for (const script of document.querySelectorAll('script[src*="main."]')) {
+            if (script.src) return script.src;
+        }
+        return null;
+    }
+
+    async function _umResolveGqlIds() {
+        const mainUrl = _umMainBundleUrl();
+        if (_umGqlIdsCache && _umGqlIdsCache.mainUrl === mainUrl) return _umGqlIdsCache.ids;
+        if (_umGqlIdsPending) return _umGqlIdsPending;
+
+        _umGqlIdsPending = (async () => {
+            try {
+                const persisted = GM_getValue(_UM_GQL_IDS_KEY, null);
+                if (persisted && persisted.mainUrl === mainUrl && persisted.ids) {
+                    _umGqlIdsCache = { mainUrl, ids: { ..._UM_DEFAULT_GQL_IDS, ...persisted.ids } };
+                    return _umGqlIdsCache.ids;
+                }
+                if (!mainUrl) {
+                    _umGqlIdsCache = { mainUrl, ids: { ..._UM_DEFAULT_GQL_IDS } };
+                    return _umGqlIdsCache.ids;
+                }
+                const resp = await _scriptFetch(mainUrl, {});
+                const text = await resp.text();
+                const ids = {};
+                const re = /queryId:"([\w-]+)",operationName:"(\w+)"/g;
+                let m;
+                while ((m = re.exec(text))) if (m[2] in _UM_DEFAULT_GQL_IDS) ids[m[2]] = m[1];
+                const merged = { ..._UM_DEFAULT_GQL_IDS, ...ids };
+                _umGqlIdsCache = { mainUrl, ids: merged };
+                if (Object.keys(ids).length) GM_setValue(_UM_GQL_IDS_KEY, { mainUrl, ids, at: Date.now() });
+                return merged;
+            } catch (e) {
+                _log('TMUnifiedMedia', '_umResolveGqlIds: main bundle 掃描失敗，退回預設 queryId', e);
+                _umGqlIdsCache = { mainUrl, ids: { ..._UM_DEFAULT_GQL_IDS } };
+                return _umGqlIdsCache.ids;
+            } finally {
+                _umGqlIdsPending = null;
+            }
+        })();
+        return _umGqlIdsPending;
+    }
+
+    function _umInvalidateGqlIds() {
+        _umGqlIdsCache = null;
+        GM_deleteValue(_UM_GQL_IDS_KEY);
+    }
+
+    const _UM_CIRCUIT_FAIL_THRESHOLD = 4;
+    const _UM_CIRCUIT_BASE_COOLDOWN  = 30_000;
+    const _UM_CIRCUIT_MAX_COOLDOWN   = 300_000;
+    let _umCircuitFailCount = 0;
+    let _umCircuitOpenUntil = 0;
+    let _umCircuitCooldown  = _UM_CIRCUIT_BASE_COOLDOWN;
+    function _umCircuitIsOpen() { return Date.now() < _umCircuitOpenUntil; }
+    function _umCircuitRecordFailure() {
+        _umCircuitFailCount++;
+        if (_umCircuitFailCount >= _UM_CIRCUIT_FAIL_THRESHOLD && !_umCircuitIsOpen()) {
+            _umCircuitOpenUntil = Date.now() + _umCircuitCooldown;
+            _umCircuitCooldown = Math.min(_umCircuitCooldown * 2, _UM_CIRCUIT_MAX_COOLDOWN);
+        }
+    }
+    function _umCircuitRecordSuccess() {
+        _umCircuitFailCount = 0;
+        _umCircuitCooldown  = _UM_CIRCUIT_BASE_COOLDOWN;
+    }
+
+    const _UM_TIMELINE_FEATURES = {
+        rweb_video_screen_enabled: false, rweb_cashtags_enabled: true,
+        profile_label_improvements_pcf_label_in_post_enabled: true, responsive_web_profile_redirect_enabled: true,
+        rweb_tipjar_consumption_enabled: false, verified_phone_label_enabled: false,
+        creator_subscriptions_tweet_preview_api_enabled: true, responsive_web_graphql_timeline_navigation_enabled: true,
+        premium_content_api_read_enabled: false, communities_web_enable_tweet_community_results_fetch: true,
+        c9s_tweet_anatomy_moderator_badge_enabled: true, responsive_web_grok_analyze_button_fetch_trends_enabled: false,
+        responsive_web_grok_analyze_post_followups_enabled: true, rweb_cashtags_composer_attachment_enabled: true,
+        responsive_web_jetfuel_frame: true, responsive_web_grok_share_attachment_enabled: true,
+        responsive_web_grok_annotations_enabled: true, articles_preview_enabled: true,
+        responsive_web_edit_tweet_api_enabled: true, rweb_conversational_replies_downvote_enabled: false,
+        graphql_is_translatable_rweb_tweet_is_translatable_enabled: true, view_counts_everywhere_api_enabled: true,
+        longform_notetweets_consumption_enabled: true, responsive_web_twitter_article_tweet_consumption_enabled: true,
+        content_disclosure_indicator_enabled: true, content_disclosure_ai_generated_indicator_enabled: true,
+        responsive_web_grok_show_grok_translated_post: true, responsive_web_grok_analysis_button_from_backend: true,
+        post_ctas_fetch_enabled: false, freedom_of_speech_not_reach_fetch_enabled: true, standardized_nudges_misinfo: true,
+        tweet_with_visibility_results_prefer_gql_limited_actions_policy_enabled: true,
+        longform_notetweets_rich_text_read_enabled: true, longform_notetweets_inline_media_enabled: false,
+        responsive_web_grok_image_annotation_enabled: true, responsive_web_grok_imagine_annotation_enabled: true,
+        responsive_web_grok_community_note_auto_translation_is_enabled: true, responsive_web_enhance_cards_enabled: false,
+    };
+    const _UM_USER_FEATURES = {
+        hidden_profile_subscriptions_enabled: true, profile_label_improvements_pcf_label_in_post_enabled: true,
+        responsive_web_profile_redirect_enabled: true, rweb_tipjar_consumption_enabled: false,
+        verified_phone_label_enabled: false, subscriptions_verification_info_is_identity_verified_enabled: true,
+        subscriptions_verification_info_verified_since_enabled: true, highlights_tweets_tab_ui_enabled: true,
+        responsive_web_twitter_article_notes_tab_enabled: true, subscriptions_feature_can_gift_premium: true,
+        creator_subscriptions_tweet_preview_api_enabled: true, responsive_web_graphql_timeline_navigation_enabled: true,
+    };
+
+    async function _umGql(operation, variables, features, fieldToggles, { retried = false } = {}) {
+        if (!_isTwitterDomain) return null;
+        if (_umCircuitIsOpen()) return null;
+
+        const ids = await _umResolveGqlIds();
+        const qid = ids[operation];
+        const params = new URLSearchParams({ variables: JSON.stringify(variables), features: JSON.stringify(features) });
+        if (fieldToggles) params.set('fieldToggles', JSON.stringify(fieldToggles));
+        const url = `https://${location.hostname}/i/api/graphql/${qid}/${operation}?${params}`;
+
+        const ct0 = document.cookie.match(/(?:^|;\s*)ct0=([^;]+)/)?.[1]?.trim() ?? '';
+        const AUTH_TOKEN = await _resolveBearerToken();
+        const _safeAuth = _sanitizeHeaderValue(AUTH_TOKEN, 'authorization');
+        const _safeCt0  = _sanitizeHeaderValue(ct0, 'ct0/x-csrf-token');
+        const headers = { authorization: _safeAuth, 'x-twitter-active-user': 'yes' };
+        if (_safeCt0) headers['x-csrf-token'] = _safeCt0;
+
+        const _ac = new AbortController();
+        const _timeout = setTimeout(() => _ac.abort(), 8000);
+        let res;
+        try {
+            try {
+                res = await _scriptFetch(url, { headers, credentials: 'include', signal: _ac.signal });
+            } catch (fe) {
+                if (fe && fe.name === 'AbortError') throw fe;
+                _log('TMUnifiedMedia', `_umGql(${operation}): fetch failed, falling back to GM_xmlhttpRequest:`, fe);
+                res = await _gmApiFetch(url, headers, 8000);
+            }
+        } catch (e) {
+            if (e.name === 'AbortError') _log('TMUnifiedMedia', `_umGql(${operation}) timed out (8s)`);
+            else _log('TMUnifiedMedia', `_umGql(${operation}) fetch error:`, e);
+            _umCircuitRecordFailure();
+            return null;
+        } finally {
+            clearTimeout(_timeout);
+        }
+
+        if (res.status === 429) { _umCircuitRecordFailure(); return null; }
+        if ((res.status === 404 || res.status === 400) && !retried) {
+            _umInvalidateGqlIds();
+            return _umGql(operation, variables, features, fieldToggles, { retried: true });
+        }
+        if (!res.ok) { _umCircuitRecordFailure(); return null; }
+
+        let json;
+        try { json = await res.json(); }
+        catch (e) { _log('TMUnifiedMedia', `_umGql(${operation}): JSON 解析失敗`, e); _umCircuitRecordFailure(); return null; }
+        if (!json?.data && json?.errors?.length) {
+            _log('TMUnifiedMedia', `_umGql(${operation}): GraphQL errors`, json.errors);
+            _umCircuitRecordFailure();
+            return null;
+        }
+        _umCircuitRecordSuccess();
+        return json;
+    }
+
+    async function fetchUserIdByScreenName(screenName) {
+        const json = await _umGql('UserByScreenName',
+            { screen_name: screenName, withGrokTranslatedBio: false },
+            _UM_USER_FEATURES,
+            { withPayments: false, withAuxiliaryUserLabels: true });
+        const r = json?.data?.user?.result;
+        if (!r || !r.rest_id) return null;
+        return {
+            id: r.rest_id,
+            screenName: r.core?.screen_name || r.legacy?.screen_name || screenName,
+        };
+    }
+
+    async function fetchUnifiedMediaPage(userId, cursor) {
+        const variables = {
+            userId, count: 40,
+            includePromotedContent: false, withClientEventToken: false,
+            withBirdwatchNotes: false, withVoice: true,
+        };
+        if (cursor) variables.cursor = cursor;
+        const json = await _umGql('UserMedia', variables, _UM_TIMELINE_FEATURES, { withArticlePlainText: false });
+        if (!json) return null;
+        return _umParseTimeline(json);
+    }
+
+    function _umParseTimeline(json) {
+        if (json?.errors?.length) return null;
+        const timeline = json?.data?.user?.result?.timeline?.timeline
+            || json?.data?.user?.result?.timeline_v2?.timeline;
+        if (!Array.isArray(timeline?.instructions)) return null;
+
+        const tweets = [];
+        let cursor = null;
+        const pushTweet = (result) => { const t = _umNormalizeTweet(result); if (t) tweets.push(t); };
+        const visitEntry = (entry) => {
+            const c = entry?.content;
+            if (!c) return;
+            if (c.cursorType) { if (c.cursorType === 'Bottom') cursor = c.value; return; }
+            if (c.itemContent?.tweet_results) pushTweet(c.itemContent.tweet_results.result);
+            for (const it of c.items || []) if (it.item?.itemContent?.tweet_results) pushTweet(it.item.itemContent.tweet_results.result);
+        };
+        for (const ins of timeline.instructions) {
+            if (ins.type === 'TimelineAddEntries') (ins.entries || []).forEach(visitEntry);
+            else if (ins.type === 'TimelineAddToModule') { for (const it of ins.moduleItems || []) if (it.item?.itemContent?.tweet_results) pushTweet(it.item.itemContent.tweet_results.result); }
+            else if ((ins.type === 'TimelineReplaceEntry' || ins.type === 'TimelinePinEntry') && ins.entry) visitEntry(ins.entry);
+        }
+        return { tweets, cursor };
+    }
+
+    function _umNormalizeMedia(m, index) {
+        if (!m?.media_url_https) return null;
+        const kind = m.type === 'photo' ? 'photo' : m.type === 'video' ? 'video' : m.type === 'animated_gif' ? 'gif' : null;
+        if (!kind) return null;
+        const media = {
+            key: m.media_key || m.id_str,
+            index, kind,
+            w: m.original_info?.width || m.sizes?.large?.w || 1,
+            h: m.original_info?.height || m.sizes?.large?.h || 1,
+            url: m.media_url_https,
+        };
+        if (kind !== 'photo') {
+            const mp4 = (m.video_info?.variants || [])
+                .filter(v => v.content_type === 'video/mp4' && v.url)
+                .sort((a, b) => (b.bitrate || 0) - (a.bitrate || 0))[0];
+            if (!mp4) return null;
+            media.videoUrl = mp4.url.split('?')[0];
+            media.duration = m.video_info?.duration_millis || 0;
+        }
+        return media;
+    }
+
+    function _umNormalizeTweet(result) {
+        let tr = result;
+        if (tr?.__typename === 'TweetWithVisibilityResults') tr = tr.tweet;
+        const legacy = tr?.legacy;
+        if (!legacy) return null;
+        const user = tr.core?.user_results?.result;
+        const media = (legacy.extended_entities?.media || legacy.entities?.media || [])
+            .map((m, i) => _umNormalizeMedia(m, i + 1))
+            .filter(Boolean);
+        if (!media.length) return null;
+        const screenName = user?.core?.screen_name || user?.legacy?.screen_name || '';
+        const id = tr.rest_id || legacy.id_str;
+        return {
+            id,
+            screenName,
+            createdAt: new Date(legacy.created_at),
+            media,
+        };
+    }
+
+    const UM_TAB_CLASS     = 'tm-um-tab';
+    const UM_OVERLAY_ID    = 'tm-um-overlay';
+    const UM_OVERLAY_ZIDX  = 9999995;
+
+    const UM_RESERVED_PATHS = new Set([
+        'home','explore','notifications','messages','i','settings','search','compose',
+        'bookmarks','jobs','communities','lists','premium_sign_up','account','tos','privacy','logout',
+    ]);
+
+    function _umFindProfileTablist() {
+        for (const tablist of document.querySelectorAll('main [role="tablist"], [data-testid="primaryColumn"] [role="tablist"]')) {
+            const replyTab = tablist.querySelector('a[role="tab"][href$="/with_replies"]');
+            const repostTab = tablist.querySelector('a[role="tab"][href$="/reposts"]');
+            const anchor = replyTab || repostTab;
+            if (!anchor) continue;
+            const href = anchor.getAttribute('href') || '';
+            const m = href.match(/^\/([A-Za-z0-9_]{1,15})\/(?:with_replies|reposts)$/);
+            if (m) return { tablist, screenName: m[1] };
+        }
+        const seg = location.pathname.split('/')[1];
+        if (!seg || UM_RESERVED_PATHS.has(seg.toLowerCase())) return null;
+        for (const tablist of document.querySelectorAll('main [role="tablist"], [data-testid="primaryColumn"] [role="tablist"]')) {
+            if (tablist.querySelectorAll('[role="tab"]').length >= 2) return { tablist, screenName: seg };
+        }
+        return null;
+    }
+
+    function _umAvatarRedirectEnabled() {
+        return GM_getValue(KEY_UNIFIED_MEDIA_TAB, true) && GM_getValue(KEY_AVATAR_TO_UM, true);
+    }
+
+    _umEnsureTab = function () {
+        if (!GM_getValue(KEY_UNIFIED_MEDIA_TAB, true)) return;
+        const info = _umFindProfileTablist();
+        if (!info) return;
+        const { tablist, screenName } = info;
+
+        let tab = tablist.querySelector(`.${UM_TAB_CLASS}`);
+        if (tab) {
+            if (tab.dataset.umScreenName !== screenName) tab.dataset.umScreenName = screenName;
+            return;
+        }
+
+        tab = document.createElement('button');
+        tab.type = 'button';
+        tab.setAttribute('role', 'tab');
+        tab.setAttribute('aria-selected', 'false');
+        tab.className = UM_TAB_CLASS;
+        tab.dataset.umScreenName = screenName;
+        const umLabelText = _umLabel();
+        tab.setAttribute('aria-label', umLabelText);
+        tab.title = umLabelText;
+        setHTML(tab, UM_TAB_ICON_SVG);
+        tab.style.cssText = `
+            position: relative; flex: 0 0 auto; cursor: pointer; display: flex; align-items: center;
+            justify-content: center; padding: 16px 20px; background: transparent; border: 0;
+            color: inherit; opacity: 0.6;
+        `;
+        tab.addEventListener('mouseenter', () => { tab.style.opacity = '1'; tab.style.background = 'rgba(127,127,127,0.1)'; });
+        tab.addEventListener('mouseleave', () => { tab.style.opacity = '0.6'; tab.style.background = 'transparent'; });
+        if (isFeatureNew('unified_media_tab')) {
+            const tabDot = document.createElement('span');
+            tabDot.className = 'tm-um-tab-notify-dot';
+            tab.appendChild(tabDot);
+        }
+        tab.addEventListener('click', (e) => {
+            e.preventDefault();
+            e.stopPropagation();
+            if (isFeatureNew('unified_media_tab')) {
+                markFeatureSeen('unified_media_tab');
+                tab.querySelector('.tm-um-tab-notify-dot')?.remove();
+            }
+            _umOpenOverlay(tab.dataset.umScreenName);
+        });
+        tablist.appendChild(tab);
+    }
+
+    function _umLabel() {
+        return (typeof T !== 'undefined' && T.unified_media_tab) ? T.unified_media_tab : '媒體牆';
+    }
+
+    const UM_TAB_ICON_SVG = `<svg width="20" height="20" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true" focusable="false">
+        <rect x="2.5" y="5.5" width="15" height="13" rx="2" stroke="currentColor" stroke-width="1.6"/>
+        <rect x="6.5" y="2.5" width="15" height="13" rx="2" stroke="currentColor" stroke-width="1.6" fill="var(--x-bg-primary, #000)"/>
+    </svg>`;
+
+    let _umOverlayEl = null;
+    let _umOverlayScreenName = null;
+    let _umOverlayKeydownHandler = null;
+
+    function _umOpenOverlay(screenName) {
+        if (!screenName) return;
+        if (_umOverlayEl && _umOverlayScreenName === screenName) return;
+        _umCloseOverlay();
+
+        _umOverlayScreenName = screenName;
+        const el = document.createElement('div');
+        el.id = UM_OVERLAY_ID;
+        el.style.cssText = `
+            position: fixed; inset: 0; z-index: ${UM_OVERLAY_ZIDX};
+            background: var(--x-bg-primary, #000); color: inherit;
+            display: flex; flex-direction: column; overflow: hidden;
+        `;
+        setHTML(el, `
+            <div class="tm-um-header" style="flex: 0 0 auto; display:flex; align-items:center; gap:12px; padding:10px 16px; border-bottom:1px solid rgba(127,127,127,0.25);">
+                <button type="button" class="tm-um-close" aria-label="Close" style="background:transparent;border:0;cursor:pointer;font-size:20px;line-height:1;padding:8px;border-radius:999px;color:inherit;">✕</button>
+                <div class="tm-um-title" style="font-weight:700;font-size:16px;">@${_escHtml(screenName)}</div>
+            </div>
+            <div class="tm-um-body" style="flex:1 1 auto; overflow-y:auto; position:relative;">
+                <div class="tm-um-status" style="display:flex;align-items:center;justify-content:center;height:100%;opacity:0.7;font-size:14px;">${_escHtml(T?.unified_media_loading || 'Loading…')}</div>
+            </div>
+        `);
+        document.body.appendChild(el);
+        _umOverlayEl = el;
+
+        el.querySelector('.tm-um-close').addEventListener('click', () => _umCloseOverlay());
+        _umOverlayKeydownHandler = (e) => {
+            if (e.key !== 'Escape') return;
+            if (_umFocusedCell) { _umCollapseFocus(); return; }
+            _umCloseOverlay();
+        };
+        document.addEventListener('keydown', _umOverlayKeydownHandler);
+
+        if (typeof _umRenderGrid === 'function') {
+            _umRenderGrid(el.querySelector('.tm-um-body'), screenName);
+        }
+    }
+
+    _umCloseOverlay = function () {
+        if (!_umOverlayEl) return;
+        if (_umFocusedCell) { _umFocusedCell.remove(); _umFocusedCell = null; }
+        if (_umOverlayKeydownHandler) {
+            document.removeEventListener('keydown', _umOverlayKeydownHandler);
+            _umOverlayKeydownHandler = null;
+        }
+        _umOverlayEl._umIO?.disconnect();
+        _umOverlayEl.remove();
+        _umOverlayEl = null;
+        _umOverlayScreenName = null;
+    }
+
+    const _umUserIdCache = new Map();
+
+    let _umFocusedCell = null;
+
+    const _umPinnedFloats = new Set();
+    const _UM_DRAG_THRESHOLD = 16;
+    let _umDrag = null;
+    let _umDragListenersBound = false;
+    const _UM_WHEEL_MIN_W = 120;
+    const _UM_WHEEL_STEP = 0.1;
+    let _umPinBadgeEl = null;
+
+    if (!document.getElementById('tm-um-focus-style')) {
+        const _umFocusStyle = document.createElement('style');
+        _umFocusStyle.id = 'tm-um-focus-style';
+        const _umPinBorderColor = _isDarkTheme() ? '#f59e0b' : '#b45309';
+        _umFocusStyle.textContent = `
+            .tm-um-focus-overlay {
+                position: fixed; z-index: 9999996; overflow: hidden; background: #000;
+                box-shadow: 0 20px 60px rgba(0,0,0,0.7),
+                    inset 0 1px 0 rgba(255,255,255,0.18), inset 0 -1px 0 rgba(0,0,0,0.35);
+                transition: transform 0.38s cubic-bezier(0.34,1.18,0.64,1), border-radius 0.38s ease,
+                    width 0.12s ease, height 0.12s ease;
+                will-change: transform;
+                cursor: grab;
+            }
+            .tm-um-focus-overlay:active { cursor: grabbing; }
+            .tm-um-focus-overlay img, .tm-um-focus-overlay video {
+                width: 100%; height: 100%; object-fit: contain; display: block; background: #000;
+            }
+            .tm-um-focus-overlay.tm-um-pinned {
+                border: 3px solid ${_umPinBorderColor};
+                box-shadow: 0 20px 60px rgba(0,0,0,0.7), 0 0 0 1px rgba(245,158,11,0.35),
+                    inset 0 1px 0 rgba(255,255,255,0.18), inset 0 -1px 0 rgba(0,0,0,0.35);
+            }
+            .tm-um-focus-overlay .tm-um-pin-close {
+                display: none; position: absolute; top: 6px; right: 6px; width: 26px; height: 26px;
+                border-radius: 50%; background: rgba(0,0,0,0.55); color: #fff; cursor: pointer;
+                align-items: center; justify-content: center; font: 400 18px/1 system-ui, sans-serif;
+                z-index: 2;
+            }
+            .tm-um-focus-overlay .tm-um-pin-close:hover { background: rgba(0,0,0,0.8); }
+            .tm-um-focus-overlay.tm-um-pinned:hover .tm-um-pin-close { display: flex; }
+            .tm-um-pin-badge {
+                position: fixed; right: 16px; bottom: 16px; z-index: 9999996;
+                background: ${_umPinBorderColor}; color: #1a1300; font: 700 13px/1 system-ui, sans-serif;
+                padding: 9px 14px; border-radius: 999px; cursor: pointer; user-select: none;
+                box-shadow: 0 4px 16px rgba(0,0,0,0.4);
+                display: none; align-items: center; gap: 6px;
+            }
+            .tm-um-pin-badge.tm-um-visible { display: inline-flex; }
+            .tm-um-tab-notify-dot {
+                position: absolute; top: 6px; right: 6px;
+                width: 7px; height: 7px; border-radius: 50%;
+                background: #ff6b35;
+                border: 1.5px solid var(--x-bg-primary, #000);
+                pointer-events: none; z-index: 2;
+                animation: tm-um-tab-dot-pulse 2.2s ease-in-out infinite;
+            }
+            @keyframes tm-um-tab-dot-pulse {
+                0%,100% { box-shadow: 0 0 0 0 rgba(255,107,53,0.55); }
+                50%     { box-shadow: 0 0 0 4px rgba(255,107,53,0); }
+            }
+        `;
+        document.head.appendChild(_umFocusStyle);
+    }
+
+    function _umCollapseOverlay(ov) {
+        if (!ov) return;
+        if (_umFocusedCell === ov) _umFocusedCell = null;
+        if (_umPinnedFloats.has(ov)) { _umPinnedFloats.delete(ov); _umUpdatePinBadge(); }
+        ov.style.transition = '';
+        const origRect = ov._umOrigRect();
+        if (!origRect) { ov.remove(); return; }
+        ov.style.borderRadius = '0px';
+        ov.style.transform = `translate(${origRect.left}px, ${origRect.top}px) scale(${origRect.width / ov._umFocusW}, ${origRect.height / ov._umFocusH})`;
+        ov.style.transformOrigin = '0 0';
+        const vid = ov.querySelector('video');
+        if (vid) { vid.pause(); }
+        setTimeout(() => ov.remove(), 400);
+    }
+
+    function _umCollapseFocus() { if (_umFocusedCell) _umCollapseOverlay(_umFocusedCell); }
+
+    function _umPinFloat(ov) {
+        if (_umPinnedFloats.has(ov)) return;
+        if (_umFocusedCell === ov) _umFocusedCell = null;
+        _umPinnedFloats.add(ov);
+        ov.classList.add('tm-um-pinned');
+        _umUpdatePinBadge();
+    }
+
+    function _umEnsurePinBadge() {
+        if (_umPinBadgeEl && _umPinBadgeEl.isConnected) return _umPinBadgeEl;
+        const badge = document.createElement('div');
+        badge.className = 'tm-um-pin-badge';
+        setHTML(badge, '📌 <span class="tm-um-pin-badge-count">0</span>');
+        badge.title = T?.unified_media_pin_recall_tip || 'Bring pinned media windows back into view';
+        badge.addEventListener('click', _umRecallPinnedFloats);
+        document.body.appendChild(badge);
+        _umPinBadgeEl = badge;
+        return badge;
+    }
+
+    function _umUpdatePinBadge() {
+        const n = _umPinnedFloats.size;
+        if (n === 0) { _umPinBadgeEl?.classList.remove('tm-um-visible'); return; }
+        const badge = _umEnsurePinBadge();
+        const countEl = badge.querySelector('.tm-um-pin-badge-count');
+        if (countEl) countEl.textContent = String(n);
+        badge.classList.add('tm-um-visible');
+    }
+
+    function _umRecallPinnedFloats() {
+        const vw = window.innerWidth, vh = window.innerHeight;
+        const margin = 24;
+        let idx = 0;
+        for (const ov of _umPinnedFloats) {
+            const r = ov.getBoundingClientRect();
+            const visible = r.right > margin && r.left < vw - margin && r.bottom > margin && r.top < vh - margin;
+            if (visible) continue;
+            const w = ov._umFocusW, h = ov._umFocusH;
+            const left = Math.max(20, Math.min(vw - w - 20, 20 + idx * 28));
+            const top = Math.max(20, Math.min(vh - h - 20, 20 + idx * 28));
+            ov.style.transition = 'transform 0.3s ease';
+            ov.style.transform = `translate(${left}px, ${top}px) scale(1,1)`;
+            ov._umCurLeft = left; ov._umCurTop = top;
+            setTimeout(() => { ov.style.transition = ''; }, 320);
+            idx++;
+        }
+    }
+
+    function _umCreateFocusOverlay(cell, media) {
+        const rect = cell.getBoundingClientRect();
+        const ov = document.createElement('div');
+        ov.className = 'tm-um-focus-overlay';
+        ov._umSourceCell = cell;
+        const _origRectSnapshot = rect;
+        ov._umOrigRect = () => (cell.isConnected ? cell.getBoundingClientRect() : _origRectSnapshot);
+
+        const vw = window.innerWidth, vh = window.innerHeight;
+        const ratio = (media.w && media.h) ? media.w / media.h : 1;
+        const AREA_MULT = 1.8 * 1.8 / (9 / 16);
+        const targetArea = rect.width * rect.width * AREA_MULT;
+        let fw = Math.sqrt(targetArea * ratio), fh = Math.sqrt(targetArea / ratio);
+        if (fh > vh * 0.9) { fh = vh * 0.9; fw = fh * ratio; }
+        if (fw > vw * 0.9) { fw = vw * 0.9; fh = fw / ratio; }
+        ov._umFocusW = fw; ov._umFocusH = fh;
+        const left = (vw - fw) / 2, top = (vh - fh) / 2;
+
+        ov.style.width = `${fw}px`; ov.style.height = `${fh}px`;
+        ov.style.left = '0'; ov.style.top = '0'; ov.style.borderRadius = '4px';
+        ov.style.transformOrigin = '0 0';
+        ov.style.transform = `translate(${rect.left}px, ${rect.top}px) scale(${rect.width / fw}, ${rect.height / fh})`;
+        ov._umCurLeft = rect.left; ov._umCurTop = rect.top;
+
+        if (media.kind !== 'photo' && media.videoUrl) {
+            const vid = document.createElement('video');
+            vid.src = media.videoUrl;
+            vid.loop = true;
+            vid.playsInline = true;
+            vid.controls = true;
+            vid.draggable = false;
+            vid.play().catch(() => { vid.muted = true; vid.play().catch(() => {}); });
+            ov.appendChild(vid);
+        } else {
+            const img = document.createElement('img');
+            img.draggable = false;
+            img.src = media.kind === 'photo' ? (media.url + '?name=orig') : (media.url + '?format=jpg&name=orig');
+            ov.appendChild(img);
+        }
+
+        const pinCloseBtn = document.createElement('div');
+        pinCloseBtn.className = 'tm-um-pin-close';
+        pinCloseBtn.textContent = '×';
+        pinCloseBtn.title = T?.unified_media_pin_close_tip || 'Close this pinned window';
+        pinCloseBtn.addEventListener('mousedown', (e) => e.stopPropagation());
+        pinCloseBtn.addEventListener('click', (e) => { e.stopPropagation(); _umCollapseOverlay(ov); });
+        ov.appendChild(pinCloseBtn);
+
+        document.body.appendChild(ov);
+        _umAttachFocusInteractions(ov, cell, media);
+
+        return { ov, left, top };
+    }
+
+    function _umToggleCellFocus(cell, media) {
+        if (_umFocusedCell && _umFocusedCell._umSourceCell === cell) { _umCollapseOverlay(_umFocusedCell); return; }
+        if (_umFocusedCell) _umCollapseOverlay(_umFocusedCell);
+
+        const { ov, left, top } = _umCreateFocusOverlay(cell, media);
+        _umFocusedCell = ov;
+
+        requestAnimationFrame(() => requestAnimationFrame(() => {
+            if (_umFocusedCell !== ov && !_umPinnedFloats.has(ov)) return;
+            ov.style.transform = `translate(${left}px, ${top}px) scale(1, 1)`;
+            ov.style.borderRadius = '8px';
+            ov._umCurLeft = left; ov._umCurTop = top;
+        }));
+    }
+
+    const _UM_GRID_EXTRACT_THRESHOLD = 24;
+    const _UM_GRID_EXTRACT_ANIM_MS = 160;
+    function _umAttachGridDragExtract(cell, media) {
+        cell.addEventListener('mousedown', (e) => {
+            if (e.button !== 0) return;
+            const startX = e.clientX, startY = e.clientY;
+            let extracted = false;
+
+            const onMove = (eMove) => {
+                if (extracted) return;
+                const dx = eMove.clientX - startX, dy = eMove.clientY - startY;
+                if (Math.hypot(dx, dy) < _UM_GRID_EXTRACT_THRESHOLD) return;
+                extracted = true;
+                cell._umJustExtracted = true;
+                window.getSelection()?.removeAllRanges();
+
+                if (_umFocusedCell) _umCollapseOverlay(_umFocusedCell);
+
+                const { ov } = _umCreateFocusOverlay(cell, media);
+                _umPinFloat(ov);
+
+                ov.style.transition = 'none';
+                const _rawScaleX = parseFloat(ov.style.transform.match(/scale\(([-\d.]+)/)?.[1]) || 1;
+                const _rawScaleY = parseFloat(ov.style.transform.match(/,\s*([-\d.]+)\)/)?.[1]) || 1;
+                const startScaleX = Math.max(_rawScaleX, 0.72);
+                const startScaleY = Math.max(_rawScaleY, 0.72);
+                ov.style.borderRadius = '8px';
+
+                _umDrag = {
+                    ov, media, cell,
+                    offsetX: eMove.clientX - (ov._umCurLeft ?? 0),
+                    offsetY: eMove.clientY - (ov._umCurTop ?? 0),
+                    startX: eMove.clientX, startY: eMove.clientY,
+                    moved: true,
+                };
+                _umBindDragGlobalListeners();
+
+                ov._umCurScaleX = startScaleX; ov._umCurScaleY = startScaleY;
+                const animStart = performance.now();
+                const _umGridExtractStep = (now) => {
+                    if (_umDrag?.ov !== ov) return;
+                    const t = Math.min(1, (now - animStart) / _UM_GRID_EXTRACT_ANIM_MS);
+                    const eased = 1 - Math.pow(1 - t, 3);
+                    ov._umCurScaleX = startScaleX + (1 - startScaleX) * eased;
+                    ov._umCurScaleY = startScaleY + (1 - startScaleY) * eased;
+                    const left = ov._umCurLeft ?? 0, top = ov._umCurTop ?? 0;
+                    ov.style.transform = `translate(${left}px, ${top}px) scale(${ov._umCurScaleX}, ${ov._umCurScaleY})`;
+                    if (t < 1) requestAnimationFrame(_umGridExtractStep);
+                    else { ov._umCurScaleX = 1; ov._umCurScaleY = 1; }
+                };
+                requestAnimationFrame(_umGridExtractStep);
+
+                document.removeEventListener('mousemove', onMove, true);
+                document.removeEventListener('mouseup', onUp, true);
+            };
+            const onUp = () => {
+                document.removeEventListener('mousemove', onMove, true);
+                document.removeEventListener('mouseup', onUp, true);
+            };
+            document.addEventListener('mousemove', onMove, true);
+            document.addEventListener('mouseup', onUp, true);
+        });
+    }
+
+    function _umAttachFocusInteractions(ov, cell, media) {
+        ov.addEventListener('mousedown', (e) => {
+            if (e.button !== 0) return;
+            const vidEl = ov.querySelector('video');
+            if (vidEl && vidEl.controls) {
+                const r = ov.getBoundingClientRect();
+                if (e.clientY - r.top > r.height - 40) return;
+            }
+            e.preventDefault();
+            const _otherPinnedCount = _umPinnedFloats.size - (_umPinnedFloats.has(ov) ? 1 : 0);
+            if (_otherPinnedCount > 0) document.body.appendChild(ov);
+            _umDrag = {
+                ov, media, cell,
+                offsetX: e.clientX - (ov._umCurLeft ?? 0),
+                offsetY: e.clientY - (ov._umCurTop ?? 0),
+                startX: e.clientX, startY: e.clientY,
+                moved: false,
+            };
+            ov.style.transition = 'none';
+            _umBindDragGlobalListeners();
+        });
+
+        ov.addEventListener('click', (e) => {
+            e.stopPropagation();
+            if (ov._umJustDragged) { ov._umJustDragged = false; return; }
+            const vidEl = ov.querySelector('video');
+            if (vidEl && vidEl.controls) {
+                const r = ov.getBoundingClientRect();
+                if (e.clientY - r.top > r.height - 40) return;
+            }
+            _umCollapseOverlay(ov);
+        });
+
+        ov.addEventListener('wheel', (e) => {
+            if (!ov.classList.contains('tm-um-pinned')) return;
+            e.preventDefault();
+            e.stopPropagation();
+            const vw = window.innerWidth, vh = window.innerHeight;
+            const ratio = (ov._umFocusW && ov._umFocusH) ? ov._umFocusW / ov._umFocusH : 1;
+            let newW = ov._umFocusW * (e.deltaY < 0 ? (1 + _UM_WHEEL_STEP) : (1 - _UM_WHEEL_STEP));
+            newW = Math.max(_UM_WHEEL_MIN_W, Math.min(newW, vw * 0.95));
+            let newH = newW / ratio;
+            if (newH > vh * 0.95) { newH = vh * 0.95; newW = newH * ratio; }
+            ov.style.width = `${newW}px`;
+            ov.style.height = `${newH}px`;
+            ov._umFocusW = newW;
+            ov._umFocusH = newH;
+        }, { passive: false });
+    }
+
+    function _umBindDragGlobalListeners() {
+        if (_umDragListenersBound) return;
+        _umDragListenersBound = true;
+        document.addEventListener('mousemove', (e) => {
+            const d = _umDrag;
+            if (!d) return;
+            if (!d.moved) {
+                const dx = e.clientX - d.startX, dy = e.clientY - d.startY;
+                if (Math.hypot(dx, dy) < _UM_DRAG_THRESHOLD) return;
+                d.moved = true;
+                _umPinFloat(d.ov);
+            }
+            const left = e.clientX - d.offsetX, top = e.clientY - d.offsetY;
+            d.ov.style.transform = `translate(${left}px, ${top}px) scale(${d.ov._umCurScaleX ?? 1}, ${d.ov._umCurScaleY ?? 1})`;
+            d.ov._umCurLeft = left; d.ov._umCurTop = top;
+        });
+        document.addEventListener('mouseup', () => {
+            const d = _umDrag;
+            if (!d) return;
+            _umDrag = null;
+            d.ov.style.transition = '';
+            if (d.moved) d.ov._umJustDragged = true;
+        });
+    }
+
+    async function _umResolveUserId(screenName) {
+        const key = screenName.toLowerCase();
+        if (_umUserIdCache.has(key)) return _umUserIdCache.get(key);
+        const info = await fetchUserIdByScreenName(screenName);
+        if (info) _umUserIdCache.set(key, info);
+        return info;
+    }
+
+    function _umBuildCell(tweet, media, fallbackScreenName) {
+        const screenName = tweet.screenName || fallbackScreenName;
+        const cell = document.createElement('div');
+        cell.className = `tm-um-cell ${GRID_ITEM_MARKER_CLASS}`;
+        cell.style.cssText = 'position:relative; aspect-ratio:1/1; overflow:hidden; background:#000; cursor:pointer; user-select:none;';
+
+        const img = document.createElement('img');
+        img.loading = 'lazy';
+        img.decoding = 'async';
+        img.alt = '';
+        img.draggable = false;
+        img.style.cssText = 'width:100%; height:100%; object-fit:cover; display:block;';
+        img.src = `${media.url}?format=jpg&name=240x240`;
+        cell.appendChild(img);
+
+        if (media.kind !== 'photo') {
+            const badge = document.createElement('div');
+            badge.style.cssText = 'position:absolute; top:6px; left:6px; width:20px; height:20px; color:#fff; filter:drop-shadow(0 0 2px rgba(0,0,0,.8)); pointer-events:none; z-index:2;';
+            setHTML(badge, '<svg viewBox="0 0 24 24" fill="currentColor"><path d="M8 5v14l11-7z"/></svg>');
+            cell.appendChild(badge);
+        }
+
+        const apiData = {
+            videos: tweet.media.filter(m => m.kind !== 'photo').map(m => m.videoUrl),
+            images: tweet.media.filter(m => m.kind === 'photo').map(m => m.url + '?name=orig'),
+            date: tweet.createdAt,
+        };
+
+        cell.addEventListener('click', () => {
+            if (cell._umJustExtracted) { cell._umJustExtracted = false; return; }
+            _umToggleCellFocus(cell, media);
+        });
+        _umAttachGridDragExtract(cell, media);
+
+        const btnLayer = document.createElement('div');
+        btnLayer.className = 'tm-grid-btn-layer';
+        btnLayer.addEventListener('click', e => e.stopPropagation());
+
+        const copyWrap = document.createElement('div');
+        copyWrap.className = 'tm-grid-btn-copy-wrap';
+
+        const mediaUrl = media.kind === 'photo' ? (media.url + '?name=orig') : media.videoUrl;
+
+        const copyBtn = document.createElement('button');
+        copyBtn.type = 'button';
+        copyBtn.className = `${GRID_BTN_CLASS} tm-grid-btn-copy`;
+        copyBtn.title = T?.grid_btn_copy_tip || 'Copy media link';
+        setHTML(copyBtn, SVG_GRID_COPY);
+        copyBtn.addEventListener('click', (e) => {
+            e.preventDefault(); e.stopPropagation();
+            GM_setClipboard(mediaUrl);
+            _gridBtnFeedback(copyBtn, SVG_GRID_COPY);
+            showToast(T?.toast_grid_media_copied || 'Link copied!', 2500, 'success');
+        });
+        copyWrap.appendChild(copyBtn);
+
+        const previewBtn = document.createElement('button');
+        previewBtn.type = 'button';
+        previewBtn.className = `${GRID_BTN_CLASS} tm-grid-btn-preview`;
+        previewBtn.title = T?.grid_btn_preview_tip || 'Preview in lightbox';
+        setHTML(previewBtn, SVG_GRID_PREVIEW);
+        previewBtn.addEventListener('click', (e) => {
+            e.preventDefault(); e.stopPropagation();
+            const gridTweetInfo = { screenName, displayName: undefined, date: formatDate(tweet.createdAt), id: tweet.id, text: undefined };
+            if (apiData.videos.length) showFloatingVideoPlayer(apiData.videos, 0, apiData.images.length ? apiData.images : null, false, gridTweetInfo);
+            else showImageLightbox(apiData.images, null, true, gridTweetInfo);
+        });
+
+        const dlBtn = document.createElement('button');
+        dlBtn.type = 'button';
+        dlBtn.className = `${GRID_BTN_CLASS} tm-grid-btn-dl`;
+        dlBtn.title = T?.grid_btn_download_tip || 'Download media';
+        setHTML(dlBtn, SVG_GRID_DL);
+        dlBtn.addEventListener('click', async (e) => {
+            e.preventDefault(); e.stopPropagation();
+            let ext = '.jpg';
+            if (mediaUrl.includes('.mp4')) ext = '.mp4';
+            else if (mediaUrl.includes('format=png')) ext = '.png';
+            else { const parts = mediaUrl.split('/').pop().split('?')[0].split('.'); if (parts.length > 1) ext = '.' + parts.pop(); }
+            const safeScreen = sanitizeForFilename(screenName);
+            const dateStr = formatDate(tweet.createdAt);
+            const _dp = _extractDateParts(tweet.createdAt);
+            const filename = buildCustomFilename(
+                { screenName: safeScreen, displayName: safeScreen, date: dateStr, year: _dp.year, month: _dp.month, day: _dp.day, id: tweet.id, index: media.index, ext: ext.replace(/^\./, ''), text: '', origName: _extractOrigMediaName(mediaUrl) },
+                () => `[twitter] ${safeScreen}_${dateStr}_${tweet.id}_${media.index}${ext}`
+            );
+            try { await forceDownloadBlob(mediaUrl, filename); } catch (_) {}
+            _gridBtnFeedback(dlBtn, SVG_GRID_DL);
+            showToast(T?.toast_grid_media_saved || 'Media saved!', 2500, 'success');
+        });
+
+        btnLayer.append(copyWrap, previewBtn, dlBtn);
+        cell.appendChild(btnLayer);
+        return cell;
+    }
+
+    async function _umRenderGrid(container, screenName) {
+        const statusEl = container.querySelector('.tm-um-status');
+        const setLoadStatus = (text) => { if (statusEl) statusEl.textContent = text; };
+
+        const userInfo = await _umResolveUserId(screenName);
+        if (!userInfo) {
+            setLoadStatus(T?.unified_media_load_error || '載入失敗，請確認帳號是否存在或稍後再試');
+            return;
+        }
+
+        container.innerHTML = '';
+        const grid = document.createElement('div');
+        grid.className = 'tm-um-grid';
+        grid.style.cssText = 'display:grid; grid-template-columns:repeat(auto-fill, minmax(150px,1fr)); gap:2px; padding:2px;';
+        container.appendChild(grid);
+
+        const inlineStatus = document.createElement('div');
+        inlineStatus.style.cssText = 'text-align:center; padding:20px; opacity:0.7; font-size:13px;';
+        container.appendChild(inlineStatus);
+
+        const _UM_MAX_EMPTY_PAGES = 6;
+        const state = { cursor: null, loading: false, done: false, paused: false, emptyPages: 0, sentinelVisible: false };
+
+        const renderLoadMoreButton = () => {
+            inlineStatus.textContent = '';
+            const btn = document.createElement('button');
+            btn.type = 'button';
+            btn.textContent = T?.unified_media_load_more || 'Load more';
+            btn.style.cssText = `
+                padding: 8px 20px; border-radius: 999px; border: 1px solid rgba(127,127,127,0.4);
+                background: transparent; color: inherit; font: inherit; font-size: 13px;
+                font-weight: 700; cursor: pointer;
+            `;
+            btn.addEventListener('click', () => {
+                state.paused = false;
+                state.emptyPages = 0;
+                loadMore();
+            });
+            inlineStatus.appendChild(btn);
+        };
+
+        const loadMore = async () => {
+            if (state.loading || state.done || state.paused) return;
+            state.loading = true;
+            inlineStatus.textContent = T?.unified_media_loading || '載入中…';
+
+            const page = await fetchUnifiedMediaPage(userInfo.id, state.cursor);
+            state.loading = false;
+            if (!page) {
+                inlineStatus.textContent = T?.unified_media_load_error || '載入失敗，捲動可重試';
+                return;
+            }
+            for (const tweet of page.tweets) {
+                for (const media of tweet.media) grid.appendChild(_umBuildCell(tweet, media, screenName));
+            }
+
+            if (!page.cursor || page.cursor === state.cursor) {
+                state.done = true;
+                inlineStatus.textContent = grid.children.length ? '' : (T?.unified_media_empty || '沒有找到媒體貼文');
+                return;
+            }
+            state.cursor = page.cursor;
+
+            state.emptyPages = page.tweets.length ? 0 : state.emptyPages + 1;
+            if (state.emptyPages >= _UM_MAX_EMPTY_PAGES) {
+                state.paused = true;
+                renderLoadMoreButton();
+                return;
+            }
+            inlineStatus.textContent = '';
+
+            requestAnimationFrame(() => {
+                if (!state.loading && !state.done && !state.paused && state.sentinelVisible) loadMore();
+            });
+        };
+
+        const io = new IntersectionObserver((entries) => {
+            const last = entries[entries.length - 1];
+            if (last) state.sentinelVisible = last.isIntersecting;
+            if (state.sentinelVisible && !state.loading && !state.done && !state.paused) loadMore();
+        }, { root: container, rootMargin: '600px 0px' });
+        io.observe(inlineStatus);
+        container.parentElement._umIO = io;
+
+        await loadMore();
     }
 
     let _isScrollingPage = false;
