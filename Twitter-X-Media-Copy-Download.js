@@ -9,7 +9,7 @@
 // @name:fr      Twitter / X — Copier & Télécharger les Médias
 // @name:ru      Twitter / X — Копирование и загрузка медиа
 // @namespace    https://greasyfork.org/en/users/1575945-star-tanuki07
-// @version      3.5.0.2
+// @version      3.5.0.7
 // @homepageURL  https://github.com/Startanuki07
 // @license      MIT
 // @author       Star_tanuki07
@@ -556,6 +556,7 @@ const _callPageFn = (fn, thisArg, args) => Reflect.apply(fn, thisArg, args);
             unified_media_load_more: 'Load more',
             unified_media_pin_recall_tip: 'Bring pinned media windows back into view',
             unified_media_pin_close_tip: 'Close this pinned window',
+            unified_media_view_profile: 'View profile',
             sp_custom_filename_label: 'Custom Filename',
             cfn_input_tip: 'Available tokens: {screenName} {displayName} {date} {id} {index} {ext} {origName} {text}\nNote: {ext} does not include the dot — write .{ext} if you need one. {origName} is the original Twitter CDN filename code (e.g. HP_yBXibUAA2-Qu), without extension, empty if unavailable. {text} is truncated but may still make filenames long.',
             cfn_preview_label: 'Preview',
@@ -934,6 +935,7 @@ const _callPageFn = (fn, thisArg, args) => Reflect.apply(fn, thisArg, args);
             unified_media_load_more: '載入更多',
             unified_media_pin_recall_tip: '把釘選的浮動視窗尋回畫面內',
             unified_media_pin_close_tip: '關閉這個釘選視窗',
+            unified_media_view_profile: '查看個人檔案',
             sp_custom_filename_label: '自訂檔名',
             cfn_input_tip: '可用 token：{screenName} {displayName} {date} {id} {index} {ext} {origName} {text}\n注意：{ext} 不含點號——若需要請自行寫成 .{ext}。{origName} 是原始 Twitter CDN 檔名代碼（例如 HP_yBXibUAA2-Qu），不含副檔名，若無法取得則為空。{text} 已截斷，但與其他 token 組合後仍可能產生過長的檔名。',
             cfn_preview_label: '預覽',
@@ -1309,6 +1311,7 @@ const _callPageFn = (fn, thisArg, args) => Reflect.apply(fn, thisArg, args);
             unified_media_load_more: '加载更多',
             unified_media_pin_recall_tip: '把固定的浮动窗口找回画面内',
             unified_media_pin_close_tip: '关闭这个固定窗口',
+            unified_media_view_profile: '查看个人资料',
             sp_custom_filename_label: '自定义文件名',
             cfn_input_tip: '可用 token：{screenName} {displayName} {date} {id} {index} {ext} {origName} {text}\n注意：{ext} 不含点号——如需要请自行写成 .{ext}。{origName} 是原始 Twitter CDN 文件名代码（例如 HP_yBXibUAA2-Qu），不含扩展名，若无法获取则为空。{text} 已截断，但与其他 token 组合后仍可能产生过长的文件名。',
             cfn_preview_label: '预览',
@@ -1684,6 +1687,7 @@ const _callPageFn = (fn, thisArg, args) => Reflect.apply(fn, thisArg, args);
             unified_media_load_more: 'もっと読み込む',
             unified_media_pin_recall_tip: 'ピン留めしたウィンドウを画面内に戻す',
             unified_media_pin_close_tip: 'このピン留めウィンドウを閉じる',
+            unified_media_view_profile: 'プロフィールを見る',
             sp_custom_filename_label: 'カスタムファイル名',
             cfn_input_tip: '使用可能なトークン：{screenName} {displayName} {date} {id} {index} {ext} {origName} {text}\n注：{ext} にはドットが含まれません——必要な場合は .{ext} と記述してください。{origName} は元の Twitter CDN ファイル名コード（例：HP_yBXibUAA2-Qu）で、拡張子を含まず、取得できない場合は空になります。{text} は切り詰められますが、他のトークンと組み合わせるとファイル名が長くなる場合があります。',
             cfn_preview_label: 'プレビュー',
@@ -2059,6 +2063,7 @@ const _callPageFn = (fn, thisArg, args) => Reflect.apply(fn, thisArg, args);
             unified_media_load_more: '더 불러오기',
             unified_media_pin_recall_tip: '고정된 창을 화면 안으로 가져오기',
             unified_media_pin_close_tip: '이 고정된 창 닫기',
+            unified_media_view_profile: '프로필 보기',
             sp_custom_filename_label: '사용자 지정 파일 이름',
             cfn_input_tip: '사용 가능한 토큰: {screenName} {displayName} {date} {id} {index} {ext} {origName} {text}\n참고: {ext}에는 점이 포함되지 않습니다——필요한 경우 직접 .{ext}로 작성하세요. {origName}은 원본 Twitter CDN 파일명 코드(예: HP_yBXibUAA2-Qu)이며 확장자를 포함하지 않고, 가져올 수 없는 경우 비어 있습니다. {text}는 잘리지만 다른 토큰과 결합하면 파일 이름이 너무 길어질 수 있습니다.',
             cfn_preview_label: '미리보기',
@@ -2434,6 +2439,7 @@ const _callPageFn = (fn, thisArg, args) => Reflect.apply(fn, thisArg, args);
             unified_media_load_more: 'Cargar más',
             unified_media_pin_recall_tip: 'Traer las ventanas fijadas de vuelta a la vista',
             unified_media_pin_close_tip: 'Cerrar esta ventana fijada',
+            unified_media_view_profile: 'Ver perfil',
             sp_custom_filename_label: 'Nombre de archivo personalizado',
             cfn_input_tip: 'Tokens disponibles: {screenName} {displayName} {date} {id} {index} {ext} {origName} {text}\nNota: {ext} no incluye el punto — escribe .{ext} si lo necesitas. {origName} es el código de nombre de archivo original de la CDN de Twitter (p. ej., HP_yBXibUAA2-Qu), sin extensión, vacío si no está disponible. {text} se trunca, pero al combinarlo con otros tokens el nombre del archivo puede seguir siendo demasiado largo.',
             cfn_preview_label: 'Vista previa',
@@ -2809,6 +2815,7 @@ const _callPageFn = (fn, thisArg, args) => Reflect.apply(fn, thisArg, args);
             unified_media_load_more: 'Carregar mais',
             unified_media_pin_recall_tip: 'Trazer as janelas fixadas de volta à vista',
             unified_media_pin_close_tip: 'Fechar esta janela fixada',
+            unified_media_view_profile: 'Ver perfil',
             sp_custom_filename_label: 'Nome de arquivo personalizado',
             cfn_input_tip: 'Tokens disponíveis: {screenName} {displayName} {date} {id} {index} {ext} {origName} {text}\nNota: {ext} não inclui o ponto — escreva .{ext} se precisar. {origName} é o código de nome de arquivo original da CDN do Twitter (ex.: HP_yBXibUAA2-Qu), sem extensão, vazio se não estiver disponível. {text} é truncado, mas ao combinar com outros tokens o nome do arquivo ainda pode ficar muito longo.',
             cfn_preview_label: 'Pré-visualização',
@@ -3184,6 +3191,7 @@ const _callPageFn = (fn, thisArg, args) => Reflect.apply(fn, thisArg, args);
             unified_media_load_more: 'Charger plus',
             unified_media_pin_recall_tip: "Ramener les fenêtres épinglées à l'écran",
             unified_media_pin_close_tip: 'Fermer cette fenêtre épinglée',
+            unified_media_view_profile: 'Voir le profil',
             sp_custom_filename_label: 'Nom de fichier personnalis\u00e9',
             cfn_input_tip: 'Jetons disponibles : {screenName} {displayName} {date} {id} {index} {ext} {origName} {text}\nRemarque : {ext} n\u2019inclut pas le point \u2014 \u00e9crivez .{ext} si n\u00e9cessaire. {origName} est le code de nom de fichier original du CDN Twitter (ex. HP_yBXibUAA2-Qu), sans extension, vide si indisponible. {text} est tronqu\u00e9, mais combin\u00e9 \u00e0 d\u2019autres jetons, le nom de fichier peut rester trop long.',
             cfn_preview_label: 'Aper\u00e7u',
@@ -3559,6 +3567,7 @@ const _callPageFn = (fn, thisArg, args) => Reflect.apply(fn, thisArg, args);
             unified_media_load_more: 'Загрузить ещё',
             unified_media_pin_recall_tip: 'Вернуть закреплённые окна в область просмотра',
             unified_media_pin_close_tip: 'Закрыть это закреплённое окно',
+            unified_media_view_profile: 'Просмотреть профиль',
             sp_custom_filename_label: 'Пользовательское имя файла',
             cfn_input_tip: 'Доступные токены: {screenName} {displayName} {date} {id} {index} {ext} {origName} {text}\nПримечание: {ext} не включает точку — напишите .{ext}, если нужно. {origName} — это исходный код имени файла Twitter CDN (напр., HP_yBXibUAA2-Qu), без расширения, пусто, если недоступно. {text} обрезается, но в сочетании с другими токенами имя файла всё равно может получиться слишком длинным.',
             cfn_preview_label: 'Предпросмотр',
@@ -21900,9 +21909,12 @@ const _callPageFn = (fn, thisArg, args) => Reflect.apply(fn, thisArg, args);
             { withPayments: false, withAuxiliaryUserLabels: true });
         const r = json?.data?.user?.result;
         if (!r || !r.rest_id) return null;
+        const _avatarRaw = r.avatar?.image_url || r.legacy?.profile_image_url_https || '';
         return {
             id: r.rest_id,
             screenName: r.core?.screen_name || r.legacy?.screen_name || screenName,
+            displayName: r.core?.name || r.legacy?.name || screenName,
+            avatarUrl: _avatarRaw.replace('_normal.', '_200x200.'),
         };
     }
 
@@ -22088,9 +22100,14 @@ const _callPageFn = (fn, thisArg, args) => Reflect.apply(fn, thisArg, args);
             display: flex; flex-direction: column; overflow: hidden;
         `;
         setHTML(el, `
-            <div class="tm-um-header" style="flex: 0 0 auto; display:flex; align-items:center; gap:12px; padding:10px 16px; border-bottom:1px solid rgba(127,127,127,0.25);">
-                <button type="button" class="tm-um-close" aria-label="Close" style="background:transparent;border:0;cursor:pointer;font-size:20px;line-height:1;padding:8px;border-radius:999px;color:inherit;">✕</button>
-                <div class="tm-um-title" style="font-weight:700;font-size:16px;">@${_escHtml(screenName)}</div>
+            <div class="tm-um-header" style="flex: 0 0 auto; display:flex; align-items:center; padding:10px 16px; border-bottom:1px solid rgba(127,127,127,0.25); position:relative;">
+                <button type="button" class="tm-um-close" aria-label="Close" style="background:transparent;border:0;cursor:pointer;font-size:20px;line-height:1;padding:8px;border-radius:999px;color:inherit;position:relative;z-index:1;">✕</button>
+                <div class="tm-um-identity" style="position:absolute;left:0;right:0;display:flex;align-items:center;justify-content:center;gap:8px;pointer-events:none;">
+                    <a class="tm-um-avatar-link" rel="noopener noreferrer" style="pointer-events:auto;display:none;width:28px;height:28px;border-radius:50%;overflow:hidden;flex-shrink:0;line-height:0;">
+                        <img class="tm-um-avatar" alt="" style="width:100%;height:100%;object-fit:cover;display:block;" />
+                    </a>
+                    <div class="tm-um-title" style="font-weight:700;font-size:16px;pointer-events:none;">@${_escHtml(screenName)}</div>
+                </div>
             </div>
             <div class="tm-um-body" style="flex:1 1 auto; overflow-y:auto; position:relative;">
                 <div class="tm-um-status" style="display:flex;align-items:center;justify-content:center;height:100%;opacity:0.7;font-size:14px;">${_escHtml(T?.unified_media_loading || 'Loading…')}</div>
@@ -22100,6 +22117,19 @@ const _callPageFn = (fn, thisArg, args) => Reflect.apply(fn, thisArg, args);
         _umOverlayEl = el;
 
         el.querySelector('.tm-um-close').addEventListener('click', () => _umCloseOverlay());
+
+        const avatarLink = el.querySelector('.tm-um-avatar-link');
+        avatarLink.href = `https://${location.hostname}/${screenName}`;
+        avatarLink.title = T?.unified_media_view_profile || 'View profile';
+        avatarLink.addEventListener('click', (e) => {
+            if (e.button !== 0 || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
+            e.preventDefault();
+            _umCloseOverlay();
+            try {
+                history.pushState({ tmNav: true }, '', `/${screenName}`);
+                window.dispatchEvent(new Event('popstate'));
+            } catch (_) { window.open(`https://${location.hostname}/${screenName}`, '_blank'); }
+        });
         _umOverlayKeydownHandler = (e) => {
             if (e.key !== 'Escape') return;
             if (_umFocusedCell) { _umCollapseFocus(); return; }
@@ -22155,6 +22185,25 @@ const _callPageFn = (fn, thisArg, args) => Reflect.apply(fn, thisArg, args);
             .tm-um-focus-overlay img, .tm-um-focus-overlay video {
                 width: 100%; height: 100%; object-fit: contain; display: block; background: #000;
             }
+            .tm-um-cell img {
+                position: relative; z-index: 1;
+                object-fit: contain;
+                transform: scale(var(--tm-um-cover-zoom, 1));
+                transform-origin: center;
+                transition: transform 0.35s cubic-bezier(0.22,1,0.36,1);
+            }
+            .tm-um-cell:hover img { transform: scale(1); }
+            .tm-um-cell::before {
+                content: '';
+                position: absolute; inset: 0; z-index: 0;
+                background-image: var(--tm-um-thumb-url);
+                background-size: cover; background-position: center;
+                filter: blur(18px) brightness(0.55) saturate(1.15);
+                transform: scale(1.15);
+                visibility: hidden;
+                transition: visibility 0s linear 0.35s;
+            }
+            .tm-um-cell:hover::before { visibility: visible; transition-delay: 0s; }
             .tm-um-focus-overlay.tm-um-pinned {
                 border: 3px solid ${_umPinBorderColor};
                 box-shadow: 0 20px 60px rgba(0,0,0,0.7), 0 0 0 1px rgba(245,158,11,0.35),
@@ -22487,13 +22536,18 @@ const _callPageFn = (fn, thisArg, args) => Reflect.apply(fn, thisArg, args);
         cell.className = `tm-um-cell ${GRID_ITEM_MARKER_CLASS}`;
         cell.style.cssText = 'position:relative; aspect-ratio:1/1; overflow:hidden; background:#000; cursor:pointer; user-select:none;';
 
+        const _thumbUrl = `${media.url}?format=jpg&name=240x240`;
+        cell.style.setProperty('--tm-um-thumb-url', `url("${_thumbUrl}")`);
+
         const img = document.createElement('img');
         img.loading = 'lazy';
         img.decoding = 'async';
         img.alt = '';
         img.draggable = false;
-        img.style.cssText = 'width:100%; height:100%; object-fit:cover; display:block;';
-        img.src = `${media.url}?format=jpg&name=240x240`;
+        img.style.cssText = 'width:100%; height:100%; display:block;';
+        const _ratio = (media.w && media.h) ? media.w / media.h : 1;
+        img.style.setProperty('--tm-um-cover-zoom', String(Math.max(_ratio, 1 / _ratio)));
+        img.src = _thumbUrl;
         cell.appendChild(img);
 
         if (media.kind !== 'photo') {
@@ -22585,6 +22639,18 @@ const _callPageFn = (fn, thisArg, args) => Reflect.apply(fn, thisArg, args);
         if (!userInfo) {
             setLoadStatus(T?.unified_media_load_error || '載入失敗，請確認帳號是否存在或稍後再試');
             return;
+        }
+
+        const _headerEl = container.parentElement;
+        const _titleEl = _headerEl?.querySelector('.tm-um-title');
+        if (_titleEl) _titleEl.textContent = userInfo.displayName || `@${screenName}`;
+        if (userInfo.avatarUrl) {
+            const _avatarLink = _headerEl?.querySelector('.tm-um-avatar-link');
+            const _avatarImg = _headerEl?.querySelector('.tm-um-avatar');
+            if (_avatarLink && _avatarImg) {
+                _avatarImg.src = userInfo.avatarUrl;
+                _avatarLink.style.display = 'block';
+            }
         }
 
         container.innerHTML = '';
