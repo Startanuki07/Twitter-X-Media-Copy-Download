@@ -9,7 +9,7 @@
 // @name:fr      Twitter / X — Copier & Télécharger les Médias
 // @name:ru      Twitter / X — Копирование и загрузка медиа
 // @namespace    https://greasyfork.org/en/users/1575945-star-tanuki07
-// @version      3.5.0.10
+// @version      3.5.0.13
 // @homepageURL  https://github.com/Startanuki07
 // @license      MIT
 // @author       Star_tanuki07
@@ -159,6 +159,7 @@ const _callPageFn = (fn, thisArg, args) => Reflect.apply(fn, thisArg, args);
     let insertAvatarMediaButtons = null;
     let _umEnsureTab = null;
     let _umCloseOverlay = null;
+    let _umOpenPath = '';
     let _tfRegistry = null;
     const _GROUP_LIST_TRIGGER_SVG = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="4" cy="6" r="1.4" fill="currentColor" stroke="none"/><line x1="9" y1="6" x2="21" y2="6"/><circle cx="4" cy="12" r="1.4" fill="currentColor" stroke="none"/><line x1="9" y1="12" x2="21" y2="12"/><circle cx="4" cy="18" r="1.4" fill="currentColor" stroke="none"/><line x1="9" y1="18" x2="21" y2="18"/></svg>';
     const StarPipState = {
@@ -548,10 +549,11 @@ const _callPageFn = (fn, thisArg, args) => Reflect.apply(fn, thisArg, args);
             sp_avatar_to_um_on_tip: 'Clicking the avatar shortcut opens the Media Wall instead of the /media page',
             sp_avatar_to_um_off_tip: 'Clicking the avatar shortcut goes to the /media page as usual',
             sp_unified_media_tab_label: 'Media Wall Tab',
-            sp_unified_media_tab_desc: 'Where to see it: a new tab next to Posts/Replies/Reposts on any profile page — a full-screen, chronological mixed photo+video grid (restores the old "mosaic" /media layout). Experimental, off by default.',
+            sp_unified_media_tab_desc: 'Where to see it: a new tab next to Posts/Replies/Reposts on any profile page — a full-screen, chronological mixed photo+video grid (restores the old "mosaic" /media layout). Experimental, on by default.',
             unified_media_tab: 'Media Wall',
             unified_media_loading: 'Loading…',
-            unified_media_load_error: 'Failed to load. Scroll to retry.',
+            unified_media_load_error: 'Failed to load.',
+            unified_media_retry: 'Retry',
             unified_media_empty: 'No media posts found.',
             unified_media_load_more: 'Load more',
             unified_media_pin_recall_tip: 'Bring pinned media windows back into view',
@@ -930,10 +932,11 @@ const _callPageFn = (fn, thisArg, args) => Reflect.apply(fn, thisArg, args);
             sp_avatar_to_um_on_tip: '點擊頭像捷徑會開啟媒體牆，而非前往 /media 頁面',
             sp_avatar_to_um_off_tip: '點擊頭像捷徑會照常前往 /media 頁面',
             sp_unified_media_tab_label: '媒體牆分頁',
-            sp_unified_media_tab_desc: '在哪裡看得到：個人頁「貼文／回覆／轉發」分頁列旁新增一個分頁——全螢幕、依時間排序的圖片+影片混合格子（還原舊版「馬賽克」/media 排版）。實驗性功能，預設關閉。',
+            sp_unified_media_tab_desc: '在哪裡看得到：個人頁「貼文／回覆／轉發」分頁列旁新增一個分頁——全螢幕、依時間排序的圖片+影片混合格子（還原舊版「馬賽克」/media 排版）。實驗性功能，預設開啟。',
             unified_media_tab: '媒體牆',
             unified_media_loading: '載入中…',
-            unified_media_load_error: '載入失敗，捲動可重試',
+            unified_media_load_error: '載入失敗',
+            unified_media_retry: '重試',
             unified_media_empty: '沒有找到媒體貼文',
             unified_media_load_more: '載入更多',
             unified_media_pin_recall_tip: '把釘選的浮動視窗尋回畫面內',
@@ -1309,10 +1312,11 @@ const _callPageFn = (fn, thisArg, args) => Reflect.apply(fn, thisArg, args);
             sp_avatar_to_um_on_tip: '点击头像快捷方式会打开媒体墙，而非前往 /media 页面',
             sp_avatar_to_um_off_tip: '点击头像快捷方式会照常前往 /media 页面',
             sp_unified_media_tab_label: '媒体墙分页',
-            sp_unified_media_tab_desc: '在哪里看得到：个人页「帖子／回复／转发」分页列旁新增一个分页——全屏、按时间排序的图片+视频混合格子（还原旧版「马赛克」/media 排版）。实验性功能，默认关闭。',
+            sp_unified_media_tab_desc: '在哪里看得到：个人页「帖子／回复／转发」分页列旁新增一个分页——全屏、按时间排序的图片+视频混合格子（还原旧版「马赛克」/media 排版）。实验性功能，默认开启。',
             unified_media_tab: '媒体墙',
             unified_media_loading: '加载中…',
-            unified_media_load_error: '加载失败，滚动可重试',
+            unified_media_load_error: '加载失败',
+            unified_media_retry: '重试',
             unified_media_empty: '没有找到媒体帖子',
             unified_media_load_more: '加载更多',
             unified_media_pin_recall_tip: '把固定的浮动窗口找回画面内',
@@ -1688,10 +1692,11 @@ const _callPageFn = (fn, thisArg, args) => Reflect.apply(fn, thisArg, args);
             sp_avatar_to_um_on_tip: 'アバターショートカットをクリックすると /media ページではなくメディアウォールが開きます',
             sp_avatar_to_um_off_tip: 'アバターショートカットをクリックすると通常どおり /media ページへ移動します',
             sp_unified_media_tab_label: 'メディアウォールタブ',
-            sp_unified_media_tab_desc: '表示場所：プロフィールページの「ポスト／返信／リポスト」タブの隣に新しいタブを追加——時系列順の全画面、写真+動画混合グリッド（旧「モザイク」/media レイアウトを復元）。実験的機能、デフォルトでオフ。',
+            sp_unified_media_tab_desc: '表示場所：プロフィールページの「ポスト／返信／リポスト」タブの隣に新しいタブを追加——時系列順の全画面、写真+動画混合グリッド（旧「モザイク」/media レイアウトを復元）。実験的機能、デフォルトでオン。',
             unified_media_tab: 'メディアウォール',
             unified_media_loading: '読み込み中…',
-            unified_media_load_error: '読み込みに失敗しました。スクロールで再試行',
+            unified_media_load_error: '読み込みに失敗しました',
+            unified_media_retry: '再試行',
             unified_media_empty: 'メディア投稿が見つかりません',
             unified_media_load_more: 'もっと読み込む',
             unified_media_pin_recall_tip: 'ピン留めしたウィンドウを画面内に戻す',
@@ -2067,10 +2072,11 @@ const _callPageFn = (fn, thisArg, args) => Reflect.apply(fn, thisArg, args);
             sp_avatar_to_um_on_tip: '아바타 바로가기를 클릭하면 /media 페이지 대신 미디어 월이 열립니다',
             sp_avatar_to_um_off_tip: '아바타 바로가기를 클릭하면 평소처럼 /media 페이지로 이동합니다',
             sp_unified_media_tab_label: '미디어 월 탭',
-            sp_unified_media_tab_desc: '확인 위치: 프로필 페이지의 게시물/답글/리포스트 탭 옆에 새 탭 추가 — 시간순 전체 화면 사진+동영상 혼합 그리드(이전 "모자이크" /media 레이아웃 복원). 실험적 기능, 기본값 꺼짐.',
+            sp_unified_media_tab_desc: '확인 위치: 프로필 페이지의 게시물/답글/리포스트 탭 옆에 새 탭 추가 — 시간순 전체 화면 사진+동영상 혼합 그리드(이전 "모자이크" /media 레이아웃 복원). 실험적 기능, 기본값 켜짐.',
             unified_media_tab: '미디어 월',
             unified_media_loading: '불러오는 중…',
-            unified_media_load_error: '불러오기 실패. 스크롤하면 다시 시도합니다',
+            unified_media_load_error: '불러오기 실패',
+            unified_media_retry: '다시 시도',
             unified_media_empty: '미디어 게시물을 찾을 수 없습니다',
             unified_media_load_more: '더 불러오기',
             unified_media_pin_recall_tip: '고정된 창을 화면 안으로 가져오기',
@@ -2446,10 +2452,11 @@ const _callPageFn = (fn, thisArg, args) => Reflect.apply(fn, thisArg, args);
             sp_avatar_to_um_on_tip: 'Al hacer clic en el atajo del avatar se abrirá el Muro de Medios en lugar de la página /media',
             sp_avatar_to_um_off_tip: 'Al hacer clic en el atajo del avatar irás a la página /media como de costumbre',
             sp_unified_media_tab_label: 'Pestaña Muro de Medios',
-            sp_unified_media_tab_desc: 'Dónde verlo: una nueva pestaña junto a Publicaciones/Respuestas/Republicaciones en cualquier perfil — una cuadrícula a pantalla completa, cronológica, de fotos y videos mezclados (restaura el antiguo diseño "mosaico" de /media). Experimental, desactivado por defecto.',
+            sp_unified_media_tab_desc: 'Dónde verlo: una nueva pestaña junto a Publicaciones/Respuestas/Republicaciones en cualquier perfil — una cuadrícula a pantalla completa, cronológica, de fotos y videos mezclados (restaura el antiguo diseño "mosaico" de /media). Experimental, activado por defecto.',
             unified_media_tab: 'Muro de Medios',
             unified_media_loading: 'Cargando…',
-            unified_media_load_error: 'Error al cargar. Desplázate para reintentar',
+            unified_media_load_error: 'Error al cargar',
+            unified_media_retry: 'Reintentar',
             unified_media_empty: 'No se encontraron publicaciones con medios',
             unified_media_load_more: 'Cargar más',
             unified_media_pin_recall_tip: 'Traer las ventanas fijadas de vuelta a la vista',
@@ -2825,10 +2832,11 @@ const _callPageFn = (fn, thisArg, args) => Reflect.apply(fn, thisArg, args);
             sp_avatar_to_um_on_tip: 'Clicar no atalho do avatar abrirá o Mural de Mídia em vez da página /media',
             sp_avatar_to_um_off_tip: 'Clicar no atalho do avatar irá para a página /media normalmente',
             sp_unified_media_tab_label: 'Aba Mural de Mídia',
-            sp_unified_media_tab_desc: 'Onde ver: uma nova aba ao lado de Posts/Respostas/Reposts em qualquer perfil — uma grade em tela cheia, cronológica, de fotos e vídeos misturados (restaura o antigo layout "mosaico" de /media). Experimental, desativado por padrão.',
+            sp_unified_media_tab_desc: 'Onde ver: uma nova aba ao lado de Posts/Respostas/Reposts em qualquer perfil — uma grade em tela cheia, cronológica, de fotos e vídeos misturados (restaura o antigo layout "mosaico" de /media). Experimental, ativado por padrão.',
             unified_media_tab: 'Mural de Mídia',
             unified_media_loading: 'Carregando…',
-            unified_media_load_error: 'Falha ao carregar. Role para tentar novamente',
+            unified_media_load_error: 'Falha ao carregar',
+            unified_media_retry: 'Tentar novamente',
             unified_media_empty: 'Nenhuma postagem com mídia encontrada',
             unified_media_load_more: 'Carregar mais',
             unified_media_pin_recall_tip: 'Trazer as janelas fixadas de volta à vista',
@@ -3204,10 +3212,11 @@ const _callPageFn = (fn, thisArg, args) => Reflect.apply(fn, thisArg, args);
             sp_avatar_to_um_on_tip: 'Cliquer sur le raccourci de l\u2019avatar ouvrira le Mur de M\u00e9dias au lieu de la page /media',
             sp_avatar_to_um_off_tip: 'Cliquer sur le raccourci de l\u2019avatar ira vers la page /media comme d\u2019habitude',
             sp_unified_media_tab_label: 'Onglet Mur M\u00e9dia',
-            sp_unified_media_tab_desc: 'O\u00f9 le voir\u00a0: un nouvel onglet \u00e0 c\u00f4t\u00e9 de Posts/R\u00e9ponses/Reposts sur un profil \u2014 une grille plein \u00e9cran, chronologique, mixte photos+vid\u00e9os (restaure l\u2019ancienne disposition \u00ab\u00a0mosa\u00efque\u00a0\u00bb /media). Exp\u00e9rimental, d\u00e9sactiv\u00e9 par d\u00e9faut.',
+            sp_unified_media_tab_desc: 'O\u00f9 le voir\u00a0: un nouvel onglet \u00e0 c\u00f4t\u00e9 de Posts/R\u00e9ponses/Reposts sur un profil \u2014 une grille plein \u00e9cran, chronologique, mixte photos+vid\u00e9os (restaure l\u2019ancienne disposition \u00ab\u00a0mosa\u00efque\u00a0\u00bb /media). Exp\u00e9rimental, activ\u00e9 par d\u00e9faut.',
             unified_media_tab: 'Mur M\u00e9dia',
             unified_media_loading: 'Chargement\u2026',
-            unified_media_load_error: '\u00c9chec du chargement. Faites d\u00e9filer pour r\u00e9essayer',
+            unified_media_load_error: '\u00c9chec du chargement',
+            unified_media_retry: 'R\u00e9essayer',
             unified_media_empty: 'Aucune publication avec m\u00e9dia trouv\u00e9e',
             unified_media_load_more: 'Charger plus',
             unified_media_pin_recall_tip: "Ramener les fenêtres épinglées à l'écran",
@@ -3583,10 +3592,11 @@ const _callPageFn = (fn, thisArg, args) => Reflect.apply(fn, thisArg, args);
             sp_avatar_to_um_on_tip: 'Клик по значку на аватаре откроет медиастену вместо страницы /media',
             sp_avatar_to_um_off_tip: 'Клик по значку на аватаре перейдёт на страницу /media как обычно',
             sp_unified_media_tab_label: 'Вкладка «Медиастена»',
-            sp_unified_media_tab_desc: 'Где увидеть: новая вкладка рядом с Посты/Ответы/Репосты в профиле — полноэкранная хронологическая сетка из фото и видео вперемешку (восстанавливает старую «мозаичную» раскладку /media). Экспериментально, по умолчанию выключено.',
+            sp_unified_media_tab_desc: 'Где увидеть: новая вкладка рядом с Посты/Ответы/Репосты в профиле — полноэкранная хронологическая сетка из фото и видео вперемешку (восстанавливает старую «мозаичную» раскладку /media). Экспериментально, по умолчанию включено.',
             unified_media_tab: 'Медиастена',
             unified_media_loading: 'Загрузка…',
-            unified_media_load_error: 'Не удалось загрузить. Прокрутите для повтора',
+            unified_media_load_error: 'Не удалось загрузить',
+            unified_media_retry: 'Повторить',
             unified_media_empty: 'Посты с медиа не найдены',
             unified_media_load_more: 'Загрузить ещё',
             unified_media_pin_recall_tip: 'Вернуть закреплённые окна в область просмотра',
@@ -4019,7 +4029,7 @@ const _callPageFn = (fn, thisArg, args) => Reflect.apply(fn, thisArg, args);
             background: ${_style.bg}; color: white; padding: 10px 20px 10px 16px;
             border-radius: 16px; box-shadow: 0 8px 16px rgba(0,0,0,0.2);
             font-family: system-ui, -apple-system, sans-serif; font-size: 14px; font-weight: bold;
-            z-index: 999999; display: flex; align-items: center; gap: 8px;
+            z-index: 100000000; display: flex; align-items: center; gap: 8px;
             transition: opacity 0.3s ease-in-out; opacity: 0; pointer-events: none;
             white-space: normal; max-width: min(420px, 90vw); word-break: break-word;
             text-align: center;
@@ -8647,7 +8657,7 @@ const _callPageFn = (fn, thisArg, args) => Reflect.apply(fn, thisArg, args);
             umTabTop.appendChild(umTabToggle);
             umTabWrap.appendChild(umTabTop);
             umTabWrap.title =
-                T.sp_unified_media_tab_desc || 'Where to see it: a new tab next to Posts/Replies/Reposts on any profile page — a full-screen, chronological mixed photo+video grid (restores the old "mosaic" /media layout). Experimental, off by default.';
+                T.sp_unified_media_tab_desc || 'Where to see it: a new tab next to Posts/Replies/Reposts on any profile page — a full-screen, chronological mixed photo+video grid (restores the old "mosaic" /media layout). Experimental, on by default.';
             grpMedia.append(umTabWrap);
 
             const CUSTOM_FN_DEFAULT_TEMPLATE = '[twitter] {displayName}(@{screenName})_{date}_{id}_{index}.{ext}';
@@ -8747,8 +8757,13 @@ const _callPageFn = (fn, thisArg, args) => Reflect.apply(fn, thisArg, args);
 
                 const _CFN_SAMPLE = { screenName: 'example', displayName: 'Example User', date: '2026.07.14', year: '2026', month: '07', day: '14', id: '1234567890123456789', index: 1, ext: 'mp4', origName: 'HP_yBXibUAA2-Qu', text: sanitizeForFilename('This is a sample tweet content for preview', CUSTOM_FN_TEXT_MAXLEN) };
                 const _CFN_TOKEN_RE = new RegExp('\\{(' + Object.keys(_CFN_SAMPLE).join('|') + ')\\}', 'g');
-                const _CFN_GLOW_BG = 'rgba(29,155,240,0.16)';
-                const _CFN_GLOW_SHADOW = '0 0 0 1px rgba(29,155,240,0.55), 0 0 10px 2px rgba(29,155,240,0.45)';
+                const _cfnGlowPalette = () => {
+                    const m = (getComputedStyle(previewBox).backgroundColor || '').match(/[\d.]+/g);
+                    const lum = m && m.length >= 3 ? 0.2126 * m[0] + 0.7152 * m[1] + 0.0722 * m[2] : 0;
+                    return lum < 140
+                        ? { bg: 'rgba(29,155,240,0.22)', shadow: '0 0 0 1px rgba(90,185,255,0.9), 0 0 12px 3px rgba(29,155,240,0.6)', color: '#a5dcff' }
+                        : { bg: 'rgba(29,155,240,0.20)', shadow: '0 0 0 1.5px rgba(21,134,214,0.95), 0 0 12px 3px rgba(29,155,240,0.5)', color: '#0a5c99' };
+                };
                 const _updateCfnPreview = () => {
                     const tpl = tplInput.value;
                     previewBox.textContent = '';
@@ -8760,9 +8775,9 @@ const _callPageFn = (fn, thisArg, args) => Reflect.apply(fn, thisArg, args);
                         const seg = document.createElement('span');
                         seg.textContent = safe(String(_CFN_SAMPLE[m[1]]));
                         seg.title = m[0];
-                        seg.style.cssText = 'border-radius:3px;transition:background .15s ease,box-shadow .15s ease;';
-                        seg.addEventListener('mouseenter', () => { seg.style.background = _CFN_GLOW_BG; seg.style.boxShadow = _CFN_GLOW_SHADOW; });
-                        seg.addEventListener('mouseleave', () => { seg.style.background = ''; seg.style.boxShadow = ''; });
+                        seg.style.cssText = 'border-radius:3px;transition:background .15s ease,box-shadow .15s ease,color .15s ease;';
+                        seg.addEventListener('mouseenter', () => { const g = _cfnGlowPalette(); seg.style.background = g.bg; seg.style.boxShadow = g.shadow; seg.style.color = g.color; });
+                        seg.addEventListener('mouseleave', () => { seg.style.background = ''; seg.style.boxShadow = ''; seg.style.color = ''; });
                         previewBox.appendChild(seg);
                         last = m.index + m[0].length;
                     }
@@ -10536,9 +10551,11 @@ const _callPageFn = (fn, thisArg, args) => Reflect.apply(fn, thisArg, args);
     }
     window.addEventListener('popstate', _scheduleNavScan, { passive: true });
     window.addEventListener('popstate', _lbCloseOnNavigate, { passive: true });
-    window.addEventListener('popstate', () => {
-        try { _umCloseOverlay?.(); } catch (e) { _log('UM', 'popstate close overlay failed:', e); }
-    }, { passive: true });
+    function _umCloseOnNavigate() {
+        try { if (location.pathname !== _umOpenPath) _umCloseOverlay?.(); }
+        catch (e) { _log('UM', 'close overlay on navigate failed:', e); }
+    }
+    window.addEventListener('popstate', _umCloseOnNavigate, { passive: true });
 
     (() => {
         const _pageHistory = (typeof unsafeWindow !== 'undefined' && unsafeWindow) ? unsafeWindow.history : history;
@@ -10547,7 +10564,7 @@ const _callPageFn = (fn, thisArg, args) => Reflect.apply(fn, thisArg, args);
             try {
                 hideStarPip?.();
                 _lbCloseOnNavigate();
-                _umCloseOverlay?.();
+                _umCloseOnNavigate();
                 _scheduleNavScan();
                 if (GM_getValue(KEY_HIST_PINNED, false) && !document.getElementById('tm-hist-panel')) {
                     setTimeout(() => {
@@ -21996,7 +22013,6 @@ const _callPageFn = (fn, thisArg, args) => Reflect.apply(fn, thisArg, args);
     }
 
     function _umParseTimeline(json) {
-        if (json?.errors?.length) return null;
         const timeline = json?.data?.user?.result?.timeline?.timeline
             || json?.data?.user?.result?.timeline_v2?.timeline;
         if (!Array.isArray(timeline?.instructions)) return null;
@@ -22016,6 +22032,7 @@ const _callPageFn = (fn, thisArg, args) => Reflect.apply(fn, thisArg, args);
             else if (ins.type === 'TimelineAddToModule') { for (const it of ins.moduleItems || []) if (it.item?.itemContent?.tweet_results) pushTweet(it.item.itemContent.tweet_results.result); }
             else if ((ins.type === 'TimelineReplaceEntry' || ins.type === 'TimelinePinEntry') && ins.entry) visitEntry(ins.entry);
         }
+        if (json?.errors?.length && !tweets.length) return null;
         return { tweets, cursor };
     }
 
@@ -22160,6 +22177,7 @@ const _callPageFn = (fn, thisArg, args) => Reflect.apply(fn, thisArg, args);
         _umCloseOverlay();
 
         _umOverlayScreenName = screenName;
+        _umOpenPath = location.pathname;
         const el = document.createElement('div');
         el.id = UM_OVERLAY_ID;
         el.style.cssText = `
@@ -22177,7 +22195,7 @@ const _callPageFn = (fn, thisArg, args) => Reflect.apply(fn, thisArg, args);
                     <div class="tm-um-title" style="font-weight:700;font-size:16px;pointer-events:none;">@${_escHtml(screenName)}</div>
                 </div>
             </div>
-            <div class="tm-um-body" style="flex:1 1 auto; overflow-y:auto; position:relative;">
+            <div class="tm-um-body" style="flex:1 1 auto; overflow-y:auto; overscroll-behavior:contain; position:relative;">
                 <div class="tm-um-status" style="display:flex;align-items:center;justify-content:center;height:100%;opacity:0.7;font-size:14px;">${_escHtml(T?.unified_media_loading || 'Loading…')}</div>
             </div>
         `);
@@ -22200,6 +22218,7 @@ const _callPageFn = (fn, thisArg, args) => Reflect.apply(fn, thisArg, args);
         });
         _umOverlayKeydownHandler = (e) => {
             if (e.key !== 'Escape') return;
+            if (document.querySelector('#tm-image-lightbox, #tm-floating-video-modal, #tm-action-menu')) return;
             if (_umFocusedCell) { _umCollapseFocus(); return; }
             _umCloseOverlay();
         };
@@ -22308,7 +22327,9 @@ const _callPageFn = (fn, thisArg, args) => Reflect.apply(fn, thisArg, args);
                 50%     { box-shadow: 0 0 0 4px rgba(255,107,53,0); }
             }
         `;
-        document.head.appendChild(_umFocusStyle);
+        const _appendUmStyle = () => document.head.appendChild(_umFocusStyle);
+        if (document.head) _appendUmStyle();
+        else document.addEventListener('DOMContentLoaded', _appendUmStyle, { once: true });
     }
 
     function _umCollapseOverlay(ov) {
@@ -22497,13 +22518,22 @@ const _callPageFn = (fn, thisArg, args) => Reflect.apply(fn, thisArg, args);
             vid.playsInline = true;
             vid.controls = true;
             vid.draggable = false;
-            vid.volume = Math.max(0, Math.min(1, parseFloat(GM_getValue(KEY_UM_VIDEO_VOLUME, '1')) || 1));
+            const _savedVol = parseFloat(GM_getValue(KEY_UM_VIDEO_VOLUME, '1'));
+            vid.volume = Number.isFinite(_savedVol) ? Math.max(0, Math.min(1, _savedVol)) : 1;
             vid.muted = GM_getValue(KEY_UM_VIDEO_MUTED, true);
+            let _forcedMute = false;
             vid.addEventListener('volumechange', () => {
+                if (_forcedMute && vid.muted) return;
+                _forcedMute = false;
                 GM_setValue(KEY_UM_VIDEO_VOLUME, String(vid.volume));
                 GM_setValue(KEY_UM_VIDEO_MUTED, vid.muted);
             });
-            vid.play().catch(() => { vid.muted = true; vid.play().catch(() => {}); });
+            vid.play().catch((err) => {
+                if (err?.name !== 'NotAllowedError') return;
+                _forcedMute = true;
+                vid.muted = true;
+                vid.play().catch(() => {});
+            });
             ov.appendChild(vid);
         } else {
             const img = document.createElement('img');
@@ -22546,11 +22576,13 @@ const _callPageFn = (fn, thisArg, args) => Reflect.apply(fn, thisArg, args);
     function _umAttachGridDragExtract(cell, media) {
         cell.addEventListener('mousedown', (e) => {
             if (e.button !== 0) return;
+            cell._umJustExtracted = false;
             const startX = e.clientX, startY = e.clientY;
             let extracted = false;
 
             const onMove = (eMove) => {
                 if (extracted) return;
+                if (!(eMove.buttons & 1)) { onUp(); return; }
                 const dx = eMove.clientX - startX, dy = eMove.clientY - startY;
                 if (Math.hypot(dx, dy) < _UM_GRID_EXTRACT_THRESHOLD) return;
                 extracted = true;
@@ -22575,13 +22607,20 @@ const _callPageFn = (fn, thisArg, args) => Reflect.apply(fn, thisArg, args);
                     offsetY: eMove.clientY - (ov._umCurTop ?? 0),
                     startX: eMove.clientX, startY: eMove.clientY,
                     moved: true,
+                    wasPaused: false,
                 };
                 _umBindDragGlobalListeners();
 
                 ov._umCurScaleX = startScaleX; ov._umCurScaleY = startScaleY;
                 const animStart = performance.now();
                 const _umGridExtractStep = (now) => {
-                    if (_umDrag?.ov !== ov) return;
+                    if (_umDrag?.ov !== ov) {
+                        ov._umCurScaleX = 1; ov._umCurScaleY = 1;
+                        if (_umPinnedFloats.has(ov) && !_umPinBatchBusy) {
+                            ov.style.transform = `translate(${ov._umCurLeft ?? 0}px, ${ov._umCurTop ?? 0}px) scale(1, 1)`;
+                        }
+                        return;
+                    }
                     const t = Math.min(1, (now - animStart) / _UM_GRID_EXTRACT_ANIM_MS);
                     const eased = 1 - Math.pow(1 - t, 3);
                     ov._umCurScaleX = startScaleX + (1 - startScaleX) * eased;
@@ -22608,6 +22647,7 @@ const _callPageFn = (fn, thisArg, args) => Reflect.apply(fn, thisArg, args);
     function _umAttachFocusInteractions(ov, cell, media) {
         ov.addEventListener('mousedown', (e) => {
             if (e.button !== 0) return;
+            ov._umJustDragged = false;
             const vidEl = ov.querySelector('video');
             if (vidEl && vidEl.controls) {
                 const r = ov.getBoundingClientRect();
@@ -22615,8 +22655,11 @@ const _callPageFn = (fn, thisArg, args) => Reflect.apply(fn, thisArg, args);
             }
             e.preventDefault();
             if (_umPinnedFloats.has(ov)) {
-                const _otherPinnedCount = _umPinnedFloats.size - 1;
-                if (_otherPinnedCount > 0) document.body.appendChild(ov);
+                for (let n = ov.nextElementSibling; n; ) {
+                    const next = n.nextElementSibling;
+                    if (n.classList.contains('tm-um-focus-overlay')) ov.parentNode.insertBefore(n, ov);
+                    n = next;
+                }
             }
             _umDrag = {
                 ov, media, cell,
@@ -22624,6 +22667,7 @@ const _callPageFn = (fn, thisArg, args) => Reflect.apply(fn, thisArg, args);
                 offsetY: e.clientY - (ov._umCurTop ?? 0),
                 startX: e.clientX, startY: e.clientY,
                 moved: false,
+                wasPaused: ov.querySelector('video')?.paused,
             };
             ov.style.transition = 'none';
             _umBindDragGlobalListeners();
@@ -22631,7 +22675,7 @@ const _callPageFn = (fn, thisArg, args) => Reflect.apply(fn, thisArg, args);
 
         ov.addEventListener('click', (e) => {
             e.stopPropagation();
-            if (ov._umJustDragged) { ov._umJustDragged = false; return; }
+            if (ov._umJustDragged) { e.preventDefault(); ov._umJustDragged = false; return; }
             const vidEl = ov.querySelector('video');
             if (vidEl && vidEl.controls) {
                 const r = ov.getBoundingClientRect();
@@ -22641,28 +22685,62 @@ const _callPageFn = (fn, thisArg, args) => Reflect.apply(fn, thisArg, args);
         });
 
         ov.addEventListener('wheel', (e) => {
-            if (!ov.classList.contains('tm-um-pinned')) return;
             e.preventDefault();
             e.stopPropagation();
+            if (!ov.classList.contains('tm-um-pinned')) return;
+            if (!e.deltaY) return;
             const vw = window.innerWidth, vh = window.innerHeight;
             const ratio = (ov._umFocusW && ov._umFocusH) ? ov._umFocusW / ov._umFocusH : 1;
             let newW = ov._umFocusW * (e.deltaY < 0 ? (1 + _UM_WHEEL_STEP) : (1 - _UM_WHEEL_STEP));
             newW = Math.max(_UM_WHEEL_MIN_W, Math.min(newW, vw * 0.95));
             let newH = newW / ratio;
             if (newH > vh * 0.95) { newH = vh * 0.95; newW = newH * ratio; }
+            const k = newW / ov._umFocusW;
+            const newLeft = e.clientX - (e.clientX - (ov._umCurLeft ?? 0)) * k;
+            const newTop = e.clientY - (e.clientY - (ov._umCurTop ?? 0)) * k;
+            const dragging = _umDrag?.ov === ov;
+            if (dragging) { _umDrag.offsetX *= k; _umDrag.offsetY *= k; }
+            ov.style.transition = dragging ? 'none' : 'transform 0.12s ease, width 0.12s ease, height 0.12s ease';
+            clearTimeout(ov._umZoomTimer);
+            ov._umZoomTimer = setTimeout(() => { if (_umDrag?.ov !== ov) ov.style.transition = ''; }, 150);
             ov.style.width = `${newW}px`;
             ov.style.height = `${newH}px`;
+            ov.style.transform = `translate(${newLeft}px, ${newTop}px) scale(${ov._umCurScaleX ?? 1}, ${ov._umCurScaleY ?? 1})`;
+            ov._umCurLeft = newLeft; ov._umCurTop = newTop;
             ov._umFocusW = newW;
             ov._umFocusH = newH;
         }, { passive: false });
     }
 
+    function _umHoldPlayState(ov, wasPaused) {
+        const vid = ov.querySelector('video');
+        if (!vid) return;
+        const evt = wasPaused ? 'play' : 'pause';
+        const restore = () => {
+            if (!_umPinnedFloats.has(ov) || vid.paused === wasPaused) return;
+            if (wasPaused) vid.pause(); else vid.play().catch(() => {});
+        };
+        vid.addEventListener(evt, restore);
+        setTimeout(restore, 0);
+        setTimeout(() => vid.removeEventListener(evt, restore), 400);
+    }
+
     function _umBindDragGlobalListeners() {
         if (_umDragListenersBound) return;
         _umDragListenersBound = true;
+        const endDrag = () => {
+            const d = _umDrag;
+            if (!d) return;
+            _umDrag = null;
+            d.ov.style.transition = '';
+            if (!d.moved) return;
+            d.ov._umJustDragged = true;
+            _umHoldPlayState(d.ov, d.wasPaused);
+        };
         document.addEventListener('mousemove', (e) => {
             const d = _umDrag;
             if (!d) return;
+            if (!(e.buttons & 1)) { endDrag(); return; }
             if (!d.moved) {
                 const dx = e.clientX - d.startX, dy = e.clientY - d.startY;
                 if (Math.hypot(dx, dy) < _UM_DRAG_THRESHOLD) return;
@@ -22673,13 +22751,7 @@ const _callPageFn = (fn, thisArg, args) => Reflect.apply(fn, thisArg, args);
             d.ov.style.transform = `translate(${left}px, ${top}px) scale(${d.ov._umCurScaleX ?? 1}, ${d.ov._umCurScaleY ?? 1})`;
             d.ov._umCurLeft = left; d.ov._umCurTop = top;
         });
-        document.addEventListener('mouseup', () => {
-            const d = _umDrag;
-            if (!d) return;
-            _umDrag = null;
-            d.ov.style.transition = '';
-            if (d.moved) d.ov._umJustDragged = true;
-        });
+        document.addEventListener('mouseup', endDrag);
     }
 
     async function _umResolveUserId(screenName) {
@@ -22758,9 +22830,14 @@ const _callPageFn = (fn, thisArg, args) => Reflect.apply(fn, thisArg, args);
         setHTML(previewBtn, SVG_GRID_PREVIEW);
         previewBtn.addEventListener('click', (e) => {
             e.preventDefault(); e.stopPropagation();
-            const gridTweetInfo = { screenName, displayName: undefined, date: formatDate(tweet.createdAt), id: tweet.id, text: undefined };
-            if (apiData.videos.length) showFloatingVideoPlayer(apiData.videos, 0, apiData.images.length ? apiData.images : null, false, gridTweetInfo);
-            else showImageLightbox(apiData.images, null, true, gridTweetInfo);
+            const _useTpl = _cachedCustomFilenameEnabled && _cachedCustomFilenameTemplate;
+            const _dp = _extractDateParts(tweet.createdAt);
+            const gridTweetInfo = {
+                screenName, date: formatDate(tweet.createdAt), year: _dp.year, month: _dp.month, day: _dp.day, id: tweet.id,
+                displayName: _useTpl ? tweet.displayName : undefined, text: _useTpl ? tweet.text : undefined,
+            };
+            if (media.kind !== 'photo') showFloatingVideoPlayer(apiData.videos, apiData.videos.indexOf(media.videoUrl), apiData.images.length ? apiData.images : null, false, gridTweetInfo);
+            else showImageLightbox(apiData.images, apiData.videos.length ? apiData.videos : null, true, gridTweetInfo);
         });
 
         const dlBtn = document.createElement('button');
@@ -22788,7 +22865,7 @@ const _callPageFn = (fn, thisArg, args) => Reflect.apply(fn, thisArg, args);
         cell._umMediaUrl = mediaUrl;
         dlBtn.addEventListener('click', async (e) => {
             e.preventDefault(); e.stopPropagation();
-            await _download();
+            if (!(await _download())) { showToast(T?.msg_download_failed || '❌ Download failed', 2500, 'error'); return; }
             _gridBtnFeedback(dlBtn, SVG_GRID_DL);
             showToast(T?.toast_grid_media_saved || 'Media saved!', 2500, 'success');
         });
@@ -22801,10 +22878,31 @@ const _callPageFn = (fn, thisArg, args) => Reflect.apply(fn, thisArg, args);
     async function _umRenderGrid(container, screenName) {
         const statusEl = container.querySelector('.tm-um-status');
         const setLoadStatus = (text) => { if (statusEl) statusEl.textContent = text; };
+        const makePillButton = (label, onClick) => {
+            const btn = document.createElement('button');
+            btn.type = 'button';
+            btn.textContent = label;
+            btn.style.cssText = `
+                padding: 8px 20px; border-radius: 999px; border: 1px solid rgba(127,127,127,0.4);
+                background: transparent; color: inherit; font: inherit; font-size: 13px;
+                font-weight: 700; cursor: pointer;
+            `;
+            btn.addEventListener('click', onClick);
+            return btn;
+        };
 
         const userInfo = await _umResolveUserId(screenName);
+        if (!container.isConnected) return;
         if (!userInfo) {
-            setLoadStatus(T?.unified_media_load_error || '載入失敗，請確認帳號是否存在或稍後再試');
+            setLoadStatus(T?.unified_media_load_error || 'Failed to load.');
+            if (statusEl) {
+                statusEl.style.flexDirection = 'column';
+                statusEl.style.gap = '12px';
+                statusEl.appendChild(makePillButton(T?.unified_media_retry || 'Retry', () => {
+                    setLoadStatus(T?.unified_media_loading || 'Loading…');
+                    _umRenderGrid(container, screenName);
+                }));
+            }
             return;
         }
 
@@ -22831,35 +22929,33 @@ const _callPageFn = (fn, thisArg, args) => Reflect.apply(fn, thisArg, args);
         container.appendChild(inlineStatus);
 
         const _UM_MAX_EMPTY_PAGES = 6;
-        const state = { cursor: null, loading: false, done: false, paused: false, emptyPages: 0, sentinelVisible: false };
+        const state = { cursor: null, loading: false, done: false, paused: false, emptyPages: 0 };
+        const _UM_PREFETCH_PX = 600;
+        const isSentinelNear = () =>
+            inlineStatus.getBoundingClientRect().top <= container.getBoundingClientRect().bottom + _UM_PREFETCH_PX + 1;
 
-        const renderLoadMoreButton = () => {
-            inlineStatus.textContent = '';
-            const btn = document.createElement('button');
-            btn.type = 'button';
-            btn.textContent = T?.unified_media_load_more || 'Load more';
-            btn.style.cssText = `
-                padding: 8px 20px; border-radius: 999px; border: 1px solid rgba(127,127,127,0.4);
-                background: transparent; color: inherit; font: inherit; font-size: 13px;
-                font-weight: 700; cursor: pointer;
-            `;
-            btn.addEventListener('click', () => {
+        const renderLoadMoreButton = (label = T?.unified_media_load_more || 'Load more', note = '') => {
+            inlineStatus.textContent = note;
+            const btn = makePillButton(label, () => {
                 state.paused = false;
                 state.emptyPages = 0;
                 loadMore();
             });
+            if (note) btn.style.marginLeft = '12px';
             inlineStatus.appendChild(btn);
         };
 
         const loadMore = async () => {
-            if (state.loading || state.done || state.paused) return;
+            if (!container.isConnected || state.loading || state.done || state.paused) return;
             state.loading = true;
-            inlineStatus.textContent = T?.unified_media_loading || '載入中…';
+            inlineStatus.textContent = T?.unified_media_loading || 'Loading…';
 
             const page = await fetchUnifiedMediaPage(userInfo.id, state.cursor);
             state.loading = false;
+            if (!container.isConnected) return;
             if (!page) {
-                inlineStatus.textContent = T?.unified_media_load_error || '載入失敗，捲動可重試';
+                state.paused = true;
+                renderLoadMoreButton(T?.unified_media_retry || 'Retry', T?.unified_media_load_error || 'Failed to load.');
                 return;
             }
             for (const tweet of page.tweets) {
@@ -22881,16 +22977,12 @@ const _callPageFn = (fn, thisArg, args) => Reflect.apply(fn, thisArg, args);
             }
             inlineStatus.textContent = '';
 
-            requestAnimationFrame(() => {
-                if (!state.loading && !state.done && !state.paused && state.sentinelVisible) loadMore();
-            });
+            requestAnimationFrame(() => { if (isSentinelNear()) loadMore(); });
         };
 
         const io = new IntersectionObserver((entries) => {
-            const last = entries[entries.length - 1];
-            if (last) state.sentinelVisible = last.isIntersecting;
-            if (state.sentinelVisible && !state.loading && !state.done && !state.paused) loadMore();
-        }, { root: container, rootMargin: '600px 0px' });
+            if (entries[entries.length - 1]?.isIntersecting) loadMore();
+        }, { root: container, rootMargin: `${_UM_PREFETCH_PX}px 0px` });
         io.observe(inlineStatus);
         container.parentElement._umIO = io;
 
