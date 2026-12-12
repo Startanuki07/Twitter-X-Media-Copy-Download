@@ -9,7 +9,7 @@
 // @name:fr      Twitter / X — Copier & Télécharger les Médias
 // @name:ru      Twitter / X — Копирование и загрузка медиа
 // @namespace    https://greasyfork.org/en/users/1575945-star-tanuki07
-// @version      3.5.0.13
+// @version      3.5.0.15
 // @homepageURL  https://github.com/Startanuki07
 // @license      MIT
 // @author       Star_tanuki07
@@ -5899,9 +5899,7 @@ const _callPageFn = (fn, thisArg, args) => Reflect.apply(fn, thisArg, args);
             [style*="backdrop-filter"], [style*="filter: blur"], *[style*="blur("] { filter: none !important; }
             html, body { scroll-behavior: auto !important; }
             [data-testid="cellInnerDiv"], [data-testid="sidebarColumn"], main li[data-index], aside {
-                content-visibility: auto !important;
                 contain: layout paint style !important;
-                contain-intrinsic-size: 800px !important;
             }
             article[role="article"], [data-href] > article {
                 contain: layout paint !important;
@@ -11094,6 +11092,7 @@ const _callPageFn = (fn, thisArg, args) => Reflect.apply(fn, thisArg, args);
 
         const list = document.createElement('div');
         list.className = 'tm-tgm-list';
+        list.dataset.floraIgnore = '';
         const ITEM_H = 32;
         const visibleCount = Math.min(groups.length || 1, 15);
         list.style.maxHeight = (visibleCount * ITEM_H) + 'px';
@@ -17275,6 +17274,7 @@ const _callPageFn = (fn, thisArg, args) => Reflect.apply(fn, thisArg, args);
 
         const modal = document.createElement('div');
         modal.id = 'tm-floating-video-modal';
+        modal.dataset.floraIgnore = '';
         modal.style.cssText = `
             position: fixed; top: 0; left: 0; width: 100%; height: 100%;
             background: rgba(0,0,0,0.95); z-index: 9999999;
@@ -18278,6 +18278,7 @@ const _callPageFn = (fn, thisArg, args) => Reflect.apply(fn, thisArg, args);
 
         const modal = document.createElement('div');
         modal.id = 'tm-image-lightbox';
+        modal.dataset.floraIgnore = '';
         modal.style.cssText = `
             position: fixed; top: 0; left: 0; width: 100%; height: 100%;
             background: rgba(0,0,0,0.95); z-index: 9999999;
@@ -22491,6 +22492,7 @@ const _callPageFn = (fn, thisArg, args) => Reflect.apply(fn, thisArg, args);
         const rect = cell.getBoundingClientRect();
         const ov = document.createElement('div');
         ov.className = 'tm-um-focus-overlay';
+        ov.dataset.floraIgnore = '';
         ov._umSourceCell = cell;
         const _origRectSnapshot = rect;
         ov._umOrigRect = () => (cell.isConnected ? cell.getBoundingClientRect() : _origRectSnapshot);
