@@ -9,7 +9,7 @@
 // @name:fr      Twitter / X — Copier & Télécharger les Médias
 // @name:ru      Twitter / X — Копирование и загрузка медиа
 // @namespace    https://greasyfork.org/en/users/1575945-star-tanuki07
-// @version      3.5.0.15
+// @version      3.5.1.0
 // @homepageURL  https://github.com/Startanuki07
 // @license      MIT
 // @author       Star_tanuki07
@@ -498,6 +498,7 @@ const _callPageFn = (fn, thisArg, args) => Reflect.apply(fn, thisArg, args);
         'lb_mosaic_overview',
         'sp_disable_history',
         'unified_media_tab',
+        'cfn_token_postdate',
     ];
 
     if (GM_getValue(KEY_SEEN_FEATURES, null) === null) {
@@ -563,7 +564,7 @@ const _callPageFn = (fn, thisArg, args) => Reflect.apply(fn, thisArg, args);
             unified_media_pin_dl_start: 'Downloading {total} file(s)…',
             unified_media_view_profile: 'View profile',
             sp_custom_filename_label: 'Custom Filename',
-            cfn_input_tip: 'Available tokens: {screenName} {displayName} {date} {id} {index} {ext} {origName} {text}\nNote: {ext} does not include the dot — write .{ext} if you need one. {origName} is the original Twitter CDN filename code (e.g. HP_yBXibUAA2-Qu), without extension, empty if unavailable. {text} is truncated but may still make filenames long.',
+            cfn_input_tip: 'Available tokens: {screenName} {displayName} {date} {postDate} {id} {index} {ext} {origName} {text}\nNote: {ext} does not include the dot — write .{ext} if you need one. {date} is the download time, {postDate} is the tweet\'s post date — they are not the same. {origName} is the original Twitter CDN filename code (e.g. HP_yBXibUAA2-Qu), without extension, empty if unavailable. {text} is truncated but may still make filenames long.',
             cfn_preview_label: 'Preview',
             cfn_preview_empty: '(empty template — falls back to default format)',
             cfn_reset_toast: '↺ Filename template reset to default',
@@ -572,13 +573,15 @@ const _callPageFn = (fn, thisArg, args) => Reflect.apply(fn, thisArg, args);
             cfn_token_displayName: '{displayName}',
             cfn_token_displayName_desc: 'Display name',
             cfn_token_date: '{date}',
-            cfn_token_date_desc: 'Date',
+            cfn_token_date_desc: 'Download date',
             cfn_token_year: '{year}',
             cfn_token_year_desc: 'Year',
             cfn_token_month: '{month}',
             cfn_token_month_desc: 'Month',
             cfn_token_day: '{day}',
             cfn_token_day_desc: 'Day',
+            cfn_token_postDate: '{postDate}',
+            cfn_token_postDate_desc: 'Post date',
             lb_img_failed: 'Image failed to load',
             cfn_token_id: '{id}',
             cfn_token_id_desc: 'Tweet ID',
@@ -946,7 +949,7 @@ const _callPageFn = (fn, thisArg, args) => Reflect.apply(fn, thisArg, args);
             unified_media_pin_dl_start: '開始下載 {total} 個檔案…',
             unified_media_view_profile: '查看個人檔案',
             sp_custom_filename_label: '自訂檔名',
-            cfn_input_tip: '可用 token：{screenName} {displayName} {date} {id} {index} {ext} {origName} {text}\n注意：{ext} 不含點號——若需要請自行寫成 .{ext}。{origName} 是原始 Twitter CDN 檔名代碼（例如 HP_yBXibUAA2-Qu），不含副檔名，若無法取得則為空。{text} 已截斷，但與其他 token 組合後仍可能產生過長的檔名。',
+            cfn_input_tip: '可用 token：{screenName} {displayName} {date} {postDate} {id} {index} {ext} {origName} {text}\n注意：{ext} 不含點號——若需要請自行寫成 .{ext}。{date} 是下載時間，{postDate} 是該則貼文的發文時間，兩者並不相同。{origName} 是原始 Twitter CDN 檔名代碼（例如 HP_yBXibUAA2-Qu），不含副檔名，若無法取得則為空。{text} 已截斷，但與其他 token 組合後仍可能產生過長的檔名。',
             cfn_preview_label: '預覽',
             cfn_preview_empty: '（空白樣板——將退回預設格式）',
             cfn_reset_toast: '↺ 檔名樣板已重設為預設值',
@@ -955,13 +958,15 @@ const _callPageFn = (fn, thisArg, args) => Reflect.apply(fn, thisArg, args);
             cfn_token_displayName: '{displayName}',
             cfn_token_displayName_desc: '顯示名稱',
             cfn_token_date: '{date}',
-            cfn_token_date_desc: '日期',
+            cfn_token_date_desc: '下載日期',
             cfn_token_year: '{year}',
             cfn_token_year_desc: '年',
             cfn_token_month: '{month}',
             cfn_token_month_desc: '月',
             cfn_token_day: '{day}',
             cfn_token_day_desc: '日',
+            cfn_token_postDate: '{postDate}',
+            cfn_token_postDate_desc: '發文時間',
             lb_img_failed: '圖片載入失敗',
             cfn_token_id: '{id}',
             cfn_token_id_desc: '推文ID',
@@ -1326,7 +1331,7 @@ const _callPageFn = (fn, thisArg, args) => Reflect.apply(fn, thisArg, args);
             unified_media_pin_dl_start: '开始下载 {total} 个文件…',
             unified_media_view_profile: '查看个人资料',
             sp_custom_filename_label: '自定义文件名',
-            cfn_input_tip: '可用 token：{screenName} {displayName} {date} {id} {index} {ext} {origName} {text}\n注意：{ext} 不含点号——如需要请自行写成 .{ext}。{origName} 是原始 Twitter CDN 文件名代码（例如 HP_yBXibUAA2-Qu），不含扩展名，若无法获取则为空。{text} 已截断，但与其他 token 组合后仍可能产生过长的文件名。',
+            cfn_input_tip: '可用 token：{screenName} {displayName} {date} {postDate} {id} {index} {ext} {origName} {text}\n注意：{ext} 不含点号——如需要请自行写成 .{ext}。{date} 是下载时间，{postDate} 是该则推文的发文时间，两者并不相同。{origName} 是原始 Twitter CDN 文件名代码（例如 HP_yBXibUAA2-Qu），不含扩展名，若无法获取则为空。{text} 已截断，但与其他 token 组合后仍可能产生过长的文件名。',
             cfn_preview_label: '预览',
             cfn_preview_empty: '（空白模板——将回退到默认格式）',
             cfn_reset_toast: '↺ 文件名模板已重置为默认值',
@@ -1335,13 +1340,15 @@ const _callPageFn = (fn, thisArg, args) => Reflect.apply(fn, thisArg, args);
             cfn_token_displayName: '{displayName}',
             cfn_token_displayName_desc: '显示名称',
             cfn_token_date: '{date}',
-            cfn_token_date_desc: '日期',
+            cfn_token_date_desc: '下载日期',
             cfn_token_year: '{year}',
             cfn_token_year_desc: '年',
             cfn_token_month: '{month}',
             cfn_token_month_desc: '月',
             cfn_token_day: '{day}',
             cfn_token_day_desc: '日',
+            cfn_token_postDate: '{postDate}',
+            cfn_token_postDate_desc: '发文时间',
             lb_img_failed: '图片加载失败',
             cfn_token_id: '{id}',
             cfn_token_id_desc: '推文ID',
@@ -1706,7 +1713,7 @@ const _callPageFn = (fn, thisArg, args) => Reflect.apply(fn, thisArg, args);
             unified_media_pin_dl_start: '{total} 件のファイルをダウンロード中…',
             unified_media_view_profile: 'プロフィールを見る',
             sp_custom_filename_label: 'カスタムファイル名',
-            cfn_input_tip: '使用可能なトークン：{screenName} {displayName} {date} {id} {index} {ext} {origName} {text}\n注：{ext} にはドットが含まれません——必要な場合は .{ext} と記述してください。{origName} は元の Twitter CDN ファイル名コード（例：HP_yBXibUAA2-Qu）で、拡張子を含まず、取得できない場合は空になります。{text} は切り詰められますが、他のトークンと組み合わせるとファイル名が長くなる場合があります。',
+            cfn_input_tip: '使用可能なトークン：{screenName} {displayName} {date} {postDate} {id} {index} {ext} {origName} {text}\n注：{ext} にはドットが含まれません——必要な場合は .{ext} と記述してください。{date} はダウンロード時刻、{postDate} はツイートの投稿日時で、両者は異なります。{origName} は元の Twitter CDN ファイル名コード（例：HP_yBXibUAA2-Qu）で、拡張子を含まず、取得できない場合は空になります。{text} は切り詰められますが、他のトークンと組み合わせるとファイル名が長くなる場合があります。',
             cfn_preview_label: 'プレビュー',
             cfn_preview_empty: '（空のテンプレート——デフォルト形式にフォールバックします）',
             cfn_reset_toast: '↺ ファイル名テンプレートをデフォルトにリセットしました',
@@ -1715,13 +1722,15 @@ const _callPageFn = (fn, thisArg, args) => Reflect.apply(fn, thisArg, args);
             cfn_token_displayName: '{displayName}',
             cfn_token_displayName_desc: '表示名',
             cfn_token_date: '{date}',
-            cfn_token_date_desc: '日付',
+            cfn_token_date_desc: 'ダウンロード日',
             cfn_token_year: '{year}',
             cfn_token_year_desc: '年',
             cfn_token_month: '{month}',
             cfn_token_month_desc: '月',
             cfn_token_day: '{day}',
             cfn_token_day_desc: '日',
+            cfn_token_postDate: '{postDate}',
+            cfn_token_postDate_desc: '投稿日時',
             lb_img_failed: '画像の読み込みに失敗しました',
             cfn_token_id: '{id}',
             cfn_token_id_desc: 'ツイートID',
@@ -2086,7 +2095,7 @@ const _callPageFn = (fn, thisArg, args) => Reflect.apply(fn, thisArg, args);
             unified_media_pin_dl_start: '파일 {total}개 다운로드 중…',
             unified_media_view_profile: '프로필 보기',
             sp_custom_filename_label: '사용자 지정 파일 이름',
-            cfn_input_tip: '사용 가능한 토큰: {screenName} {displayName} {date} {id} {index} {ext} {origName} {text}\n참고: {ext}에는 점이 포함되지 않습니다——필요한 경우 직접 .{ext}로 작성하세요. {origName}은 원본 Twitter CDN 파일명 코드(예: HP_yBXibUAA2-Qu)이며 확장자를 포함하지 않고, 가져올 수 없는 경우 비어 있습니다. {text}는 잘리지만 다른 토큰과 결합하면 파일 이름이 너무 길어질 수 있습니다.',
+            cfn_input_tip: '사용 가능한 토큰: {screenName} {displayName} {date} {postDate} {id} {index} {ext} {origName} {text}\n참고: {ext}에는 점이 포함되지 않습니다——필요한 경우 직접 .{ext}로 작성하세요. {date}는 다운로드 시각이고 {postDate}는 트윗 게시 일시로, 서로 다릅니다. {origName}은 원본 Twitter CDN 파일명 코드(예: HP_yBXibUAA2-Qu)이며 확장자를 포함하지 않고, 가져올 수 없는 경우 비어 있습니다. {text}는 잘리지만 다른 토큰과 결합하면 파일 이름이 너무 길어질 수 있습니다.',
             cfn_preview_label: '미리보기',
             cfn_preview_empty: '(빈 템플릿——기본 형식으로 대체됩니다)',
             cfn_reset_toast: '↺ 파일명 템플릿이 기본값으로 재설정되었습니다',
@@ -2095,13 +2104,15 @@ const _callPageFn = (fn, thisArg, args) => Reflect.apply(fn, thisArg, args);
             cfn_token_displayName: '{displayName}',
             cfn_token_displayName_desc: '표시 이름',
             cfn_token_date: '{date}',
-            cfn_token_date_desc: '날짜',
+            cfn_token_date_desc: '다운로드 날짜',
             cfn_token_year: '{year}',
             cfn_token_year_desc: '연도',
             cfn_token_month: '{month}',
             cfn_token_month_desc: '월',
             cfn_token_day: '{day}',
             cfn_token_day_desc: '일',
+            cfn_token_postDate: '{postDate}',
+            cfn_token_postDate_desc: '게시 일시',
             lb_img_failed: '이미지를 불러오지 못했습니다',
             cfn_token_id: '{id}',
             cfn_token_id_desc: '트윗 ID',
@@ -2466,7 +2477,7 @@ const _callPageFn = (fn, thisArg, args) => Reflect.apply(fn, thisArg, args);
             unified_media_pin_dl_start: 'Descargando {total} archivo(s)…',
             unified_media_view_profile: 'Ver perfil',
             sp_custom_filename_label: 'Nombre de archivo personalizado',
-            cfn_input_tip: 'Tokens disponibles: {screenName} {displayName} {date} {id} {index} {ext} {origName} {text}\nNota: {ext} no incluye el punto — escribe .{ext} si lo necesitas. {origName} es el código de nombre de archivo original de la CDN de Twitter (p. ej., HP_yBXibUAA2-Qu), sin extensión, vacío si no está disponible. {text} se trunca, pero al combinarlo con otros tokens el nombre del archivo puede seguir siendo demasiado largo.',
+            cfn_input_tip: 'Tokens disponibles: {screenName} {displayName} {date} {postDate} {id} {index} {ext} {origName} {text}\nNota: {ext} no incluye el punto — escribe .{ext} si lo necesitas. {date} es la hora de descarga, {postDate} es la fecha de publicación del tuit — no son lo mismo. {origName} es el código de nombre de archivo original de la CDN de Twitter (p. ej., HP_yBXibUAA2-Qu), sin extensión, vacío si no está disponible. {text} se trunca, pero al combinarlo con otros tokens el nombre del archivo puede seguir siendo demasiado largo.',
             cfn_preview_label: 'Vista previa',
             cfn_preview_empty: '(plantilla vacía — se usará el formato predeterminado)',
             cfn_reset_toast: '↺ Plantilla de nombre de archivo restablecida al valor predeterminado',
@@ -2475,13 +2486,15 @@ const _callPageFn = (fn, thisArg, args) => Reflect.apply(fn, thisArg, args);
             cfn_token_displayName: '{displayName}',
             cfn_token_displayName_desc: 'Nombre',
             cfn_token_date: '{date}',
-            cfn_token_date_desc: 'Fecha',
+            cfn_token_date_desc: 'Fecha de descarga',
             cfn_token_year: '{year}',
             cfn_token_year_desc: 'Año',
             cfn_token_month: '{month}',
             cfn_token_month_desc: 'Mes',
             cfn_token_day: '{day}',
             cfn_token_day_desc: 'Día',
+            cfn_token_postDate: '{postDate}',
+            cfn_token_postDate_desc: 'Fecha de publicación',
             lb_img_failed: 'No se pudo cargar la imagen',
             cfn_token_id: '{id}',
             cfn_token_id_desc: 'ID del tuit',
@@ -2846,7 +2859,7 @@ const _callPageFn = (fn, thisArg, args) => Reflect.apply(fn, thisArg, args);
             unified_media_pin_dl_start: 'Baixando {total} arquivo(s)…',
             unified_media_view_profile: 'Ver perfil',
             sp_custom_filename_label: 'Nome de arquivo personalizado',
-            cfn_input_tip: 'Tokens disponíveis: {screenName} {displayName} {date} {id} {index} {ext} {origName} {text}\nNota: {ext} não inclui o ponto — escreva .{ext} se precisar. {origName} é o código de nome de arquivo original da CDN do Twitter (ex.: HP_yBXibUAA2-Qu), sem extensão, vazio se não estiver disponível. {text} é truncado, mas ao combinar com outros tokens o nome do arquivo ainda pode ficar muito longo.',
+            cfn_input_tip: 'Tokens disponíveis: {screenName} {displayName} {date} {postDate} {id} {index} {ext} {origName} {text}\nNota: {ext} não inclui o ponto — escreva .{ext} se precisar. {date} é a hora do download, {postDate} é a data de publicação do tweet — não são a mesma coisa. {origName} é o código de nome de arquivo original da CDN do Twitter (ex.: HP_yBXibUAA2-Qu), sem extensão, vazio se não estiver disponível. {text} é truncado, mas ao combinar com outros tokens o nome do arquivo ainda pode ficar muito longo.',
             cfn_preview_label: 'Pré-visualização',
             cfn_preview_empty: '(modelo vazio — usará o formato padrão)',
             cfn_reset_toast: '↺ Modelo de nome de arquivo redefinido para o padrão',
@@ -2855,13 +2868,15 @@ const _callPageFn = (fn, thisArg, args) => Reflect.apply(fn, thisArg, args);
             cfn_token_displayName: '{displayName}',
             cfn_token_displayName_desc: 'Nome',
             cfn_token_date: '{date}',
-            cfn_token_date_desc: 'Data',
+            cfn_token_date_desc: 'Data de download',
             cfn_token_year: '{year}',
             cfn_token_year_desc: 'Ano',
             cfn_token_month: '{month}',
             cfn_token_month_desc: 'Mês',
             cfn_token_day: '{day}',
             cfn_token_day_desc: 'Dia',
+            cfn_token_postDate: '{postDate}',
+            cfn_token_postDate_desc: 'Data de publicação',
             lb_img_failed: 'Falha ao carregar a imagem',
             cfn_token_id: '{id}',
             cfn_token_id_desc: 'ID do tweet',
@@ -3226,7 +3241,7 @@ const _callPageFn = (fn, thisArg, args) => Reflect.apply(fn, thisArg, args);
             unified_media_pin_dl_start: 'Téléchargement de {total} fichier(s)…',
             unified_media_view_profile: 'Voir le profil',
             sp_custom_filename_label: 'Nom de fichier personnalis\u00e9',
-            cfn_input_tip: 'Jetons disponibles : {screenName} {displayName} {date} {id} {index} {ext} {origName} {text}\nRemarque : {ext} n\u2019inclut pas le point \u2014 \u00e9crivez .{ext} si n\u00e9cessaire. {origName} est le code de nom de fichier original du CDN Twitter (ex. HP_yBXibUAA2-Qu), sans extension, vide si indisponible. {text} est tronqu\u00e9, mais combin\u00e9 \u00e0 d\u2019autres jetons, le nom de fichier peut rester trop long.',
+            cfn_input_tip: 'Jetons disponibles : {screenName} {displayName} {date} {postDate} {id} {index} {ext} {origName} {text}\nRemarque : {ext} n\u2019inclut pas le point \u2014 \u00e9crivez .{ext} si n\u00e9cessaire. {date} est l\u2019heure de t\u00e9l\u00e9chargement, {postDate} est la date de publication du tweet \u2014 ce n\u2019est pas la m\u00eame chose. {origName} est le code de nom de fichier original du CDN Twitter (ex. HP_yBXibUAA2-Qu), sans extension, vide si indisponible. {text} est tronqu\u00e9, mais combin\u00e9 \u00e0 d\u2019autres jetons, le nom de fichier peut rester trop long.',
             cfn_preview_label: 'Aper\u00e7u',
             cfn_preview_empty: '(mod\u00e8le vide \u2014 reviendra au format par d\u00e9faut)',
             cfn_reset_toast: '\u21ba Mod\u00e8le de nom de fichier r\u00e9initialis\u00e9 par d\u00e9faut',
@@ -3235,13 +3250,15 @@ const _callPageFn = (fn, thisArg, args) => Reflect.apply(fn, thisArg, args);
             cfn_token_displayName: '{displayName}',
             cfn_token_displayName_desc: 'Nom affich\u00e9',
             cfn_token_date: '{date}',
-            cfn_token_date_desc: 'Date',
+            cfn_token_date_desc: 'Date de t\u00e9l\u00e9chargement',
             cfn_token_year: '{year}',
             cfn_token_year_desc: 'Année',
             cfn_token_month: '{month}',
             cfn_token_month_desc: 'Mois',
             cfn_token_day: '{day}',
             cfn_token_day_desc: 'Jour',
+            cfn_token_postDate: '{postDate}',
+            cfn_token_postDate_desc: 'Date de publication',
             lb_img_failed: "Échec du chargement de l'image",
             cfn_token_id: '{id}',
             cfn_token_id_desc: 'ID du tweet',
@@ -3606,7 +3623,7 @@ const _callPageFn = (fn, thisArg, args) => Reflect.apply(fn, thisArg, args);
             unified_media_pin_dl_start: 'Скачивание файлов: {total}…',
             unified_media_view_profile: 'Просмотреть профиль',
             sp_custom_filename_label: 'Пользовательское имя файла',
-            cfn_input_tip: 'Доступные токены: {screenName} {displayName} {date} {id} {index} {ext} {origName} {text}\nПримечание: {ext} не включает точку — напишите .{ext}, если нужно. {origName} — это исходный код имени файла Twitter CDN (напр., HP_yBXibUAA2-Qu), без расширения, пусто, если недоступно. {text} обрезается, но в сочетании с другими токенами имя файла всё равно может получиться слишком длинным.',
+            cfn_input_tip: 'Доступные токены: {screenName} {displayName} {date} {postDate} {id} {index} {ext} {origName} {text}\nПримечание: {ext} не включает точку — напишите .{ext}, если нужно. {date} — это время скачивания, {postDate} — дата публикации твита, это разные вещи. {origName} — это исходный код имени файла Twitter CDN (напр., HP_yBXibUAA2-Qu), без расширения, пусто, если недоступно. {text} обрезается, но в сочетании с другими токенами имя файла всё равно может получиться слишком длинным.',
             cfn_preview_label: 'Предпросмотр',
             cfn_preview_empty: '(пустой шаблон — будет использован формат по умолчанию)',
             cfn_reset_toast: '↺ Шаблон имени файла сброшен к значению по умолчанию',
@@ -3615,13 +3632,15 @@ const _callPageFn = (fn, thisArg, args) => Reflect.apply(fn, thisArg, args);
             cfn_token_displayName: '{displayName}',
             cfn_token_displayName_desc: 'Отображаемое имя',
             cfn_token_date: '{date}',
-            cfn_token_date_desc: 'Дата',
+            cfn_token_date_desc: 'Дата скачивания',
             cfn_token_year: '{year}',
             cfn_token_year_desc: 'Год',
             cfn_token_month: '{month}',
             cfn_token_month_desc: 'Месяц',
             cfn_token_day: '{day}',
             cfn_token_day_desc: 'День',
+            cfn_token_postDate: '{postDate}',
+            cfn_token_postDate_desc: 'Дата публикации',
             lb_img_failed: 'Не удалось загрузить изображение',
             cfn_token_id: '{id}',
             cfn_token_id_desc: 'ID твита',
@@ -8666,6 +8685,7 @@ const _callPageFn = (fn, thisArg, args) => Reflect.apply(fn, thisArg, args);
                 { labelKey: 'cfn_token_year',  label: T.cfn_token_year  || '{year}',  token: '{year}',  desc: T.cfn_token_year_desc  || 'Year',  isNew: 'cfn_token_dateparts' },
                 { labelKey: 'cfn_token_month', label: T.cfn_token_month || '{month}', token: '{month}', desc: T.cfn_token_month_desc || 'Month', isNew: 'cfn_token_dateparts' },
                 { labelKey: 'cfn_token_day',   label: T.cfn_token_day   || '{day}',   token: '{day}',   desc: T.cfn_token_day_desc   || 'Day',   isNew: 'cfn_token_dateparts' },
+                { labelKey: 'cfn_token_postDate', label: T.cfn_token_postDate || '{postDate}', token: '{postDate}', desc: T.cfn_token_postDate_desc || 'Post date', isNew: 'cfn_token_postdate' },
                 { labelKey: 'cfn_token_id',          label: T.cfn_token_id          || '{id}',          token: '{id}',          desc: T.cfn_token_id_desc          || '' },
                 { labelKey: 'cfn_token_index',       label: T.cfn_token_index       || '{index}',       token: '{index}',       desc: T.cfn_token_index_desc       || '' },
                 { labelKey: 'cfn_token_ext',         label: T.cfn_token_ext         || '{ext}',         token: '{ext}',         desc: T.cfn_token_ext_desc         || '' },
@@ -12190,6 +12210,8 @@ const _callPageFn = (fn, thisArg, args) => Reflect.apply(fn, thisArg, args);
                     const textPart    = rec.text ? `_${sanitizeForFilename(rec.text, 40)}` : '';
                     const safeTextForToken = sanitizeForFilename(rec.text || '', CUSTOM_FN_TEXT_MAXLEN);
                     const idPart      = rec.tweetId || rec.id;
+                    const _postDateObj = _idToDate(idPart);
+                    const postDatePart = _postDateObj ? formatDate(_postDateObj) : '';
                     rec.mediaUrls.forEach((url, i) => {
                         let ext = 'jpg';
                         if (url.includes('.mp4')) {
@@ -12201,7 +12223,7 @@ const _callPageFn = (fn, thisArg, args) => Reflect.apply(fn, thisArg, args);
                             } catch (_) {}
                         }
                         const fname = buildCustomFilename(
-                            { screenName: safeScreen, displayName: safeDisplay, date: datePart, id: idPart, index: i + 1, ext, text: safeTextForToken, origName: _extractOrigMediaName(url) },
+                            { screenName: safeScreen, displayName: safeDisplay, date: datePart, postDate: postDatePart, id: idPart, index: i + 1, ext, text: safeTextForToken, origName: _extractOrigMediaName(url) },
                             () => `[twitter] ${safeDisplay}(@${safeScreen})_${datePart}${textPart}_${idPart}_${i + 1}.${ext}`
                         );
                         setTimeout(() => forceDownloadBlob(url, fname), i * 600);
@@ -12372,6 +12394,8 @@ const _callPageFn = (fn, thisArg, args) => Reflect.apply(fn, thisArg, args);
                     const textPart    = rec.text ? `_${sanitizeForFilename(rec.text, 40)}` : '';
                     const safeTextForToken = sanitizeForFilename(rec.text || '', CUSTOM_FN_TEXT_MAXLEN);
                     const idPart      = rec.tweetId || rec.id;
+                    const _postDateObj = _idToDate(idPart);
+                    const postDatePart = _postDateObj ? formatDate(_postDateObj) : '';
                     rec.mediaUrls.forEach((url, i) => {
                         let ext = 'jpg';
                         if (url.includes('.mp4')) {
@@ -12383,7 +12407,7 @@ const _callPageFn = (fn, thisArg, args) => Reflect.apply(fn, thisArg, args);
                             } catch (_) {}
                         }
                         const fname = buildCustomFilename(
-                            { screenName: safeScreen, displayName: safeDisplay, date: datePart, id: idPart, index: i + 1, ext, text: safeTextForToken, origName: _extractOrigMediaName(url) },
+                            { screenName: safeScreen, displayName: safeDisplay, date: datePart, postDate: postDatePart, id: idPart, index: i + 1, ext, text: safeTextForToken, origName: _extractOrigMediaName(url) },
                             () => `[twitter] ${safeDisplay}(@${safeScreen})_${datePart}${textPart}_${idPart}_${i + 1}.${ext}`
                         );
                         setTimeout(() => forceDownloadBlob(url, fname), i * 600);
@@ -12540,6 +12564,8 @@ const _callPageFn = (fn, thisArg, args) => Reflect.apply(fn, thisArg, args);
                         const textPart    = rec.text ? `_${sanitizeForFilename(rec.text, 40)}` : '';
                         const safeTextForToken = sanitizeForFilename(rec.text || '', CUSTOM_FN_TEXT_MAXLEN);
                         const idPart      = rec.tweetId || rec.id;
+                        const _postDateObj = _idToDate(idPart);
+                        const postDatePart = _postDateObj ? formatDate(_postDateObj) : '';
                         rec.mediaUrls.forEach((url, i) => {
                             let ext = 'jpg';
                             if (url.includes('.mp4')) {
@@ -12551,7 +12577,7 @@ const _callPageFn = (fn, thisArg, args) => Reflect.apply(fn, thisArg, args);
                                 } catch (_) {}
                             }
                             const fname = buildCustomFilename(
-                                { screenName: safeScreen, displayName: safeDisplay, date: datePart, id: idPart, index: i + 1, ext, text: safeTextForToken, origName: _extractOrigMediaName(url) },
+                                { screenName: safeScreen, displayName: safeDisplay, date: datePart, postDate: postDatePart, id: idPart, index: i + 1, ext, text: safeTextForToken, origName: _extractOrigMediaName(url) },
                                 () => `[twitter] ${safeDisplay}(@${safeScreen})_${datePart}${textPart}_${idPart}_${i + 1}.${ext}`
                             );
                             setTimeout(() => forceDownloadBlob(url, fname), i * 600);
@@ -19379,6 +19405,18 @@ const _callPageFn = (fn, thisArg, args) => Reflect.apply(fn, thisArg, args);
         } catch (e) { return '0000.00.00'; }
     }
 
+    function _idToDate(id) {
+        try {
+            if (!id || !/^\d+$/.test(String(id))) return null;
+            const TWITTER_EPOCH = 1288834974657n;
+            const idBig = BigInt(id);
+            const ms = (idBig >> 22n) + TWITTER_EPOCH;
+            const date = new Date(Number(ms));
+            if (isNaN(date.getTime())) return null;
+            return date;
+        } catch (e) { return null; }
+    }
+
     function _extractDateParts(dateInput) {
         try {
             if (!dateInput) return { year: '', month: '', day: '' };
@@ -19428,6 +19466,7 @@ const _callPageFn = (fn, thisArg, args) => Reflect.apply(fn, thisArg, args);
             .replace(/\{year\}/g,        () => vars.year || '')
             .replace(/\{month\}/g,       () => vars.month || '')
             .replace(/\{day\}/g,         () => vars.day || '')
+            .replace(/\{postDate\}/g,    () => vars.postDate || '')
             .replace(/\{id\}/g,          () => vars.id)
             .replace(/\{index\}/g,       () => String(vars.index))
             .replace(/\{ext\}/g,         () => safeExt)
@@ -19456,7 +19495,7 @@ const _callPageFn = (fn, thisArg, args) => Reflect.apply(fn, thisArg, args);
         const textPart    = tweetInfo.text ? `_${sanitizeForFilename(tweetInfo.text, 40)}` : '';
         const safeTextForToken = sanitizeForFilename(tweetInfo.text || '', CUSTOM_FN_TEXT_MAXLEN);
         return buildCustomFilename(
-            { screenName: safeScreen, displayName: safeDisplay, date: datePart, year: tweetInfo.year, month: tweetInfo.month, day: tweetInfo.day, id: idPart, index, ext, text: safeTextForToken, origName: _extractOrigMediaName(url) },
+            { screenName: safeScreen, displayName: safeDisplay, date: datePart, year: tweetInfo.year, month: tweetInfo.month, day: tweetInfo.day, postDate: tweetInfo.postDate, id: idPart, index, ext, text: safeTextForToken, origName: _extractOrigMediaName(url) },
             () => `[twitter] ${safeDisplay}(@${safeScreen})_${datePart}${textPart}_${idPart}_${index}.${ext}`
         );
     }
@@ -19483,6 +19522,8 @@ const _callPageFn = (fn, thisArg, args) => Reflect.apply(fn, thisArg, args);
                 break;
             }
         }
+        const _postDateObj = _idToDate(id);
+        const postDate = _postDateObj ? formatDate(_postDateObj) : '';
 
         const textNode = article.querySelector('[data-testid="tweetText"]');
         if (textNode) {
@@ -19548,6 +19589,7 @@ const _callPageFn = (fn, thisArg, args) => Reflect.apply(fn, thisArg, args);
             year: _dp.year,
             month: _dp.month,
             day: _dp.day,
+            postDate: postDate,
             text: sanitizeForFilename(tweetText),
             videoThumb: videoThumb,
             avatarUrl: avatarUrl,
@@ -20320,7 +20362,7 @@ const _callPageFn = (fn, thisArg, args) => Reflect.apply(fn, thisArg, args);
                     const textPart    = info.text ? `_${sanitizeForFilename(info.text, 40)}` : '';
                     const safeTextForToken = sanitizeForFilename(info.text || '', CUSTOM_FN_TEXT_MAXLEN);
                     const filename    = buildCustomFilename(
-                        { screenName: safeScreen, displayName: safeDisplay, date: info.date, year: info.year, month: info.month, day: info.day, id: info.id, index, ext: ext.replace(/^\./, ''), text: safeTextForToken, origName: _extractOrigMediaName(url) },
+                        { screenName: safeScreen, displayName: safeDisplay, date: info.date, year: info.year, month: info.month, day: info.day, postDate: info.postDate, id: info.id, index, ext: ext.replace(/^\./, ''), text: safeTextForToken, origName: _extractOrigMediaName(url) },
                         () => `[twitter] ${safeDisplay}(@${safeScreen})_${info.date}${textPart}_${info.id}_${index}${ext}`
                     );
                     const fileOffset  = (index - 1) / total;
@@ -20674,7 +20716,7 @@ const _callPageFn = (fn, thisArg, args) => Reflect.apply(fn, thisArg, args);
                     const safeDisplay = sanitizeForFilename(info.displayName);
                     const safeScreen = sanitizeForFilename(info.screenName);
                     const filename = buildCustomFilename(
-                        { screenName: safeScreen, displayName: safeDisplay, date: info.date, year: info.year, month: info.month, day: info.day, id: info.id, index, ext: ext.replace(/^\./, ''), text: safeTextForToken, origName: _extractOrigMediaName(url) },
+                        { screenName: safeScreen, displayName: safeDisplay, date: info.date, year: info.year, month: info.month, day: info.day, postDate: info.postDate, id: info.id, index, ext: ext.replace(/^\./, ''), text: safeTextForToken, origName: _extractOrigMediaName(url) },
                         () => `[twitter] ${safeDisplay}(@${safeScreen})_${info.date}${textPart}_${info.id}_${index}${ext}`
                     );
 
@@ -21383,8 +21425,10 @@ const _callPageFn = (fn, thisArg, args) => Reflect.apply(fn, thisArg, args);
                 const safeDisplay = apiData.displayName ? sanitizeForFilename(apiData.displayName) : safeScreen;
                 const textPart = apiData.text ? `_${sanitizeForFilename(apiData.text)}` : '';
                 const safeTextForToken = sanitizeForFilename(apiData.text || '', CUSTOM_FN_TEXT_MAXLEN);
+                const _postDateObj = _idToDate(tweetId);
+                const postDateStr = _postDateObj ? formatDate(_postDateObj) : '';
                 return buildCustomFilename(
-                    { screenName: safeScreen, displayName: safeDisplay, date: dateStr, year: _dp.year, month: _dp.month, day: _dp.day, id: tweetId, index: idx, ext: ext.replace(/^\./, ''), text: safeTextForToken, origName: _extractOrigMediaName(url) },
+                    { screenName: safeScreen, displayName: safeDisplay, date: dateStr, year: _dp.year, month: _dp.month, day: _dp.day, postDate: postDateStr, id: tweetId, index: idx, ext: ext.replace(/^\./, ''), text: safeTextForToken, origName: _extractOrigMediaName(url) },
                     () => `[twitter] ${safeDisplay}(@${safeScreen})_${dateStr}${textPart}_${tweetId}_${idx}${ext}`
                 );
             };
@@ -22857,8 +22901,10 @@ const _callPageFn = (fn, thisArg, args) => Reflect.apply(fn, thisArg, args);
             const _dp = _extractDateParts(tweet.createdAt);
             const safeDisplay = tweet.displayName ? sanitizeForFilename(tweet.displayName) : safeScreen;
             const safeTextForToken = sanitizeForFilename(tweet.text || '', CUSTOM_FN_TEXT_MAXLEN);
+            const _postDateObj = _idToDate(tweet.id);
+            const postDateStr = _postDateObj ? formatDate(_postDateObj) : '';
             const filename = buildCustomFilename(
-                { screenName: safeScreen, displayName: safeDisplay, date: dateStr, year: _dp.year, month: _dp.month, day: _dp.day, id: tweet.id, index: media.index, ext: ext.replace(/^\./, ''), text: safeTextForToken, origName: _extractOrigMediaName(mediaUrl) },
+                { screenName: safeScreen, displayName: safeDisplay, date: dateStr, year: _dp.year, month: _dp.month, day: _dp.day, postDate: postDateStr, id: tweet.id, index: media.index, ext: ext.replace(/^\./, ''), text: safeTextForToken, origName: _extractOrigMediaName(mediaUrl) },
                 () => `[twitter] ${safeScreen}_${dateStr}_${tweet.id}_${media.index}${ext}`
             );
             try { await forceDownloadBlob(mediaUrl, filename); return true; } catch (_) { return false; }
