@@ -9,7 +9,7 @@
 // @name:fr      Twitter / X — Copier & Télécharger les Médias
 // @name:ru      Twitter / X — Копирование и загрузка медиа
 // @namespace    https://greasyfork.org/en/users/1575945-star-tanuki07
-// @version      3.5.1.0
+// @version      3.5.2.5
 // @homepageURL  https://github.com/Startanuki07
 // @license      MIT
 // @author       Star_tanuki07
@@ -443,6 +443,7 @@ const _callPageFn = (fn, thisArg, args) => Reflect.apply(fn, thisArg, args);
     const KEY_AVATAR_TO_UM      = 'app_avatar_to_um';
     const KEY_UM_VIDEO_VOLUME   = 'app_um_video_volume';
     const KEY_UM_VIDEO_MUTED    = 'app_um_video_muted';
+    const KEY_UM_FILTER_OPEN    = 'app_um_filter_open';
     const KEY_APP_THEME         = 'app_theme';
     const KEY_THEME_SYNC        = 'app_theme_sync';
     const KEY_APP_THEME_HISTORY = 'app_theme_history';
@@ -563,6 +564,11 @@ const _callPageFn = (fn, thisArg, args) => Reflect.apply(fn, thisArg, args);
             unified_media_pin_menu_dl_clear: 'Download all & clear',
             unified_media_pin_dl_start: 'Downloading {total} file(s)…',
             unified_media_view_profile: 'View profile',
+            unified_media_exit_tip: 'Exit to /media grid',
+            unified_media_filter_tip: 'Filter by media type',
+            unified_media_filter_all: 'All',
+            unified_media_filter_photo: 'Photos',
+            unified_media_filter_video: 'Videos',
             sp_custom_filename_label: 'Custom Filename',
             cfn_input_tip: 'Available tokens: {screenName} {displayName} {date} {postDate} {id} {index} {ext} {origName} {text}\nNote: {ext} does not include the dot — write .{ext} if you need one. {date} is the download time, {postDate} is the tweet\'s post date — they are not the same. {origName} is the original Twitter CDN filename code (e.g. HP_yBXibUAA2-Qu), without extension, empty if unavailable. {text} is truncated but may still make filenames long.',
             cfn_preview_label: 'Preview',
@@ -948,6 +954,11 @@ const _callPageFn = (fn, thisArg, args) => Reflect.apply(fn, thisArg, args);
             unified_media_pin_menu_dl_clear: '下載全部並清空',
             unified_media_pin_dl_start: '開始下載 {total} 個檔案…',
             unified_media_view_profile: '查看個人檔案',
+            unified_media_exit_tip: '退出並前往 /media 格狀頁面',
+            unified_media_filter_tip: '依媒體類型篩選',
+            unified_media_filter_all: '全部',
+            unified_media_filter_photo: '圖片',
+            unified_media_filter_video: '影片',
             sp_custom_filename_label: '自訂檔名',
             cfn_input_tip: '可用 token：{screenName} {displayName} {date} {postDate} {id} {index} {ext} {origName} {text}\n注意：{ext} 不含點號——若需要請自行寫成 .{ext}。{date} 是下載時間，{postDate} 是該則貼文的發文時間，兩者並不相同。{origName} 是原始 Twitter CDN 檔名代碼（例如 HP_yBXibUAA2-Qu），不含副檔名，若無法取得則為空。{text} 已截斷，但與其他 token 組合後仍可能產生過長的檔名。',
             cfn_preview_label: '預覽',
@@ -1330,6 +1341,11 @@ const _callPageFn = (fn, thisArg, args) => Reflect.apply(fn, thisArg, args);
             unified_media_pin_menu_dl_clear: '下载全部并清空',
             unified_media_pin_dl_start: '开始下载 {total} 个文件…',
             unified_media_view_profile: '查看个人资料',
+            unified_media_exit_tip: '退出并前往 /media 网格页面',
+            unified_media_filter_tip: '按媒体类型筛选',
+            unified_media_filter_all: '全部',
+            unified_media_filter_photo: '图片',
+            unified_media_filter_video: '视频',
             sp_custom_filename_label: '自定义文件名',
             cfn_input_tip: '可用 token：{screenName} {displayName} {date} {postDate} {id} {index} {ext} {origName} {text}\n注意：{ext} 不含点号——如需要请自行写成 .{ext}。{date} 是下载时间，{postDate} 是该则推文的发文时间，两者并不相同。{origName} 是原始 Twitter CDN 文件名代码（例如 HP_yBXibUAA2-Qu），不含扩展名，若无法获取则为空。{text} 已截断，但与其他 token 组合后仍可能产生过长的文件名。',
             cfn_preview_label: '预览',
@@ -1712,6 +1728,11 @@ const _callPageFn = (fn, thisArg, args) => Reflect.apply(fn, thisArg, args);
             unified_media_pin_menu_dl_clear: 'すべてダウンロードして消去',
             unified_media_pin_dl_start: '{total} 件のファイルをダウンロード中…',
             unified_media_view_profile: 'プロフィールを見る',
+            unified_media_exit_tip: '/media グリッド表示に戻る',
+            unified_media_filter_tip: 'メディアの種類で絞り込む',
+            unified_media_filter_all: 'すべて',
+            unified_media_filter_photo: '画像',
+            unified_media_filter_video: '動画',
             sp_custom_filename_label: 'カスタムファイル名',
             cfn_input_tip: '使用可能なトークン：{screenName} {displayName} {date} {postDate} {id} {index} {ext} {origName} {text}\n注：{ext} にはドットが含まれません——必要な場合は .{ext} と記述してください。{date} はダウンロード時刻、{postDate} はツイートの投稿日時で、両者は異なります。{origName} は元の Twitter CDN ファイル名コード（例：HP_yBXibUAA2-Qu）で、拡張子を含まず、取得できない場合は空になります。{text} は切り詰められますが、他のトークンと組み合わせるとファイル名が長くなる場合があります。',
             cfn_preview_label: 'プレビュー',
@@ -2094,6 +2115,11 @@ const _callPageFn = (fn, thisArg, args) => Reflect.apply(fn, thisArg, args);
             unified_media_pin_menu_dl_clear: '모두 다운로드하고 지우기',
             unified_media_pin_dl_start: '파일 {total}개 다운로드 중…',
             unified_media_view_profile: '프로필 보기',
+            unified_media_exit_tip: '/media 그리드로 나가기',
+            unified_media_filter_tip: '미디어 유형별로 필터링',
+            unified_media_filter_all: '전체',
+            unified_media_filter_photo: '사진',
+            unified_media_filter_video: '동영상',
             sp_custom_filename_label: '사용자 지정 파일 이름',
             cfn_input_tip: '사용 가능한 토큰: {screenName} {displayName} {date} {postDate} {id} {index} {ext} {origName} {text}\n참고: {ext}에는 점이 포함되지 않습니다——필요한 경우 직접 .{ext}로 작성하세요. {date}는 다운로드 시각이고 {postDate}는 트윗 게시 일시로, 서로 다릅니다. {origName}은 원본 Twitter CDN 파일명 코드(예: HP_yBXibUAA2-Qu)이며 확장자를 포함하지 않고, 가져올 수 없는 경우 비어 있습니다. {text}는 잘리지만 다른 토큰과 결합하면 파일 이름이 너무 길어질 수 있습니다.',
             cfn_preview_label: '미리보기',
@@ -2476,6 +2502,11 @@ const _callPageFn = (fn, thisArg, args) => Reflect.apply(fn, thisArg, args);
             unified_media_pin_menu_dl_clear: 'Descargar todo y borrar',
             unified_media_pin_dl_start: 'Descargando {total} archivo(s)…',
             unified_media_view_profile: 'Ver perfil',
+            unified_media_exit_tip: 'Salir a la cuadrícula de /media',
+            unified_media_filter_tip: 'Filtrar por tipo de contenido',
+            unified_media_filter_all: 'Todo',
+            unified_media_filter_photo: 'Fotos',
+            unified_media_filter_video: 'Videos',
             sp_custom_filename_label: 'Nombre de archivo personalizado',
             cfn_input_tip: 'Tokens disponibles: {screenName} {displayName} {date} {postDate} {id} {index} {ext} {origName} {text}\nNota: {ext} no incluye el punto — escribe .{ext} si lo necesitas. {date} es la hora de descarga, {postDate} es la fecha de publicación del tuit — no son lo mismo. {origName} es el código de nombre de archivo original de la CDN de Twitter (p. ej., HP_yBXibUAA2-Qu), sin extensión, vacío si no está disponible. {text} se trunca, pero al combinarlo con otros tokens el nombre del archivo puede seguir siendo demasiado largo.',
             cfn_preview_label: 'Vista previa',
@@ -2858,6 +2889,11 @@ const _callPageFn = (fn, thisArg, args) => Reflect.apply(fn, thisArg, args);
             unified_media_pin_menu_dl_clear: 'Baixar tudo e limpar',
             unified_media_pin_dl_start: 'Baixando {total} arquivo(s)…',
             unified_media_view_profile: 'Ver perfil',
+            unified_media_exit_tip: 'Sair para a grade de /media',
+            unified_media_filter_tip: 'Filtrar por tipo de mídia',
+            unified_media_filter_all: 'Tudo',
+            unified_media_filter_photo: 'Fotos',
+            unified_media_filter_video: 'Vídeos',
             sp_custom_filename_label: 'Nome de arquivo personalizado',
             cfn_input_tip: 'Tokens disponíveis: {screenName} {displayName} {date} {postDate} {id} {index} {ext} {origName} {text}\nNota: {ext} não inclui o ponto — escreva .{ext} se precisar. {date} é a hora do download, {postDate} é a data de publicação do tweet — não são a mesma coisa. {origName} é o código de nome de arquivo original da CDN do Twitter (ex.: HP_yBXibUAA2-Qu), sem extensão, vazio se não estiver disponível. {text} é truncado, mas ao combinar com outros tokens o nome do arquivo ainda pode ficar muito longo.',
             cfn_preview_label: 'Pré-visualização',
@@ -3240,6 +3276,11 @@ const _callPageFn = (fn, thisArg, args) => Reflect.apply(fn, thisArg, args);
             unified_media_pin_menu_dl_clear: 'Tout télécharger et effacer',
             unified_media_pin_dl_start: 'Téléchargement de {total} fichier(s)…',
             unified_media_view_profile: 'Voir le profil',
+            unified_media_exit_tip: 'Quitter vers la grille /media',
+            unified_media_filter_tip: 'Filtrer par type de média',
+            unified_media_filter_all: 'Tout',
+            unified_media_filter_photo: 'Photos',
+            unified_media_filter_video: 'Vidéos',
             sp_custom_filename_label: 'Nom de fichier personnalis\u00e9',
             cfn_input_tip: 'Jetons disponibles : {screenName} {displayName} {date} {postDate} {id} {index} {ext} {origName} {text}\nRemarque : {ext} n\u2019inclut pas le point \u2014 \u00e9crivez .{ext} si n\u00e9cessaire. {date} est l\u2019heure de t\u00e9l\u00e9chargement, {postDate} est la date de publication du tweet \u2014 ce n\u2019est pas la m\u00eame chose. {origName} est le code de nom de fichier original du CDN Twitter (ex. HP_yBXibUAA2-Qu), sans extension, vide si indisponible. {text} est tronqu\u00e9, mais combin\u00e9 \u00e0 d\u2019autres jetons, le nom de fichier peut rester trop long.',
             cfn_preview_label: 'Aper\u00e7u',
@@ -3622,6 +3663,11 @@ const _callPageFn = (fn, thisArg, args) => Reflect.apply(fn, thisArg, args);
             unified_media_pin_menu_dl_clear: 'Скачать всё и очистить',
             unified_media_pin_dl_start: 'Скачивание файлов: {total}…',
             unified_media_view_profile: 'Просмотреть профиль',
+            unified_media_exit_tip: 'Выйти к сетке /media',
+            unified_media_filter_tip: 'Фильтр по типу медиа',
+            unified_media_filter_all: 'Все',
+            unified_media_filter_photo: 'Фото',
+            unified_media_filter_video: 'Видео',
             sp_custom_filename_label: 'Пользовательское имя файла',
             cfn_input_tip: 'Доступные токены: {screenName} {displayName} {date} {postDate} {id} {index} {ext} {origName} {text}\nПримечание: {ext} не включает точку — напишите .{ext}, если нужно. {date} — это время скачивания, {postDate} — дата публикации твита, это разные вещи. {origName} — это исходный код имени файла Twitter CDN (напр., HP_yBXibUAA2-Qu), без расширения, пусто, если недоступно. {text} обрезается, но в сочетании с другими токенами имя файла всё равно может получиться слишком длинным.',
             cfn_preview_label: 'Предпросмотр',
@@ -21334,6 +21380,10 @@ const _callPageFn = (fn, thisArg, args) => Reflect.apply(fn, thisArg, args);
     const SVG_UM_RECALL = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><line x1="22" y1="12" x2="18" y2="12"/><line x1="6" y1="12" x2="2" y2="12"/><line x1="12" y1="6" x2="12" y2="2"/><line x1="12" y1="22" x2="12" y2="18"/></svg>`;
     const SVG_GRID_SHARE = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><line x1="8.6" y1="10.5" x2="15.4" y2="6.5"/><line x1="8.6" y1="13.5" x2="15.4" y2="17.5"/></svg>`;
     const SVG_GRID_CHECK = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><polyline points="4,12 9,17 20,6"/></svg>`;
+    const SVG_UM_EXIT = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 4H8a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h6"/><line x1="11" y1="12" x2="21" y2="12"/><polyline points="17 8 21 12 17 16"/></svg>`;
+    const SVG_UM_CHEVRON = `<svg viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="2,4 6,8 10,4"/></svg>`;
+    const SVG_UM_FILTER_PHOTO = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="8.5" cy="8.5" r="1.5"/><path d="M21 15l-5-5L5 21"/></svg>`;
+    const SVG_UM_FILTER_VIDEO = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="23 7 16 12 23 17 23 7"/><rect x="1" y="5" width="15" height="14" rx="2"/></svg>`;
 
     _gridBtnFeedback = function (btn, originalSvg) {
         setHTML(btn, SVG_GRID_CHECK);
@@ -22215,11 +22265,18 @@ const _callPageFn = (fn, thisArg, args) => Reflect.apply(fn, thisArg, args);
     let _umOverlayEl = null;
     let _umOverlayScreenName = null;
     let _umOverlayKeydownHandler = null;
+    let _umThirdPartyWallPrevDisplay = null;
 
     function _umOpenOverlay(screenName) {
         if (!screenName) return;
         if (_umOverlayEl && _umOverlayScreenName === screenName) return;
         _umCloseOverlay();
+
+        const _umThirdPartyWallHost = document.getElementById('x-native-wall');
+        if (_umThirdPartyWallHost) {
+            _umThirdPartyWallPrevDisplay = _umThirdPartyWallHost.style.display || '';
+            _umThirdPartyWallHost.style.display = 'none';
+        }
 
         _umOverlayScreenName = screenName;
         _umOpenPath = location.pathname;
@@ -22237,8 +22294,17 @@ const _callPageFn = (fn, thisArg, args) => Reflect.apply(fn, thisArg, args);
                     <a class="tm-um-avatar-link" rel="noopener noreferrer" style="pointer-events:auto;display:none;width:28px;height:28px;border-radius:50%;overflow:hidden;flex-shrink:0;line-height:0;">
                         <img class="tm-um-avatar" alt="" style="width:100%;height:100%;object-fit:cover;display:block;" />
                     </a>
-                    <div class="tm-um-title" style="font-weight:700;font-size:16px;pointer-events:none;">@${_escHtml(screenName)}</div>
+                    <div class="tm-um-title-wrap" style="display:flex;flex-direction:row;align-items:center;pointer-events:none;">
+                        <div class="tm-um-title" style="font-weight:700;font-size:16px;line-height:1;">@${_escHtml(screenName)}</div>
+                        <button type="button" class="tm-um-filter-toggle" aria-label="Filter" style="pointer-events:auto;background:transparent;border:0;cursor:pointer;padding:4px;margin-left:2px;color:inherit;opacity:0.6;display:flex;align-items:center;justify-content:center;line-height:0;"></button>
+                    </div>
+                    <button type="button" class="tm-um-exit" style="pointer-events:auto;background:transparent;border:0;cursor:pointer;padding:6px;border-radius:999px;color:inherit;display:flex;align-items:center;justify-content:center;"></button>
                 </div>
+            </div>
+            <div class="tm-um-filter-bar collapsed" style="flex:0 0 auto;display:flex;gap:6px;padding:8px 12px;border-bottom:1px solid rgba(127,127,127,0.15);overflow:hidden;">
+                <button type="button" class="tm-um-filter-btn" data-um-filter-val="all" style="flex:1;border:0;border-radius:999px;padding:6px 0;font-size:12px;font-weight:700;cursor:pointer;background:#fff;color:#000;"></button>
+                <button type="button" class="tm-um-filter-btn" data-um-filter-val="photo" style="flex:1;border:0.5px solid rgba(127,127,127,0.4);border-radius:999px;padding:6px 0;font-size:12px;cursor:pointer;background:transparent;color:inherit;display:flex;align-items:center;justify-content:center;gap:4px;"></button>
+                <button type="button" class="tm-um-filter-btn" data-um-filter-val="video" style="flex:1;border:0.5px solid rgba(127,127,127,0.4);border-radius:999px;padding:6px 0;font-size:12px;cursor:pointer;background:transparent;color:inherit;display:flex;align-items:center;justify-content:center;gap:4px;"></button>
             </div>
             <div class="tm-um-body" style="flex:1 1 auto; overflow-y:auto; overscroll-behavior:contain; position:relative;">
                 <div class="tm-um-status" style="display:flex;align-items:center;justify-content:center;height:100%;opacity:0.7;font-size:14px;">${_escHtml(T?.unified_media_loading || 'Loading…')}</div>
@@ -22248,6 +22314,80 @@ const _callPageFn = (fn, thisArg, args) => Reflect.apply(fn, thisArg, args);
         _umOverlayEl = el;
 
         el.querySelector('.tm-um-close').addEventListener('click', () => _umCloseOverlay());
+
+        const exitBtn = el.querySelector('.tm-um-exit');
+        exitBtn.title = T?.unified_media_exit_tip || 'Exit to /media grid';
+        setHTML(exitBtn, SVG_UM_EXIT);
+        exitBtn.querySelector('svg').style.cssText = 'width:16px;height:16px;pointer-events:none;';
+        exitBtn.addEventListener('mouseenter', () => { exitBtn.style.background = 'rgba(127,127,127,0.1)'; });
+        exitBtn.addEventListener('mouseleave', () => { exitBtn.style.background = 'transparent'; });
+        exitBtn.addEventListener('click', (e) => {
+            e.preventDefault(); e.stopPropagation();
+            const mediaUrl = `https://${location.hostname}/${screenName}/media?filter=photo`;
+            _umCloseOverlay();
+            try {
+                history.pushState({ tmNav: true }, '', `/${screenName}/media?filter=photo`);
+                window.dispatchEvent(new Event('popstate'));
+            } catch (_) { window.open(mediaUrl, '_blank'); }
+        });
+
+        const filterToggleBtn = el.querySelector('.tm-um-filter-toggle');
+        const filterBar = el.querySelector('.tm-um-filter-bar');
+        filterToggleBtn.title = T?.unified_media_filter_tip || 'Filter by media type';
+        setHTML(filterToggleBtn, SVG_UM_CHEVRON);
+        const filterChevronSvg = filterToggleBtn.querySelector('svg');
+        filterChevronSvg.style.cssText = 'width:12px;height:12px;pointer-events:none;transition:transform 0.2s ease;';
+
+        let filterBarOpen = false;
+        try { filterBarOpen = !!GM_getValue(KEY_UM_FILTER_OPEN, false); } catch (_) {}
+        const _applyFilterBarOpenState = (open) => {
+            filterBar.classList.toggle('collapsed', !open);
+            filterChevronSvg.style.transform = open ? 'rotate(180deg)' : 'rotate(0deg)';
+        };
+        _applyFilterBarOpenState(filterBarOpen);
+
+        filterToggleBtn.addEventListener('click', (e) => {
+            e.preventDefault(); e.stopPropagation();
+            filterBarOpen = !filterBarOpen;
+            _applyFilterBarOpenState(filterBarOpen);
+            try { GM_setValue(KEY_UM_FILTER_OPEN, filterBarOpen); } catch (_) {}
+        });
+
+        const filterLabels = {
+            all: T?.unified_media_filter_all || 'All',
+            photo: T?.unified_media_filter_photo || 'Photos',
+            video: T?.unified_media_filter_video || 'Videos',
+        };
+        const filterIcons = { photo: SVG_UM_FILTER_PHOTO, video: SVG_UM_FILTER_VIDEO };
+        const grid_ = () => el.querySelector('.tm-um-grid');
+        const _setActiveFilterBtn = (val) => {
+            el.querySelectorAll('.tm-um-filter-btn').forEach(btn => {
+                const isActive = btn.dataset.umFilterVal === val;
+                btn.style.background = isActive ? '#fff' : 'transparent';
+                btn.style.color = isActive ? '#000' : 'inherit';
+                btn.style.fontWeight = isActive ? '700' : '400';
+                btn.style.border = isActive ? '0' : '0.5px solid rgba(127,127,127,0.4)';
+            });
+        };
+        el.querySelectorAll('.tm-um-filter-btn').forEach(btn => {
+            const val = btn.dataset.umFilterVal;
+            const label = document.createElement('span');
+            label.textContent = filterLabels[val];
+            if (filterIcons[val]) {
+                const iconSpan = document.createElement('span');
+                setHTML(iconSpan, filterIcons[val]);
+                iconSpan.querySelector('svg').style.cssText = 'width:14px;height:14px;pointer-events:none;';
+                btn.appendChild(iconSpan);
+            }
+            btn.appendChild(label);
+            btn.addEventListener('click', (e) => {
+                e.preventDefault(); e.stopPropagation();
+                _setActiveFilterBtn(val);
+                const g = grid_();
+                if (g) g.dataset.umFilter = val;
+            });
+        });
+        _setActiveFilterBtn('all');
 
         const avatarLink = el.querySelector('.tm-um-avatar-link');
         avatarLink.href = `https://${location.hostname}/${screenName}`;
@@ -22285,6 +22425,11 @@ const _callPageFn = (fn, thisArg, args) => Reflect.apply(fn, thisArg, args);
         _umOverlayEl.remove();
         _umOverlayEl = null;
         _umOverlayScreenName = null;
+        if (_umThirdPartyWallPrevDisplay !== null) {
+            const _umThirdPartyWallHost = document.getElementById('x-native-wall');
+            if (_umThirdPartyWallHost) _umThirdPartyWallHost.style.display = _umThirdPartyWallPrevDisplay;
+            _umThirdPartyWallPrevDisplay = null;
+        }
     }
 
     const _umUserIdCache = new Map();
@@ -22370,6 +22515,20 @@ const _callPageFn = (fn, thisArg, args) => Reflect.apply(fn, thisArg, args);
             @keyframes tm-um-tab-dot-pulse {
                 0%,100% { box-shadow: 0 0 0 0 rgba(255,107,53,0.55); }
                 50%     { box-shadow: 0 0 0 4px rgba(255,107,53,0); }
+            }
+            .tm-um-filter-bar {
+                max-height: 60px;
+                transition: max-height 0.3s cubic-bezier(0.4,0,0.2,1), opacity 0.2s ease,
+                    padding 0.3s cubic-bezier(0.4,0,0.2,1), border-color 0.3s ease;
+                opacity: 1;
+            }
+            .tm-um-filter-bar.collapsed {
+                max-height: 0; opacity: 0; padding-top: 0; padding-bottom: 0;
+                border-bottom-color: transparent; pointer-events: none;
+            }
+            .tm-um-grid[data-um-filter="photo"] .tm-um-cell[data-um-kind="video"],
+            .tm-um-grid[data-um-filter="video"] .tm-um-cell[data-um-kind="photo"] {
+                display: none;
             }
         `;
         const _appendUmStyle = () => document.head.appendChild(_umFocusStyle);
@@ -22812,6 +22971,7 @@ const _callPageFn = (fn, thisArg, args) => Reflect.apply(fn, thisArg, args);
         const screenName = tweet.screenName || fallbackScreenName;
         const cell = document.createElement('div');
         cell.className = `tm-um-cell ${GRID_ITEM_MARKER_CLASS}`;
+        cell.dataset.umKind = media.kind === 'photo' ? 'photo' : 'video';
         cell.style.cssText = 'position:relative; aspect-ratio:1/1; overflow:hidden; background:#000; cursor:pointer; user-select:none;';
 
         const _thumbUrl = `${media.url}?format=jpg&name=240x240`;
@@ -22867,7 +23027,58 @@ const _callPageFn = (fn, thisArg, args) => Reflect.apply(fn, thisArg, args);
             _gridBtnFeedback(copyBtn, SVG_GRID_COPY);
             showToast(T?.toast_grid_media_copied || 'Link copied!', 2500, 'success');
         });
-        copyWrap.appendChild(copyBtn);
+
+        const shareBtn = document.createElement('button');
+        shareBtn.type = 'button';
+        shareBtn.className = `${GRID_BTN_CLASS} tm-grid-btn-share`;
+        shareBtn.title = T?.grid_btn_share_tip || 'Copy tweet link (long-press to copy with prefix)';
+        setHTML(shareBtn, SVG_GRID_SHARE);
+        let _umShareLTimer = null;
+        let _umSharePressing = false;
+        shareBtn.addEventListener('mousedown', (e) => {
+            if (e.button !== 0) return;
+            e.preventDefault(); e.stopPropagation();
+            _umSharePressing = true;
+            _umShareLTimer = setTimeout(() => {
+                _umShareLTimer = null;
+                _umSharePressing = false;
+                const tweetUrl = `https://x.com/${screenName}/status/${tweet.id}`;
+                GM_setClipboard(_buildPrefixedTweetUrl(tweetUrl));
+                _gridBtnFeedback(shareBtn, SVG_GRID_SHARE);
+                showToast(T?.msg_prefix_copied || 'Prefix Copied', 2500, 'success');
+            }, 500);
+        });
+        shareBtn.addEventListener('mouseup', (e) => {
+            if (e.button !== 0) return;
+            if (_umShareLTimer) {
+                clearTimeout(_umShareLTimer);
+                _umShareLTimer = null;
+                _umSharePressing = false;
+                const tweetUrl = `https://x.com/${screenName}/status/${tweet.id}`;
+                GM_setClipboard(_convertTweetUrlDomain(tweetUrl));
+                _gridBtnFeedback(shareBtn, SVG_GRID_SHARE);
+                showToast(T?.toast_grid_media_copied || 'Link copied!', 2500, 'success');
+            }
+        });
+        shareBtn.addEventListener('mouseleave', () => { if (_umShareLTimer && !_umSharePressing) { clearTimeout(_umShareLTimer); _umShareLTimer = null; } });
+        shareBtn.addEventListener('click', e => { e.preventDefault(); e.stopPropagation(); });
+
+        const _umShareOpen = () => {
+            if (copyWrap._tmShareCloseTimer) { clearTimeout(copyWrap._tmShareCloseTimer); copyWrap._tmShareCloseTimer = null; }
+            copyWrap.classList.add('tm-force-open');
+        };
+        const _umShareClose = () => {
+            copyWrap._tmShareCloseTimer = setTimeout(() => {
+                copyWrap.classList.remove('tm-force-open');
+                copyWrap._tmShareCloseTimer = null;
+            }, 200);
+        };
+        copyWrap.addEventListener('mouseenter', _umShareOpen);
+        copyWrap.addEventListener('mouseleave', _umShareClose);
+        shareBtn.addEventListener('mouseenter', _umShareOpen);
+        shareBtn.addEventListener('mouseleave', _umShareClose);
+
+        copyWrap.append(shareBtn, copyBtn);
 
         const previewBtn = document.createElement('button');
         previewBtn.type = 'button';
@@ -22969,6 +23180,7 @@ const _callPageFn = (fn, thisArg, args) => Reflect.apply(fn, thisArg, args);
         container.innerHTML = '';
         const grid = document.createElement('div');
         grid.className = 'tm-um-grid';
+        grid.dataset.umFilter = 'all';
         grid.style.cssText = 'display:grid; grid-template-columns:repeat(auto-fill, minmax(150px,1fr)); gap:2px; padding:2px;';
         container.appendChild(grid);
 
@@ -23006,9 +23218,11 @@ const _callPageFn = (fn, thisArg, args) => Reflect.apply(fn, thisArg, args);
                 renderLoadMoreButton(T?.unified_media_retry || 'Retry', T?.unified_media_load_error || 'Failed to load.');
                 return;
             }
+            const _umFrag = document.createDocumentFragment();
             for (const tweet of page.tweets) {
-                for (const media of tweet.media) grid.appendChild(_umBuildCell(tweet, media, screenName));
+                for (const media of tweet.media) _umFrag.appendChild(_umBuildCell(tweet, media, screenName));
             }
+            grid.appendChild(_umFrag);
 
             if (!page.cursor || page.cursor === state.cursor) {
                 state.done = true;
