@@ -9,7 +9,7 @@
 // @name:fr      Twitter / X — Copier & Télécharger les Médias
 // @name:ru      Twitter / X — Копирование и загрузка медиа
 // @namespace    https://greasyfork.org/en/users/1575945-star-tanuki07
-// @version      3.5.2.5
+// @version      3.5.3.0
 // @homepageURL  https://github.com/Startanuki07
 // @license      MIT
 // @author       Star_tanuki07
@@ -151,6 +151,7 @@ const _callPageFn = (fn, thisArg, args) => Reflect.apply(fn, thisArg, args);
     }
 
     let _syncCh = null;
+    let _settingsBackupBridge = null;
     let _startScanInterval = null;
     let scanAndInsert = null;
     let _gridBtnFeedback = null;
@@ -366,6 +367,44 @@ const _callPageFn = (fn, thisArg, args) => Reflect.apply(fn, thisArg, args);
         return addCount;
     }
 
+    const EXPORT_FILE_PREFIX = 'twitter-media-copy';
+    function _buildExportFilename(kind, ext) {
+        const d = new Date();
+        const p2 = n => String(n).padStart(2, '0');
+        return `${EXPORT_FILE_PREFIX}-${kind}-${d.getFullYear()}-${p2(d.getMonth() + 1)}-${p2(d.getDate())}.${ext}`;
+    }
+
+    function _buildHistoryExportPayload(records) {
+        return {
+            __tm_export_version: 1,
+            records,
+            groups: getGroups(),
+            textGroups: getTextGroups(),
+        };
+    }
+
+    function _exportHistoryJSONFile() {
+        const payload = _buildHistoryExportPayload(_loadAllRecords());
+        const blob = new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json' });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url; a.download = _buildExportFilename('history', 'json');
+        document.body.appendChild(a); a.click(); document.body.removeChild(a);
+        setTimeout(() => URL.revokeObjectURL(url), 5000);
+    }
+
+    function _hasHistoryDataToBackup() {
+        try {
+            return _loadAllRecords().length > 0 || getGroups().length > 0 || getTextGroups().length > 0;
+        } catch (_) { return false; }
+    }
+
+    function _markBackupFollowupSeen() {
+        markFeatureSeen('backup_followup');
+        document.querySelectorAll('.tm-hist-icon-new-dot').forEach(el => el.remove());
+        document.querySelector('.tm-sp-new-badge--backup-followup')?.remove();
+    }
+
     function _isSafeGroupColor(v) {
         if (typeof v !== 'string') return false;
         const s = v.trim();
@@ -500,6 +539,7 @@ const _callPageFn = (fn, thisArg, args) => Reflect.apply(fn, thisArg, args);
         'sp_disable_history',
         'unified_media_tab',
         'cfn_token_postdate',
+        'backup_followup',
     ];
 
     if (GM_getValue(KEY_SEEN_FEATURES, null) === null) {
@@ -570,7 +610,7 @@ const _callPageFn = (fn, thisArg, args) => Reflect.apply(fn, thisArg, args);
             unified_media_filter_photo: 'Photos',
             unified_media_filter_video: 'Videos',
             sp_custom_filename_label: 'Custom Filename',
-            cfn_input_tip: 'Available tokens: {screenName} {displayName} {date} {postDate} {id} {index} {ext} {origName} {text}\nNote: {ext} does not include the dot — write .{ext} if you need one. {date} is the download time, {postDate} is the tweet\'s post date — they are not the same. {origName} is the original Twitter CDN filename code (e.g. HP_yBXibUAA2-Qu), without extension, empty if unavailable. {text} is truncated but may still make filenames long.',
+            cfn_input_tip: 'Available tokens: {tokenList}\nNote: {ext} does not include the dot — write .{ext} if you need one. {date} is the download time, {postDate} is the tweet\'s post date — they are not the same. {origName} is the original Twitter CDN filename code (e.g. HP_yBXibUAA2-Qu), without extension, empty if unavailable. {text} is truncated but may still make filenames long.',
             cfn_preview_label: 'Preview',
             cfn_preview_empty: '(empty template — falls back to default format)',
             cfn_reset_toast: '↺ Filename template reset to default',
@@ -881,6 +921,10 @@ const _callPageFn = (fn, thisArg, args) => Reflect.apply(fn, thisArg, args);
             sp_rclick_tip_toast:        '💡 Tip: Right-click this button to download all media directly.',
             sp_settings_imported_toast:    '✅ Settings imported.',
             sp_settings_invalid_toast:     '❌ Invalid settings file.',
+            bk_followup_exp_hist:          '✅ Settings exported. Also export download history?',
+            bk_followup_imp_hist:          'Also restore download history from a file?',
+            bk_followup_exp_settings:      '✅ History exported. Also export settings?',
+            bk_followup_imp_settings:      'Also restore settings from a file?',
             sp_settings_reset_toast:       '✅ Settings reset to defaults.',
             sp_bearer_saved_toast:         '✅ Bearer Token saved.',
             sp_bearer_open_x_toast:        '⚠️ Open Twitter / X first, then try auto-detect.',
@@ -960,7 +1004,7 @@ const _callPageFn = (fn, thisArg, args) => Reflect.apply(fn, thisArg, args);
             unified_media_filter_photo: '圖片',
             unified_media_filter_video: '影片',
             sp_custom_filename_label: '自訂檔名',
-            cfn_input_tip: '可用 token：{screenName} {displayName} {date} {postDate} {id} {index} {ext} {origName} {text}\n注意：{ext} 不含點號——若需要請自行寫成 .{ext}。{date} 是下載時間，{postDate} 是該則貼文的發文時間，兩者並不相同。{origName} 是原始 Twitter CDN 檔名代碼（例如 HP_yBXibUAA2-Qu），不含副檔名，若無法取得則為空。{text} 已截斷，但與其他 token 組合後仍可能產生過長的檔名。',
+            cfn_input_tip: '可用 token：{tokenList}\n注意：{ext} 不含點號——若需要請自行寫成 .{ext}。{date} 是下載時間，{postDate} 是該則貼文的發文時間，兩者並不相同。{origName} 是原始 Twitter CDN 檔名代碼（例如 HP_yBXibUAA2-Qu），不含副檔名，若無法取得則為空。{text} 已截斷，但與其他 token 組合後仍可能產生過長的檔名。',
             cfn_preview_label: '預覽',
             cfn_preview_empty: '（空白樣板——將退回預設格式）',
             cfn_reset_toast: '↺ 檔名樣板已重設為預設值',
@@ -1268,6 +1312,10 @@ const _callPageFn = (fn, thisArg, args) => Reflect.apply(fn, thisArg, args);
             sp_rclick_tip_toast:        '💡 提示：在此按鈕上按右鍵可直接下載全部媒體。',
             sp_settings_imported_toast:    '✅ 設定已匯入。',
             sp_settings_invalid_toast:     '❌ 設定檔無效。',
+            bk_followup_exp_hist:          '✅ 設定已匯出。要順便匯出下載紀錄嗎？',
+            bk_followup_imp_hist:          '要順便從檔案還原下載紀錄嗎？',
+            bk_followup_exp_settings:      '✅ 下載紀錄已匯出。要順便匯出設定嗎？',
+            bk_followup_imp_settings:      '要順便從檔案還原設定嗎？',
             sp_settings_reset_toast:       '✅ 設定已重設為預設值。',
             sp_bearer_saved_toast:         '✅ Bearer Token 已儲存。',
             sp_bearer_open_x_toast:        '⚠️ 請先開啟 Twitter / X，再嘗試自動偵測。',
@@ -1347,7 +1395,7 @@ const _callPageFn = (fn, thisArg, args) => Reflect.apply(fn, thisArg, args);
             unified_media_filter_photo: '图片',
             unified_media_filter_video: '视频',
             sp_custom_filename_label: '自定义文件名',
-            cfn_input_tip: '可用 token：{screenName} {displayName} {date} {postDate} {id} {index} {ext} {origName} {text}\n注意：{ext} 不含点号——如需要请自行写成 .{ext}。{date} 是下载时间，{postDate} 是该则推文的发文时间，两者并不相同。{origName} 是原始 Twitter CDN 文件名代码（例如 HP_yBXibUAA2-Qu），不含扩展名，若无法获取则为空。{text} 已截断，但与其他 token 组合后仍可能产生过长的文件名。',
+            cfn_input_tip: '可用 token：{tokenList}\n注意：{ext} 不含点号——如需要请自行写成 .{ext}。{date} 是下载时间，{postDate} 是该则推文的发文时间，两者并不相同。{origName} 是原始 Twitter CDN 文件名代码（例如 HP_yBXibUAA2-Qu），不含扩展名，若无法获取则为空。{text} 已截断，但与其他 token 组合后仍可能产生过长的文件名。',
             cfn_preview_label: '预览',
             cfn_preview_empty: '（空白模板——将回退到默认格式）',
             cfn_reset_toast: '↺ 文件名模板已重置为默认值',
@@ -1655,6 +1703,10 @@ const _callPageFn = (fn, thisArg, args) => Reflect.apply(fn, thisArg, args);
             sp_rclick_tip_toast:        '💡 提示：在此按钮上右键单击可直接下载全部媒体。',
             sp_settings_imported_toast:    '✅ 设置已导入。',
             sp_settings_invalid_toast:     '❌ 设置文件无效。',
+            bk_followup_exp_hist:          '✅ 设置已导出。要顺便导出下载记录吗？',
+            bk_followup_imp_hist:          '要顺便从文件还原下载记录吗？',
+            bk_followup_exp_settings:      '✅ 下载记录已导出。要顺便导出设置吗？',
+            bk_followup_imp_settings:      '要顺便从文件还原设置吗？',
             sp_settings_reset_toast:       '✅ 设置已重置为默认值。',
             sp_bearer_autoclean_toast:     '🧹 已自动移除 Bearer Token 中的隐藏字符并保存。',
             sp_bearer_saved_toast:         '✅ Bearer Token 已保存。',
@@ -1734,7 +1786,7 @@ const _callPageFn = (fn, thisArg, args) => Reflect.apply(fn, thisArg, args);
             unified_media_filter_photo: '画像',
             unified_media_filter_video: '動画',
             sp_custom_filename_label: 'カスタムファイル名',
-            cfn_input_tip: '使用可能なトークン：{screenName} {displayName} {date} {postDate} {id} {index} {ext} {origName} {text}\n注：{ext} にはドットが含まれません——必要な場合は .{ext} と記述してください。{date} はダウンロード時刻、{postDate} はツイートの投稿日時で、両者は異なります。{origName} は元の Twitter CDN ファイル名コード（例：HP_yBXibUAA2-Qu）で、拡張子を含まず、取得できない場合は空になります。{text} は切り詰められますが、他のトークンと組み合わせるとファイル名が長くなる場合があります。',
+            cfn_input_tip: '使用可能なトークン：{tokenList}\n注：{ext} にはドットが含まれません——必要な場合は .{ext} と記述してください。{date} はダウンロード時刻、{postDate} はツイートの投稿日時で、両者は異なります。{origName} は元の Twitter CDN ファイル名コード（例：HP_yBXibUAA2-Qu）で、拡張子を含まず、取得できない場合は空になります。{text} は切り詰められますが、他のトークンと組み合わせるとファイル名が長くなる場合があります。',
             cfn_preview_label: 'プレビュー',
             cfn_preview_empty: '（空のテンプレート——デフォルト形式にフォールバックします）',
             cfn_reset_toast: '↺ ファイル名テンプレートをデフォルトにリセットしました',
@@ -2042,6 +2094,10 @@ const _callPageFn = (fn, thisArg, args) => Reflect.apply(fn, thisArg, args);
             sp_rclick_tip_toast:        '💡 ヒント：このボタンを右クリックすると、すべてのメディアを直接ダウンロードできます。',
             sp_settings_imported_toast:    '✅ 設定をインポートしました。',
             sp_settings_invalid_toast:     '❌ 設定ファイルが無効です。',
+            bk_followup_exp_hist:          '✅ 設定を書き出しました。ダウンロード履歴も書き出しますか？',
+            bk_followup_imp_hist:          'ダウンロード履歴もファイルから復元しますか？',
+            bk_followup_exp_settings:      '✅ ダウンロード履歴を書き出しました。設定も書き出しますか？',
+            bk_followup_imp_settings:      '設定もファイルから復元しますか？',
             sp_settings_reset_toast:       '✅ 設定をデフォルトに戻しました。',
             sp_bearer_autoclean_toast:     '🧹 Bearer Token から不可視文字を削除して保存しました。',
             sp_bearer_saved_toast:         '✅ Bearer Token を保存しました。',
@@ -2121,7 +2177,7 @@ const _callPageFn = (fn, thisArg, args) => Reflect.apply(fn, thisArg, args);
             unified_media_filter_photo: '사진',
             unified_media_filter_video: '동영상',
             sp_custom_filename_label: '사용자 지정 파일 이름',
-            cfn_input_tip: '사용 가능한 토큰: {screenName} {displayName} {date} {postDate} {id} {index} {ext} {origName} {text}\n참고: {ext}에는 점이 포함되지 않습니다——필요한 경우 직접 .{ext}로 작성하세요. {date}는 다운로드 시각이고 {postDate}는 트윗 게시 일시로, 서로 다릅니다. {origName}은 원본 Twitter CDN 파일명 코드(예: HP_yBXibUAA2-Qu)이며 확장자를 포함하지 않고, 가져올 수 없는 경우 비어 있습니다. {text}는 잘리지만 다른 토큰과 결합하면 파일 이름이 너무 길어질 수 있습니다.',
+            cfn_input_tip: '사용 가능한 토큰: {tokenList}\n참고: {ext}에는 점이 포함되지 않습니다——필요한 경우 직접 .{ext}로 작성하세요. {date}는 다운로드 시각이고 {postDate}는 트윗 게시 일시로, 서로 다릅니다. {origName}은 원본 Twitter CDN 파일명 코드(예: HP_yBXibUAA2-Qu)이며 확장자를 포함하지 않고, 가져올 수 없는 경우 비어 있습니다. {text}는 잘리지만 다른 토큰과 결합하면 파일 이름이 너무 길어질 수 있습니다.',
             cfn_preview_label: '미리보기',
             cfn_preview_empty: '(빈 템플릿——기본 형식으로 대체됩니다)',
             cfn_reset_toast: '↺ 파일명 템플릿이 기본값으로 재설정되었습니다',
@@ -2429,6 +2485,10 @@ const _callPageFn = (fn, thisArg, args) => Reflect.apply(fn, thisArg, args);
             sp_rclick_tip_toast:        '💡 팁: 이 버튼을 마우스 오른쪽 버튼으로 클릭하면 모든 미디어를 바로 다운로드할 수 있습니다.',
             sp_settings_imported_toast:    '✅ 설정을 가져왔습니다.',
             sp_settings_invalid_toast:     '❌ 올바르지 않은 설정 파일입니다.',
+            bk_followup_exp_hist:          '✅ 설정을 내보냈습니다. 다운로드 기록도 내보낼까요?',
+            bk_followup_imp_hist:          '다운로드 기록도 파일에서 복원할까요?',
+            bk_followup_exp_settings:      '✅ 다운로드 기록을 내보냈습니다. 설정도 내보낼까요?',
+            bk_followup_imp_settings:      '설정도 파일에서 복원할까요?',
             sp_settings_reset_toast:       '✅ 설정이 기본값으로 재설정되었습니다.',
             sp_bearer_autoclean_toast:     '🧹 Bearer Token에서 숨겨진 문자를 제거한 뒤 저장했습니다.',
             sp_bearer_saved_toast:         '✅ Bearer Token이 저장되었습니다.',
@@ -2508,7 +2568,7 @@ const _callPageFn = (fn, thisArg, args) => Reflect.apply(fn, thisArg, args);
             unified_media_filter_photo: 'Fotos',
             unified_media_filter_video: 'Videos',
             sp_custom_filename_label: 'Nombre de archivo personalizado',
-            cfn_input_tip: 'Tokens disponibles: {screenName} {displayName} {date} {postDate} {id} {index} {ext} {origName} {text}\nNota: {ext} no incluye el punto — escribe .{ext} si lo necesitas. {date} es la hora de descarga, {postDate} es la fecha de publicación del tuit — no son lo mismo. {origName} es el código de nombre de archivo original de la CDN de Twitter (p. ej., HP_yBXibUAA2-Qu), sin extensión, vacío si no está disponible. {text} se trunca, pero al combinarlo con otros tokens el nombre del archivo puede seguir siendo demasiado largo.',
+            cfn_input_tip: 'Tokens disponibles: {tokenList}\nNota: {ext} no incluye el punto — escribe .{ext} si lo necesitas. {date} es la hora de descarga, {postDate} es la fecha de publicación del tuit — no son lo mismo. {origName} es el código de nombre de archivo original de la CDN de Twitter (p. ej., HP_yBXibUAA2-Qu), sin extensión, vacío si no está disponible. {text} se trunca, pero al combinarlo con otros tokens el nombre del archivo puede seguir siendo demasiado largo.',
             cfn_preview_label: 'Vista previa',
             cfn_preview_empty: '(plantilla vacía — se usará el formato predeterminado)',
             cfn_reset_toast: '↺ Plantilla de nombre de archivo restablecida al valor predeterminado',
@@ -2816,6 +2876,10 @@ const _callPageFn = (fn, thisArg, args) => Reflect.apply(fn, thisArg, args);
             sp_rclick_tip_toast:        '💡 Consejo: haz clic derecho en este botón para descargar todos los medios directamente.',
             sp_settings_imported_toast:    '✅ Configuración importada.',
             sp_settings_invalid_toast:     '❌ Archivo de configuración no válido.',
+            bk_followup_exp_hist:          '✅ Configuración exportada. ¿Exportar también el historial de descargas?',
+            bk_followup_imp_hist:          '¿Restaurar también el historial de descargas desde un archivo?',
+            bk_followup_exp_settings:      '✅ Historial de descargas exportado. ¿Exportar también la configuración?',
+            bk_followup_imp_settings:      '¿Restaurar también la configuración desde un archivo?',
             sp_settings_reset_toast:       '✅ Configuración restablecida a los valores predeterminados.',
             sp_bearer_autoclean_toast:     '🧹 Se eliminaron caracteres ocultos de tu Token Bearer y se guardó.',
             sp_bearer_saved_toast:         '✅ Token Bearer guardado.',
@@ -2895,7 +2959,7 @@ const _callPageFn = (fn, thisArg, args) => Reflect.apply(fn, thisArg, args);
             unified_media_filter_photo: 'Fotos',
             unified_media_filter_video: 'Vídeos',
             sp_custom_filename_label: 'Nome de arquivo personalizado',
-            cfn_input_tip: 'Tokens disponíveis: {screenName} {displayName} {date} {postDate} {id} {index} {ext} {origName} {text}\nNota: {ext} não inclui o ponto — escreva .{ext} se precisar. {date} é a hora do download, {postDate} é a data de publicação do tweet — não são a mesma coisa. {origName} é o código de nome de arquivo original da CDN do Twitter (ex.: HP_yBXibUAA2-Qu), sem extensão, vazio se não estiver disponível. {text} é truncado, mas ao combinar com outros tokens o nome do arquivo ainda pode ficar muito longo.',
+            cfn_input_tip: 'Tokens disponíveis: {tokenList}\nNota: {ext} não inclui o ponto — escreva .{ext} se precisar. {date} é a hora do download, {postDate} é a data de publicação do tweet — não são a mesma coisa. {origName} é o código de nome de arquivo original da CDN do Twitter (ex.: HP_yBXibUAA2-Qu), sem extensão, vazio se não estiver disponível. {text} é truncado, mas ao combinar com outros tokens o nome do arquivo ainda pode ficar muito longo.',
             cfn_preview_label: 'Pré-visualização',
             cfn_preview_empty: '(modelo vazio — usará o formato padrão)',
             cfn_reset_toast: '↺ Modelo de nome de arquivo redefinido para o padrão',
@@ -3203,6 +3267,10 @@ const _callPageFn = (fn, thisArg, args) => Reflect.apply(fn, thisArg, args);
             sp_rclick_tip_toast:        '💡 Dica: clique com o botão direito neste botão para baixar todas as mídias diretamente.',
             sp_settings_imported_toast:    '✅ Configurações importadas.',
             sp_settings_invalid_toast:     '❌ Arquivo de configurações inválido.',
+            bk_followup_exp_hist:          '✅ Configurações exportadas. Exportar também o histórico de downloads?',
+            bk_followup_imp_hist:          'Restaurar também o histórico de downloads a partir de um arquivo?',
+            bk_followup_exp_settings:      '✅ Histórico de downloads exportado. Exportar também as configurações?',
+            bk_followup_imp_settings:      'Restaurar também as configurações a partir de um arquivo?',
             sp_settings_reset_toast:       '✅ Configurações restauradas para o padrão.',
             sp_bearer_autoclean_toast:     '🧹 Caracteres ocultos removidos do seu Token Bearer e salvo.',
             sp_bearer_saved_toast:         '✅ Token Bearer salvo.',
@@ -3282,7 +3350,7 @@ const _callPageFn = (fn, thisArg, args) => Reflect.apply(fn, thisArg, args);
             unified_media_filter_photo: 'Photos',
             unified_media_filter_video: 'Vidéos',
             sp_custom_filename_label: 'Nom de fichier personnalis\u00e9',
-            cfn_input_tip: 'Jetons disponibles : {screenName} {displayName} {date} {postDate} {id} {index} {ext} {origName} {text}\nRemarque : {ext} n\u2019inclut pas le point \u2014 \u00e9crivez .{ext} si n\u00e9cessaire. {date} est l\u2019heure de t\u00e9l\u00e9chargement, {postDate} est la date de publication du tweet \u2014 ce n\u2019est pas la m\u00eame chose. {origName} est le code de nom de fichier original du CDN Twitter (ex. HP_yBXibUAA2-Qu), sans extension, vide si indisponible. {text} est tronqu\u00e9, mais combin\u00e9 \u00e0 d\u2019autres jetons, le nom de fichier peut rester trop long.',
+            cfn_input_tip: 'Jetons disponibles : {tokenList}\nRemarque : {ext} n\u2019inclut pas le point \u2014 \u00e9crivez .{ext} si n\u00e9cessaire. {date} est l\u2019heure de t\u00e9l\u00e9chargement, {postDate} est la date de publication du tweet \u2014 ce n\u2019est pas la m\u00eame chose. {origName} est le code de nom de fichier original du CDN Twitter (ex. HP_yBXibUAA2-Qu), sans extension, vide si indisponible. {text} est tronqu\u00e9, mais combin\u00e9 \u00e0 d\u2019autres jetons, le nom de fichier peut rester trop long.',
             cfn_preview_label: 'Aper\u00e7u',
             cfn_preview_empty: '(mod\u00e8le vide \u2014 reviendra au format par d\u00e9faut)',
             cfn_reset_toast: '\u21ba Mod\u00e8le de nom de fichier r\u00e9initialis\u00e9 par d\u00e9faut',
@@ -3590,6 +3658,10 @@ const _callPageFn = (fn, thisArg, args) => Reflect.apply(fn, thisArg, args);
             sp_rclick_tip_toast:        '💡 Astuce : faites un clic droit sur ce bouton pour télécharger tous les médias directement.',
             sp_settings_imported_toast:    '✅ Paramètres importés.',
             sp_settings_invalid_toast:     '❌ Fichier de paramètres invalide.',
+            bk_followup_exp_hist:          '✅ Paramètres exportés. Exporter aussi l\'historique des téléchargements ?',
+            bk_followup_imp_hist:          'Restaurer aussi l\'historique des téléchargements depuis un fichier ?',
+            bk_followup_exp_settings:      '✅ Historique des téléchargements exporté. Exporter aussi les paramètres ?',
+            bk_followup_imp_settings:      'Restaurer aussi les paramètres depuis un fichier ?',
             sp_settings_reset_toast:       '✅ Paramètres réinitialisés aux valeurs par défaut.',
             sp_bearer_autoclean_toast:     '🧹 Caractères invisibles supprimés de votre Jeton Bearer, puis enregistré.',
             sp_bearer_saved_toast:         '✅ Jeton Bearer enregistré.',
@@ -3669,7 +3741,7 @@ const _callPageFn = (fn, thisArg, args) => Reflect.apply(fn, thisArg, args);
             unified_media_filter_photo: 'Фото',
             unified_media_filter_video: 'Видео',
             sp_custom_filename_label: 'Пользовательское имя файла',
-            cfn_input_tip: 'Доступные токены: {screenName} {displayName} {date} {postDate} {id} {index} {ext} {origName} {text}\nПримечание: {ext} не включает точку — напишите .{ext}, если нужно. {date} — это время скачивания, {postDate} — дата публикации твита, это разные вещи. {origName} — это исходный код имени файла Twitter CDN (напр., HP_yBXibUAA2-Qu), без расширения, пусто, если недоступно. {text} обрезается, но в сочетании с другими токенами имя файла всё равно может получиться слишком длинным.',
+            cfn_input_tip: 'Доступные токены: {tokenList}\nПримечание: {ext} не включает точку — напишите .{ext}, если нужно. {date} — это время скачивания, {postDate} — дата публикации твита, это разные вещи. {origName} — это исходный код имени файла Twitter CDN (напр., HP_yBXibUAA2-Qu), без расширения, пусто, если недоступно. {text} обрезается, но в сочетании с другими токенами имя файла всё равно может получиться слишком длинным.',
             cfn_preview_label: 'Предпросмотр',
             cfn_preview_empty: '(пустой шаблон — будет использован формат по умолчанию)',
             cfn_reset_toast: '↺ Шаблон имени файла сброшен к значению по умолчанию',
@@ -3977,6 +4049,10 @@ const _callPageFn = (fn, thisArg, args) => Reflect.apply(fn, thisArg, args);
             sp_rclick_tip_toast:        '💡 Совет: щёлкните правой кнопкой мыши по этой кнопке, чтобы скачать все медиа напрямую.',
             sp_settings_imported_toast:    '✅ Настройки импортированы.',
             sp_settings_invalid_toast:     '❌ Недопустимый файл настроек.',
+            bk_followup_exp_hist:          '✅ Настройки экспортированы. Экспортировать также историю загрузок?',
+            bk_followup_imp_hist:          'Восстановить также историю загрузок из файла?',
+            bk_followup_exp_settings:      '✅ История загрузок экспортирована. Экспортировать также настройки?',
+            bk_followup_imp_settings:      'Восстановить также настройки из файла?',
             sp_settings_reset_toast:       '✅ Настройки сброшены до значений по умолчанию.',
             sp_bearer_autoclean_toast:     '🧹 Скрытые символы удалены из Bearer Token, затем сохранён.',
             sp_bearer_saved_toast:         '✅ Bearer Token сохранён.',
@@ -4053,6 +4129,22 @@ const _callPageFn = (fn, thisArg, args) => Reflect.apply(fn, thisArg, args);
         _cachedCustomFilenameTemplate = GM_getValue(KEY_CUSTOM_FILENAME_TEMPLATE, '');
     }
 
+    const CUSTOM_FN_TOKEN_DEFS = [
+        { name: 'screenName',  sample: () => 'example' },
+        { name: 'displayName', sample: () => 'Example User' },
+        { name: 'date',        sample: () => formatDate(new Date(2026, 6, 14)) },
+        { name: 'year',  sample: () => '2026', desc: 'Year',  isNew: 'cfn_token_dateparts' },
+        { name: 'month', sample: () => '07',   desc: 'Month', isNew: 'cfn_token_dateparts' },
+        { name: 'day',   sample: () => '14',   desc: 'Day',   isNew: 'cfn_token_dateparts' },
+        { name: 'postDate', sample: () => formatDate(new Date(2026, 6, 10)), desc: 'Post date', isNew: 'cfn_token_postdate' },
+        { name: 'id',       sample: () => '1234567890123456789' },
+        { name: 'index',    sample: () => 1 },
+        { name: 'ext',      sample: () => 'mp4' },
+        { name: 'origName', sample: () => 'HP_yBXibUAA2-Qu' },
+        { name: 'text', sample: () => sanitizeForFilename('This is a sample tweet content for preview', CUSTOM_FN_TEXT_MAXLEN), warn: true },
+    ];
+    const CUSTOM_FN_TOKEN_RE = new RegExp(`\\{(${CUSTOM_FN_TOKEN_DEFS.map(d => d.name).join('|')})\\}`, 'g');
+
     let _cachedClickMode       = GM_getValue(KEY_CLICK_MODE, 'classic');
     let _cachedFeedbackStyle   = GM_getValue(KEY_FEEDBACK_STYLE, 'toast');
     let _cachedClickModeCustom = GM_getValue(KEY_CLICK_MODE_CUSTOM, false);
@@ -4118,6 +4210,65 @@ const _callPageFn = (fn, thisArg, args) => Reflect.apply(fn, thisArg, args);
                 setTimeout(() => toast.remove(), 300);
             }
         }, duration);
+    }
+
+    function _showBackupFollowUp(message, actionLabel, onAction, duration = 10000) {
+        try {
+            const old = document.getElementById('tm-backup-followup');
+            if (old) old.remove();
+
+            const box = document.createElement('div');
+            box.id = 'tm-backup-followup';
+            box.style.cssText = `
+                position: fixed; bottom: 24px; left: 50%; transform: translateX(-50%);
+                background: ${TOAST_TYPE_STYLES.info.bg}; color: #fff; padding: 10px 10px 10px 16px;
+                border-radius: 16px; box-shadow: 0 8px 16px rgba(0,0,0,0.25);
+                font-family: system-ui, -apple-system, sans-serif; font-size: 14px; font-weight: bold;
+                z-index: 100000000; display: flex; align-items: center; gap: 10px;
+                transition: opacity 0.3s ease-in-out; opacity: 0;
+                max-width: min(480px, 92vw); word-break: break-word;
+            `;
+
+            const msg = document.createElement('span');
+            msg.textContent = message;
+
+            let _timer = null;
+            const dismiss = () => {
+                clearTimeout(_timer);
+                box.style.opacity = '0';
+                setTimeout(() => box.remove(), 300);
+            };
+
+            const actionBtn = document.createElement('button');
+            actionBtn.type = 'button';
+            actionBtn.textContent = actionLabel;
+            actionBtn.style.cssText = `
+                flex-shrink: 0; padding: 5px 12px; border-radius: 9999px; border: none;
+                background: #fff; color: ${TOAST_TYPE_STYLES.info.bg}; font: inherit; font-size: 13px; cursor: pointer;
+            `;
+            actionBtn.addEventListener('click', e => {
+                e.stopPropagation();
+                dismiss();
+                onAction();
+            });
+
+            const closeBtn = document.createElement('button');
+            closeBtn.type = 'button';
+            closeBtn.textContent = '✕';
+            closeBtn.setAttribute('aria-label', 'Close');
+            closeBtn.style.cssText = `
+                flex-shrink: 0; width: 24px; height: 24px; border: none; border-radius: 50%;
+                background: transparent; color: rgba(255,255,255,0.85); font-size: 13px; cursor: pointer;
+            `;
+            closeBtn.addEventListener('click', e => { e.stopPropagation(); dismiss(); });
+
+            box.append(msg, actionBtn, closeBtn);
+            document.body.appendChild(box);
+            requestAnimationFrame(() => { box.style.opacity = '1'; });
+            _timer = setTimeout(dismiss, duration);
+        } catch (err) {
+            _log('TMBackup', 'follow-up prompt failed', err);
+        }
     }
 
     function sanitizeHelpHtml(htmlString, container) {
@@ -4771,7 +4922,7 @@ const _callPageFn = (fn, thisArg, args) => Reflect.apply(fn, thisArg, args);
             const url = URL.createObjectURL(blob);
             const a = document.createElement('a');
             a.href = url;
-            a.download = 'twitter-media-copy-custom-lang.json';
+            a.download = `${EXPORT_FILE_PREFIX}-custom-lang.json`;
             document.body.appendChild(a);
             a.click();
             document.body.removeChild(a);
@@ -8724,20 +8875,10 @@ const _callPageFn = (fn, thisArg, args) => Reflect.apply(fn, thisArg, args);
             grpMedia.append(umTabWrap);
 
             const CUSTOM_FN_DEFAULT_TEMPLATE = '[twitter] {displayName}(@{screenName})_{date}_{id}_{index}.{ext}';
-            const CUSTOM_FN_TOKENS = [
-                { labelKey: 'cfn_token_screenName',  label: T.cfn_token_screenName  || '{screenName}',  token: '{screenName}',  desc: T.cfn_token_screenName_desc  || '' },
-                { labelKey: 'cfn_token_displayName', label: T.cfn_token_displayName || '{displayName}', token: '{displayName}', desc: T.cfn_token_displayName_desc || '' },
-                { labelKey: 'cfn_token_date',        label: T.cfn_token_date        || '{date}',        token: '{date}',        desc: T.cfn_token_date_desc        || '' },
-                { labelKey: 'cfn_token_year',  label: T.cfn_token_year  || '{year}',  token: '{year}',  desc: T.cfn_token_year_desc  || 'Year',  isNew: 'cfn_token_dateparts' },
-                { labelKey: 'cfn_token_month', label: T.cfn_token_month || '{month}', token: '{month}', desc: T.cfn_token_month_desc || 'Month', isNew: 'cfn_token_dateparts' },
-                { labelKey: 'cfn_token_day',   label: T.cfn_token_day   || '{day}',   token: '{day}',   desc: T.cfn_token_day_desc   || 'Day',   isNew: 'cfn_token_dateparts' },
-                { labelKey: 'cfn_token_postDate', label: T.cfn_token_postDate || '{postDate}', token: '{postDate}', desc: T.cfn_token_postDate_desc || 'Post date', isNew: 'cfn_token_postdate' },
-                { labelKey: 'cfn_token_id',          label: T.cfn_token_id          || '{id}',          token: '{id}',          desc: T.cfn_token_id_desc          || '' },
-                { labelKey: 'cfn_token_index',       label: T.cfn_token_index       || '{index}',       token: '{index}',       desc: T.cfn_token_index_desc       || '' },
-                { labelKey: 'cfn_token_ext',         label: T.cfn_token_ext         || '{ext}',         token: '{ext}',         desc: T.cfn_token_ext_desc         || '' },
-                { labelKey: 'cfn_token_origName', label: T.cfn_token_origName || '{origName}', token: '{origName}', desc: T.cfn_token_origName_desc || '' },
-                { labelKey: 'cfn_token_text', label: T.cfn_token_text || '{text}', token: '{text}', desc: T.cfn_token_text_desc || '', warn: true },
-            ];
+            const CUSTOM_FN_TOKENS = CUSTOM_FN_TOKEN_DEFS.map(({ name, desc, isNew, warn }) => {
+                const token = `{${name}}`;
+                return { label: T[`cfn_token_${name}`] || token, token, desc: T[`cfn_token_${name}_desc`] || desc || '', isNew, warn };
+            });
 
             const customFnRow = makeRow(
                 T.sp_custom_filename_label || 'Custom Filename',
@@ -8782,7 +8923,8 @@ const _callPageFn = (fn, thisArg, args) => Reflect.apply(fn, thisArg, args);
                     tplInput.style.height = Math.min(h, _CFN_INPUT_MAX_H) + 'px';
                     tplInput.style.overflowY = h > _CFN_INPUT_MAX_H ? 'auto' : 'hidden';
                 };
-                tplInput.title = T.cfn_input_tip || 'Available tokens: {screenName} {displayName} {date} {year} {month} {day} {id} {index} {ext} {origName} {text}\nNote: {ext} does not include the dot — write .{ext} if you need one. {year}/{month}/{day} are the split version of {date} without separators (month/day zero-padded); combine them freely, e.g. {year}{month}{day} or {year}-{month}-{day}. {origName} is the original Twitter CDN filename code (e.g. HP_yBXibUAA2-Qu), without extension, empty if unavailable. {text} is truncated but may still make filenames long.';
+                tplInput.title = (T.cfn_input_tip || 'Available tokens: {tokenList}\nNote: {ext} does not include the dot — write .{ext} if you need one. {year}/{month}/{day} are the split version of {date} without separators (month/day zero-padded); combine them freely, e.g. {year}{month}{day} or {year}-{month}-{day}. {origName} is the original Twitter CDN filename code (e.g. HP_yBXibUAA2-Qu), without extension, empty if unavailable. {text} is truncated but may still make filenames long.')
+                    .replace('{tokenList}', () => CUSTOM_FN_TOKEN_DEFS.map(d => `{${d.name}}`).join(' '));
 
                 const resetBtn = _makeResetBtn(() => {
                     tplInput.value = CUSTOM_FN_DEFAULT_TEMPLATE;
@@ -8819,8 +8961,7 @@ const _callPageFn = (fn, thisArg, args) => Reflect.apply(fn, thisArg, args);
                 `;
                 wrap.appendChild(previewBox);
 
-                const _CFN_SAMPLE = { screenName: 'example', displayName: 'Example User', date: '2026.07.14', year: '2026', month: '07', day: '14', id: '1234567890123456789', index: 1, ext: 'mp4', origName: 'HP_yBXibUAA2-Qu', text: sanitizeForFilename('This is a sample tweet content for preview', CUSTOM_FN_TEXT_MAXLEN) };
-                const _CFN_TOKEN_RE = new RegExp('\\{(' + Object.keys(_CFN_SAMPLE).join('|') + ')\\}', 'g');
+                const _CFN_SAMPLE = Object.fromEntries(CUSTOM_FN_TOKEN_DEFS.map(d => [d.name, d.sample()]));
                 const _cfnGlowPalette = () => {
                     const m = (getComputedStyle(previewBox).backgroundColor || '').match(/[\d.]+/g);
                     const lum = m && m.length >= 3 ? 0.2126 * m[0] + 0.7152 * m[1] + 0.0722 * m[2] : 0;
@@ -8834,7 +8975,7 @@ const _callPageFn = (fn, thisArg, args) => Reflect.apply(fn, thisArg, args);
                     if (!tpl) { previewBox.textContent = T.cfn_preview_empty || '(empty template — falls back to default format)'; return; }
                     const safe = (s) => s.replace(/[\\/]/g, '_');
                     let last = 0;
-                    for (const m of tpl.matchAll(_CFN_TOKEN_RE)) {
+                    for (const m of tpl.matchAll(CUSTOM_FN_TOKEN_RE)) {
                         if (m.index > last) previewBox.appendChild(document.createTextNode(safe(tpl.slice(last, m.index))));
                         const seg = document.createElement('span');
                         seg.textContent = safe(String(_CFN_SAMPLE[m[1]]));
@@ -9926,25 +10067,46 @@ const _callPageFn = (fn, thisArg, args) => Reflect.apply(fn, thisArg, args);
                 KEY_DISABLE_HISTORY,
                 KEY_UNIFIED_MEDIA_TAB,
             ];
-            function _exportSettings() {
+            function _exportSettings(skipFollowUp = false) {
                 const snap = {};
                 ALL_SETTING_KEYS.forEach(k => { const v = GM_getValue(k, null); if (v !== null) snap[k] = v; });
                 const blob = new Blob([JSON.stringify(snap, null, 2)], { type: 'application/json' });
                 const a = Object.assign(document.createElement('a'), {
                     href: URL.createObjectURL(blob),
-                    download: `tm-settings-${new Date().toISOString().slice(0, 10)}.json`,
+                    download: _buildExportFilename('settings', 'json'),
                 });
                 a.click(); URL.revokeObjectURL(a.href);
+                if (!skipFollowUp && _hasHistoryDataToBackup()) {
+                    _showBackupFollowUp(
+                        T.bk_followup_exp_hist || '✅ Settings exported. Also export download history?',
+                        T.sp_backup_btn || 'Export JSON',
+                        _exportHistoryJSONFile
+                    );
+                }
             }
-            function _importSettings(json) {
+            function _importSettings(json, skipFollowUp = false) {
                 try {
                     const data = JSON.parse(json);
                     const valid = new Set(ALL_SETTING_KEYS);
+                    let appliedCount = 0;
                     Object.entries(data).forEach(([k, v]) => {
-                        if (valid.has(k) && ['string', 'number', 'boolean'].includes(typeof v)) GM_setValue(k, v);
+                        if (valid.has(k) && ['string', 'number', 'boolean'].includes(typeof v)) { GM_setValue(k, v); appliedCount++; }
                     });
+                    if (appliedCount === 0) throw new Error('no valid setting keys');
                     showToast(T.sp_settings_imported_toast || '✅ Settings imported.', 3000, 'success');
                     createSettingsPanel();
+                    if (!skipFollowUp) {
+                        _showBackupFollowUp(
+                            T.bk_followup_imp_hist || 'Also restore download history from a file?',
+                            T.sp_restore_btn || 'Choose file…',
+                            () => {
+                                const hp = document.getElementById('tm-hist-panel');
+                                if (!hp) showHistoryPanel();
+                                else if (DockState.side) hp.dispatchEvent(new CustomEvent('tm-hist-force-peek'));
+                                document.getElementById('tm-hist-panel')?.dispatchEvent(new CustomEvent('tm-hist-import-json'));
+                            }
+                        );
+                    }
                 } catch (_) { showToast(T.sp_settings_invalid_toast || '❌ Invalid settings file.', 3000, 'error'); }
             }
             const _ROW_CSS = `display:flex;align-items:center;padding:8px 14px;gap:8px;font:13px system-ui;color:${C.text};`;
@@ -9958,8 +10120,14 @@ const _callPageFn = (fn, thisArg, args) => Reflect.apply(fn, thisArg, args);
             const backupBtn = document.createElement('button');
             backupBtn.textContent = T.sp_backup_btn || 'Export JSON';
             backupBtn.style.cssText = _BTN_CSS;
-            backupBtn.onclick = _exportSettings;
+            backupBtn.onclick = () => { _markBackupFollowupSeen(); _exportSettings(false); };
             backupRow.append(backupLabel, backupBtn);
+            if (isFeatureNew('backup_followup')) {
+                const backupNewBadge = document.createElement('span');
+                backupNewBadge.className = 'tm-sp-new-badge tm-sp-new-badge--backup-followup';
+                backupNewBadge.textContent = 'NEW';
+                backupRow.insertBefore(backupNewBadge, backupBtn);
+            }
             grpAdv.append(backupRow);
 
             const importRow = document.createElement('div');
@@ -9982,9 +10150,30 @@ const _callPageFn = (fn, thisArg, args) => Reflect.apply(fn, thisArg, args);
             const importBtn = document.createElement('button');
             importBtn.textContent = T.sp_restore_btn || 'Choose file…';
             importBtn.style.cssText = _BTN_CSS;
-            importBtn.onclick = () => importFileInput.click();
+            importBtn.onclick = () => { _markBackupFollowupSeen(); importFileInput.click(); };
             importRow.append(importLabel, importBtn, importFileInput);
             grpAdv.append(importRow);
+
+            _settingsBackupBridge = {
+                exportFile: () => _exportSettings(true),
+                pickAndImport: () => {
+                    const input = document.createElement('input');
+                    input.type = 'file';
+                    input.accept = '.json,application/json';
+                    input.style.display = 'none';
+                    document.body.appendChild(input);
+                    input.addEventListener('change', () => {
+                        const file = input.files?.[0];
+                        input.remove();
+                        if (!file) return;
+                        const reader = new FileReader();
+                        reader.onload = e2 => _importSettings(e2.target.result, true);
+                        reader.readAsText(file);
+                    });
+                    input.addEventListener('cancel', () => input.remove());
+                    input.click();
+                },
+            };
 
             const resetRow = makeRow(T.sp_reset_defaults || '🔄 Reset to defaults', '', () => {
                 const confirmed = confirm(T.sp_reset_confirm ||
@@ -14222,16 +14411,18 @@ const _callPageFn = (fn, thisArg, args) => Reflect.apply(fn, thisArg, args);
                 csvCell(r.groupId ? (groupNameMap.get(r.groupId) || '') : ''),
                 r.favorited ? '1' : '0',
             ].join(',')).join('\n');
-            _download('history.csv', header + rows, 'text/csv');
+            _download(_buildExportFilename('history', 'csv'), header + rows, 'text/csv');
         }
         function _exportJSON() {
-            const payload = {
-                __tm_export_version: 1,
-                records: getRecords(),
-                groups: getGroups(),
-                textGroups: getTextGroups(),
-            };
-            _download('history.json', JSON.stringify(payload, null, 2), 'application/json');
+            const payload = _buildHistoryExportPayload(getRecords());
+            _download(_buildExportFilename('history', 'json'), JSON.stringify(payload, null, 2), 'application/json');
+            if (_settingsBackupBridge) {
+                _showBackupFollowUp(
+                    T.bk_followup_exp_settings || '✅ History exported. Also export settings?',
+                    T.sp_backup_btn || 'Export JSON',
+                    () => _settingsBackupBridge?.exportFile()
+                );
+            }
         }
         function _download(filename, content, type) {
             const blob = new Blob([content], { type });
@@ -14242,7 +14433,7 @@ const _callPageFn = (fn, thisArg, args) => Reflect.apply(fn, thisArg, args);
             setTimeout(() => URL.revokeObjectURL(url), 5000);
         }
 
-        function _importJSON() {
+        function _importJSON(skipFollowUp = false) {
             const input = document.createElement('input');
             input.type   = 'file';
             input.accept = '.json,application/json';
@@ -14280,6 +14471,13 @@ const _callPageFn = (fn, thisArg, args) => Reflect.apply(fn, thisArg, args);
                             ? `✅ Imported ${addCount} record(s), ${groupAddCount} group(s)`
                             : `✅ Imported ${addCount} new record(s)`, 2500, 'success');
                         render();
+                        if (skipFollowUp !== true && _settingsBackupBridge) {
+                            _showBackupFollowUp(
+                                T.bk_followup_imp_settings || 'Also restore settings from a file?',
+                                T.sp_restore_btn || 'Choose file…',
+                                () => _settingsBackupBridge?.pickAndImport()
+                            );
+                        }
                     } catch (err) {
                         showToast(_fmt(T.sp_import_failed_toast || '❌ Import failed: {msg}', { msg: err.message }), 2500, 'error');
                     } finally {
@@ -14602,14 +14800,18 @@ const _callPageFn = (fn, thisArg, args) => Reflect.apply(fn, thisArg, args);
                 color: ${dark ? '#f87171' : '#8a3a35'} !important;
                 text-shadow: ${dark ? '0 0 6px rgba(248,113,113,0.8), 0 0 14px rgba(248,113,113,0.45)' : 'none'};
             }
-            .tm-hist-badge-new-dot {
+            .tm-hist-badge-new-dot,
+            .tm-hist-icon-new-dot {
                 position: absolute; top: -2px; right: -2px;
                 width: 8px; height: 8px; border-radius: 50%;
                 background: #1d9bf0; pointer-events: none;
                 animation: tm-sp-new-pulse 1.8s ease-in-out infinite;
             }
+            .tm-hist-icon-btn.tm-has-new-dot { position: relative; }
+            .tm-hist-icon-btn .tm-hist-icon-new-dot { top: 1px; right: 1px; }
             @media (prefers-reduced-motion: reduce) {
-                .tm-hist-badge-new-dot { animation: none; }
+                .tm-hist-badge-new-dot,
+                .tm-hist-icon-new-dot { animation: none; }
             }
             .tm-hist-icon-btn {
                 width: 26px; height: 26px; border-radius: 6px; border: none;
@@ -16172,8 +16374,16 @@ const _callPageFn = (fn, thisArg, args) => Reflect.apply(fn, thisArg, args);
             render();
         });
 
+        let _expNewDot = null;
+        if (isFeatureNew('backup_followup')) {
+            btnExp.classList.add('tm-has-new-dot');
+            _expNewDot = document.createElement('span');
+            _expNewDot.className = 'tm-hist-icon-new-dot';
+            btnExp.appendChild(_expNewDot);
+        }
         btnExp.addEventListener('click', (e) => {
             e.stopPropagation();
+            if (_expNewDot) { _markBackupFollowupSeen(); _expNewDot = null; }
             _showExpMenu();
         });
         btnExp.title = 'Export / Import';
@@ -16229,6 +16439,8 @@ const _callPageFn = (fn, thisArg, args) => Reflect.apply(fn, thisArg, args);
         panel.addEventListener('tm-hist-force-retract', () => {
             if (DockState.side && DockState.peeked) _retract();
         });
+
+        panel.addEventListener('tm-hist-import-json', () => importExportCtl.importJSON(true));
 
         panel.addEventListener('tm-hist-reset-pos', () => {
             const defX = Math.max(8, Math.min(Math.round(window.innerWidth * 0.55 - 195), window.innerWidth - 398));
@@ -19505,19 +19717,9 @@ const _callPageFn = (fn, thisArg, args) => Reflect.apply(fn, thisArg, args);
 
         const safeExt = sanitizeForFilename(vars.ext);
         const safeOrigName = vars.origName ? sanitizeForFilename(vars.origName) : '';
+        const values = { ...vars, ext: safeExt, origName: safeOrigName };
         let name = _cachedCustomFilenameTemplate
-            .replace(/\{screenName\}/g,  () => vars.screenName)
-            .replace(/\{displayName\}/g, () => vars.displayName)
-            .replace(/\{date\}/g,        () => vars.date)
-            .replace(/\{year\}/g,        () => vars.year || '')
-            .replace(/\{month\}/g,       () => vars.month || '')
-            .replace(/\{day\}/g,         () => vars.day || '')
-            .replace(/\{postDate\}/g,    () => vars.postDate || '')
-            .replace(/\{id\}/g,          () => vars.id)
-            .replace(/\{index\}/g,       () => String(vars.index))
-            .replace(/\{ext\}/g,         () => safeExt)
-            .replace(/\{origName\}/g,    () => safeOrigName)
-            .replace(/\{text\}/g,        () => vars.text || '');
+            .replace(CUSTOM_FN_TOKEN_RE, (_, key) => values[key] ?? '');
         name = name.replace(/[\\/]/g, '_');
         return name || fallbackFn();
     }
