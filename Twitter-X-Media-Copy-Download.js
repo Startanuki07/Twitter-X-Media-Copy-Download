@@ -9,7 +9,7 @@
 // @name:fr      Twitter / X — Copier & Télécharger les Médias
 // @name:ru      Twitter / X — Копирование и загрузка медиа
 // @namespace    https://greasyfork.org/en/users/1575945-star-tanuki07
-// @version      3.5.3.9
+// @version      3.5.3.15
 // @homepageURL  https://github.com/Startanuki07
 // @license      MIT
 // @author       Star_tanuki07
@@ -22967,6 +22967,7 @@ const _callPageFn = (fn, thisArg, args) => Reflect.apply(fn, thisArg, args);
     _umCloseOverlay = function () {
         if (!_umOverlayEl) return;
         if (_umFocusedCell) { _umFocusedCell.remove(); _umFocusedCell = null; }
+        _umSizeBoostOn = false;
         if (_umOverlayKeydownHandler) {
             document.removeEventListener('keydown', _umOverlayKeydownHandler);
             _umOverlayKeydownHandler = null;
@@ -22995,6 +22996,9 @@ const _callPageFn = (fn, thisArg, args) => Reflect.apply(fn, thisArg, args);
     const _UM_WHEEL_MIN_W = 120;
     const _UM_WHEEL_STEP = 0.1;
     let _umPinBadgeEl = null;
+
+    let _umSizeBoostOn = false;
+    const _UM_SIZE_BOOST_RATIO = 1.5;
 
     if (!document.getElementById('tm-um-focus-style')) {
         const _umFocusStyle = document.createElement('style');
@@ -23090,6 +23094,7 @@ const _callPageFn = (fn, thisArg, args) => Reflect.apply(fn, thisArg, args);
         if (!ov) return;
         if (_umFocusedCell === ov) _umFocusedCell = null;
         if (_umPinnedFloats.has(ov)) { _umPinnedFloats.delete(ov); _umUpdatePinBadge(); }
+        _umApplyWheelPaint(ov);
         ov.style.transition = '';
         const origRect = ov._umOrigRect();
         if (!origRect) { ov.remove(); return; }
@@ -23253,7 +23258,8 @@ const _callPageFn = (fn, thisArg, args) => Reflect.apply(fn, thisArg, args);
         const vw = window.innerWidth, vh = window.innerHeight;
         const ratio = (media.w && media.h) ? media.w / media.h : 1;
         const AREA_MULT = 1.8 * 1.8 / (9 / 16);
-        const targetArea = rect.width * rect.width * AREA_MULT;
+        let targetArea = rect.width * rect.width * AREA_MULT;
+        if (_umSizeBoostOn) targetArea *= _UM_SIZE_BOOST_RATIO * _UM_SIZE_BOOST_RATIO;
         let fw = Math.sqrt(targetArea * ratio), fh = Math.sqrt(targetArea / ratio);
         if (fh > vh * 0.9) { fh = vh * 0.9; fw = fh * ratio; }
         if (fw > vw * 0.9) { fw = vw * 0.9; fh = fw / ratio; }
@@ -23442,7 +23448,6 @@ const _callPageFn = (fn, thisArg, args) => Reflect.apply(fn, thisArg, args);
         ov.addEventListener('wheel', (e) => {
             e.preventDefault();
             e.stopPropagation();
-            if (!ov.classList.contains('tm-um-pinned')) return;
             if (!e.deltaY) return;
             const vw = window.innerWidth, vh = window.innerHeight;
             const ratio = (ov._umFocusW && ov._umFocusH) ? ov._umFocusW / ov._umFocusH : 1;
@@ -23455,16 +23460,30 @@ const _callPageFn = (fn, thisArg, args) => Reflect.apply(fn, thisArg, args);
             const newTop = e.clientY - (e.clientY - (ov._umCurTop ?? 0)) * k;
             const dragging = _umDrag?.ov === ov;
             if (dragging) { _umDrag.offsetX *= k; _umDrag.offsetY *= k; }
-            ov.style.transition = dragging ? 'none' : 'transform 0.12s ease, width 0.12s ease, height 0.12s ease';
-            clearTimeout(ov._umZoomTimer);
-            ov._umZoomTimer = setTimeout(() => { if (_umDrag?.ov !== ov) ov.style.transition = ''; }, 150);
-            ov.style.width = `${newW}px`;
-            ov.style.height = `${newH}px`;
-            ov.style.transform = `translate(${newLeft}px, ${newTop}px) scale(${ov._umCurScaleX ?? 1}, ${ov._umCurScaleY ?? 1})`;
             ov._umCurLeft = newLeft; ov._umCurTop = newTop;
             ov._umFocusW = newW;
             ov._umFocusH = newH;
+            if (!ov.classList.contains('tm-um-pinned')) _umSizeBoostOn = e.deltaY < 0;
+            ov._umWheelPaintDirty = true;
+            if (!ov._umWheelRafPending) {
+                ov._umWheelRafPending = true;
+                requestAnimationFrame(() => {
+                    ov._umWheelRafPending = false;
+                    _umApplyWheelPaint(ov);
+                });
+            }
         }, { passive: false });
+    }
+
+    function _umApplyWheelPaint(ov) {
+        if (!ov._umWheelPaintDirty) return;
+        ov._umWheelPaintDirty = false;
+        ov.style.transition = _umDrag?.ov === ov ? 'none' : 'transform 0.12s ease, width 0.12s ease, height 0.12s ease';
+        clearTimeout(ov._umZoomTimer);
+        ov._umZoomTimer = setTimeout(() => { if (_umDrag?.ov !== ov) ov.style.transition = ''; }, 150);
+        ov.style.width = `${ov._umFocusW}px`;
+        ov.style.height = `${ov._umFocusH}px`;
+        ov.style.transform = `translate(${ov._umCurLeft ?? 0}px, ${ov._umCurTop ?? 0}px) scale(${ov._umCurScaleX ?? 1}, ${ov._umCurScaleY ?? 1})`;
     }
 
     function _umHoldPlayState(ov, wasPaused) {
