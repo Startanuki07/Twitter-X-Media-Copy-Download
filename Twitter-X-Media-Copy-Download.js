@@ -9,7 +9,7 @@
 // @name:fr      Twitter / X — Copier & Télécharger les Médias
 // @name:ru      Twitter / X — Копирование и загрузка медиа
 // @namespace    https://greasyfork.org/en/users/1575945-star-tanuki07
-// @version      3.5.3.15
+// @version      3.6.2.0
 // @homepageURL  https://github.com/Startanuki07
 // @license      MIT
 // @author       Star_tanuki07
@@ -58,7 +58,7 @@ const _exportToPage = (fn, target, failClosed = false) => {
     try {
         if (typeof exportFunction === 'function') return exportFunction(fn, target);
         if (_isFirefoxEnv) {
-            _xrayWarnOnce('no-export', 'exportFunction() is unavailable in this Firefox environment; page hooks (fetch/history/__INITIAL_STATE__) are installed without export and may stall X on load. Please report your userscript manager name and version.');
+            _xrayWarnOnce('no-export', 'exportFunction() is unavailable in this Firefox environment; page hooks (fetch/history) are installed without export and may stall X on load. Please report your userscript manager name and version.');
         }
     } catch (e) {
         if (failClosed) throw e;
@@ -68,51 +68,6 @@ const _exportToPage = (fn, target, failClosed = false) => {
 };
 
 const _callPageFn = (fn, thisArg, args) => Reflect.apply(fn, thisArg, args);
-
-(() => {
-    "use strict";
-    try {
-        if (typeof GM_getValue !== "function") return;
-        if (!GM_getValue('app_legacy_media_grid', false)) return;
-
-        const PROFILE_REDESIGN_FLAG = "responsive_web_profile_redesign_enabled";
-        const MEDIA_CAROUSEL_FLAG   = "rweb_media_carousel_enabled";
-
-        function _turnOffGridFlags(config) {
-            if (!config) return;
-            [PROFILE_REDESIGN_FLAG, MEDIA_CAROUSEL_FLAG].forEach((name) => {
-                const flag = config[name];
-                if (flag && typeof flag === "object") flag.value = false;
-            });
-        }
-
-        function disableMediaRedesign(state) {
-            const fs = state && state.featureSwitch;
-            if (!fs) return state;
-            _turnOffGridFlags(fs.defaultConfig);
-            _turnOffGridFlags(fs.user && fs.user.config);
-            return state;
-        }
-
-        const _pageWindow = (typeof unsafeWindow !== 'undefined' && unsafeWindow) ? unsafeWindow : window;
-
-        const _stateDescriptor = Object.getOwnPropertyDescriptor(_pageWindow, '__INITIAL_STATE__');
-        let _gridState;
-        if (_stateDescriptor && 'value' in _stateDescriptor) {
-            _gridState = disableMediaRedesign(_stateDescriptor.value);
-        }
-
-        const _exportAccessor = fn => _exportToPage(fn, _pageWindow, true);
-
-        Object.defineProperty(_pageWindow, '__INITIAL_STATE__', {
-            configurable: true,
-            enumerable: true,
-            get: _exportAccessor(function () { return _gridState; }),
-            set: _exportAccessor(function (value) { _gridState = disableMediaRedesign(value); })
-        });
-    } catch {
-    }
-})();
 
 (function () {
     'use strict';
@@ -160,6 +115,8 @@ const _callPageFn = (fn, thisArg, args) => Reflect.apply(fn, thisArg, args);
     let insertAvatarMediaButtons = null;
     let _umEnsureTab = null;
     let _umCloseOverlay = null;
+    const UM_TAB_CLASS      = 'tm-um-tab';
+    const UM_TAB_WRAP_CLASS = 'tm-um-tab-wrap';
     let _umOpenPath = '';
     let _tfRegistry = null;
     const _GROUP_LIST_TRIGGER_SVG = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="4" cy="6" r="1.4" fill="currentColor" stroke="none"/><line x1="9" y1="6" x2="21" y2="6"/><circle cx="4" cy="12" r="1.4" fill="currentColor" stroke="none"/><line x1="9" y1="12" x2="21" y2="12"/><circle cx="4" cy="18" r="1.4" fill="currentColor" stroke="none"/><line x1="9" y1="18" x2="21" y2="18"/></svg>';
@@ -331,16 +288,18 @@ const _callPageFn = (fn, thisArg, args) => Reflect.apply(fn, thisArg, args);
 
     function _mergeImportedRecords(importedArr) {
         const existing = _loadAllRecords();
-        const existMap = new Map(existing.map(r => [r.tweetId, r]));
+        const existMap = new Map();
+        existing.forEach(r => existMap.set(r.tweetId, _mergeSameTweet(existMap.get(r.tweetId), r)));
         let addCount = 0;
         importedArr.forEach(raw => {
             const r = _sanitizeImportedRecord(raw);
             if (!r) return;
             if (!existMap.has(r.tweetId)) addCount++;
-            existMap.set(r.tweetId, r);
+            existMap.set(r.tweetId, _mergeSameTweet(existMap.get(r.tweetId), r));
             _downloadedIds.add(r.tweetId);
         });
         const byMonth = {};
+        existing.forEach(r => { if (r.yyyymm) byMonth[r.yyyymm] = []; });
         existMap.forEach(r => { (byMonth[r.yyyymm] = byMonth[r.yyyymm] || []).push(r); });
         Object.entries(byMonth).forEach(([ym, recs]) => {
             recs.sort((a, b) => (b.id || 0) - (a.id || 0));
@@ -374,12 +333,43 @@ const _callPageFn = (fn, thisArg, args) => Reflect.apply(fn, thisArg, args);
         return `${EXPORT_FILE_PREFIX}-${kind}-${d.getFullYear()}-${p2(d.getMonth() + 1)}-${p2(d.getDate())}.${ext}`;
     }
 
+    function _mergeSameTweet(cur, inc) {
+        if (!cur) return inc;
+        const out = Object.assign({}, (inc.ts || 0) > (cur.ts || 0) ? inc : cur);
+        ['favorited', 'groupId', 'manualType'].forEach(k => { const v = cur[k] || inc[k]; if (v) out[k] = v; });
+        return out;
+    }
+
+    const _SRCH_HIST_MAX = 30;
+    function _readSearchHistory() {
+        try {
+            const h = JSON.parse(GM_getValue(KEY_SEARCH_HISTORY, '[]'));
+            return Array.isArray(h) ? h.filter(e => e && typeof e.text === 'string' && e.text) : [];
+        } catch (_) { return []; }
+    }
+    function _mergeImportedSearchHistory(imported) {
+        if (!Array.isArray(imported) || imported.length === 0) return;
+        const out = _readSearchHistory();
+        const seen = new Set(out.map(e => e.text.toLowerCase()));
+        imported.forEach(e => {
+            if (!e || typeof e.text !== 'string') return;
+            const text = e.text.slice(0, 200);
+            if (text.length < 2 || seen.has(text.toLowerCase())) return;
+            seen.add(text.toLowerCase());
+            out.push({ text, pinned: e.pinned === true, ts: Number(e.ts) || 0 });
+        });
+        const pinned   = out.filter(e => e.pinned);
+        const unpinned = out.filter(e => !e.pinned).sort((a, b) => b.ts - a.ts).slice(0, _SRCH_HIST_MAX);
+        GM_setValue(KEY_SEARCH_HISTORY, JSON.stringify([...pinned, ...unpinned]));
+    }
+
     function _buildHistoryExportPayload(records) {
         return {
             __tm_export_version: 1,
             records,
             groups: getGroups(),
             textGroups: getTextGroups(),
+            searchHistory: _readSearchHistory(),
         };
     }
 
@@ -395,7 +385,7 @@ const _callPageFn = (fn, thisArg, args) => Reflect.apply(fn, thisArg, args);
 
     function _hasHistoryDataToBackup() {
         try {
-            return _loadAllRecords().length > 0 || getGroups().length > 0 || getTextGroups().length > 0;
+            return _loadAllRecords().length > 0 || getGroups().length > 0 || getTextGroups().length > 0 || _readSearchHistory().length > 0;
         } catch (_) { return false; }
     }
 
@@ -483,6 +473,7 @@ const _callPageFn = (fn, thisArg, args) => Reflect.apply(fn, thisArg, args);
     const KEY_AVATAR_TO_UM      = 'app_avatar_to_um';
     const KEY_UM_VIDEO_VOLUME   = 'app_um_video_volume';
     const KEY_UM_VIDEO_MUTED    = 'app_um_video_muted';
+    const KEY_TIMELINE_DRAG_PIN = 'app_timeline_drag_pin';
     const KEY_UM_FILTER_OPEN    = 'app_um_filter_open';
     const KEY_APP_THEME         = 'app_theme';
     const KEY_THEME_SYNC        = 'app_theme_sync';
@@ -491,19 +482,52 @@ const _callPageFn = (fn, thisArg, args) => Reflect.apply(fn, thisArg, args);
     const KEY_CUSTOM_THEME_COLORS  = 'app_custom_theme_colors';
 
     const KEY_TF_CSS_SIMPLIFY = 'app_tf_css_simplify';
-    const KEY_LEGACY_MEDIA_GRID = 'app_legacy_media_grid';
-    const DEFAULT_LEGACY_GRID_CONFIRM_MSG =
-        'Legacy Media Grid {state}.<br><br>' +
-        '<span style="color:#e0245e"><b>⚠️ Note:</b> If you use Tampermonkey (stable), this feature may not work.</span><br>' +
-        'For reliable results, please use <span style="color:#e0245e"><b>Tampermonkey Beta</b></span>, ' +
-        '<span style="color:#e0245e"><b>ScriptCat</b></span>, <span style="color:#e0245e"><b>Violentmonkey</b></span>, or other managers.<br><br>' +
-        'Reload page now to apply?';
     const KEY_HISTORY_PREFIX    = 'app_history_m_';
     const KEY_HISTORY_INDEX     = 'app_history_index';
     const KEY_LB_MOSAIC_NUMBERS = 'app_lb_mosaic_numbers';
     const KEY_LB_MOSAIC_GAP_X   = 'app_lb_mosaic_gap_x';
     const KEY_LB_MOSAIC_GAP_Y   = 'app_lb_mosaic_gap_y';
     const KEY_LB_MOSAIC_RADIUS  = 'app_lb_mosaic_radius';
+
+    const KEY_DISABLE_AUTOPLAY = 'app_disable_autoplay';
+    const _AP_GESTURE_MS = 1500;
+    const _AP_PLAYER_AREA_RATIO = 2.5;
+    const _AP_PLAY_KEYS = new Set([' ', 'k', 'K', 'Enter']);
+    const _apOwnVideos = new WeakSet();
+    let _apGesture = null;
+    const _apBlocked = () => !!GM_getValue(KEY_DISABLE_AUTOPLAY, false);
+
+    function _apUserStarted(video) {
+        const g = _apGesture;
+        if (!g || Date.now() - g.t > _AP_GESTURE_MS) return false;
+        const r = video.getBoundingClientRect();
+        if (!r.width || !r.height) return false;
+        if (g.x !== null && (g.x < r.left || g.x > r.right || g.y < r.top || g.y > r.bottom)) return false;
+        const shared = g.chain.find(el => el.contains(video));
+        if (!shared || shared === document.body || shared === document.documentElement) return false;
+        if (g.x === null && shared === g.chain[0]) return true;
+        const sr = shared.getBoundingClientRect();
+        return sr.width * sr.height <= r.width * r.height * _AP_PLAYER_AREA_RATIO;
+    }
+
+    function _initAutoplayGuard() {
+        const opts = { capture: true, passive: true };
+        const record = (e, x, y) => {
+            _apGesture = { t: Date.now(), x, y, chain: e.composedPath().filter(n => n.nodeType === 1) };
+        };
+        window.addEventListener('pointerdown', e => { if (e.isTrusted && e.button === 0) record(e, e.clientX, e.clientY); }, opts);
+        window.addEventListener('pointerup', e => { if (e.isTrusted && e.button === 0 && _apGesture) _apGesture.t = Date.now(); }, opts);
+        window.addEventListener('pointercancel', () => { _apGesture = null; }, opts);
+        window.addEventListener('keydown', e => { if (e.isTrusted && !e.repeat && _AP_PLAY_KEYS.has(e.key)) record(e, null, null); }, opts);
+        window.addEventListener('click', e => { if (e.isTrusted && e.detail === 0) record(e, null, null); }, opts);
+        window.addEventListener('play', e => {
+            const v = e.target;
+            if (v?.tagName !== 'VIDEO' || _apOwnVideos.has(v) || !_apBlocked()) return;
+            if (v === document.pictureInPictureElement || _apUserStarted(v)) return;
+            v.pause();
+        }, true);
+    }
+    _initAutoplayGuard();
 
     const NEW_FEATURE_IDS = [
         'history_panel',
@@ -541,11 +565,13 @@ const _callPageFn = (fn, thisArg, args) => Reflect.apply(fn, thisArg, args);
         'unified_media_tab',
         'cfn_token_postdate',
         'backup_followup',
+        'sp_disable_autoplay',
     ];
 
-    if (GM_getValue(KEY_SEEN_FEATURES, null) === null) {
-        GM_setValue(KEY_SEEN_FEATURES, JSON.stringify(NEW_FEATURE_IDS));
-    }
+    const ANNOUNCED_FEATURE_IDS = ['sp_disable_autoplay'];
+    const _seedSeenFeatures = () => GM_setValue(KEY_SEEN_FEATURES,
+        JSON.stringify(NEW_FEATURE_IDS.filter(id => !ANNOUNCED_FEATURE_IDS.includes(id))));
+    if (GM_getValue(KEY_SEEN_FEATURES, null) === null) _seedSeenFeatures();
 
     const DOMAIN_LIST = [
         "vxtwitter.com",
@@ -587,6 +613,8 @@ const _callPageFn = (fn, thisArg, args) => Reflect.apply(fn, thisArg, args);
             avatar_media_btn_um_tip: 'Open Media Wall',
             sp_avatar_media_btn_label: 'Avatar Media Shortcut',
             sp_avatar_media_btn_desc: 'Show a subtle badge on timeline avatars to open that user\'s /media page',
+            sp_disable_autoplay:       'Disable Autoplay',
+            sp_disable_autoplay_desc:  'Videos and GIFs stay paused until you play them yourself. Does not apply to the Media Wall tab.',
             sp_avatar_to_um_label: 'Open Media Wall instead',
             sp_avatar_to_um_disabled_tip: 'Enable Media Wall Tab first to use this option',
             sp_avatar_to_um_on_tip: 'Clicking the avatar shortcut opens the Media Wall instead of the /media page',
@@ -793,19 +821,6 @@ const _callPageFn = (fn, thisArg, args) => Reflect.apply(fn, thisArg, args);
             sp_restore_btn:         'Choose file…',
             sp_reset_defaults:      '🔄 Reset to defaults',
             sp_reset_confirm:       'Reset all settings to defaults?\n\nThis will clear: copy format, feedback style, dock style, trigger distances, group panel appearance, corner position, button visibility, and list/thumb view mode.\n\nDownload history and groups will NOT be affected.',
-            sp_legacy_grid_label:   'Legacy Media Grid',
-            sp_legacy_grid_desc:    'Restore the old profile media grid layout. Requires a page reload to apply.',
-            sp_legacy_grid_frozen_desc: 'Temporarily unavailable after a recent X update. A fix is being investigated.',
-            sp_legacy_grid_frozen_val:  'Unavailable',
-            toast_legacy_grid_frozen:   'Legacy Media Grid is temporarily unavailable after a recent X update.',
-            confirm_legacy_grid_reload: 'Legacy Media Grid {state}.<br><br>' +
-                '<span style="color:#e0245e"><b>⚠️ Note:</b> If you use Tampermonkey (stable), this feature may not work.</span><br>' +
-                'For reliable results, please use <span style="color:#e0245e"><b>Tampermonkey Beta</b></span>, ' +
-                '<span style="color:#e0245e"><b>ScriptCat</b></span>, <span style="color:#e0245e"><b>Violentmonkey</b></span>, or other managers.<br><br>' +
-                'Reload page now to apply?',
-            btn_legacy_grid_later:      'Later',
-            btn_legacy_grid_reload_now: 'Reload now',
-            toast_legacy_grid_pending: 'Change saved. Reload the page to apply.',
             sp_bearer_title:        '🔑 Custom Bearer Token',
             sp_bearer_detect:       'Auto-detect',
             sp_bearer_detecting:    'Detecting…',
@@ -1025,6 +1040,8 @@ const _callPageFn = (fn, thisArg, args) => Reflect.apply(fn, thisArg, args);
             avatar_media_btn_um_tip: '開啟媒體牆',
             sp_avatar_media_btn_label: '頭像媒體捷徑',
             sp_avatar_media_btn_desc: '在 timeline 頭像旁顯示低調徽章，點擊直達該使用者的 /media 頁面',
+            sp_disable_autoplay:       '停用自動播放',
+            sp_disable_autoplay_desc:  '影片與 GIF 一律保持暫停，直到你自己按下播放。不包括媒體牆分頁。',
             sp_avatar_to_um_label: '改為開啟媒體牆',
             sp_avatar_to_um_disabled_tip: '請先開啟「Media Wall Tab」才能使用此選項',
             sp_avatar_to_um_on_tip: '點擊頭像捷徑會開啟媒體牆，而非前往 /media 頁面',
@@ -1231,19 +1248,6 @@ const _callPageFn = (fn, thisArg, args) => Reflect.apply(fn, thisArg, args);
             sp_restore_btn:         '選擇檔案…',
             sp_reset_defaults:      '🔄 重設為預設值',
             sp_reset_confirm:       '確定要將所有設定重設為預設值嗎？\n\n將清除：複製格式、提示風格、停靠樣式、觸發距離、群組面板外觀、按鈕位置與顯示開關、列表/縮圖檢視模式。\n\n下載履歷與群組不受影響。',
-            sp_legacy_grid_label:   '舊版媒體網格',
-            sp_legacy_grid_desc:    '還原個人頁面舊版媒體網格排版，切換後需重新整理頁面生效。',
-            sp_legacy_grid_frozen_desc: 'X 近期改版後暫時無法使用，正在研究修復方式。',
-            sp_legacy_grid_frozen_val:  '暫不可用',
-            toast_legacy_grid_frozen:   '舊版媒體網格在 X 近期改版後暫時無法使用。',
-            confirm_legacy_grid_reload: '舊版媒體網格已{state}。<br><br>' +
-                '<span style="color:#e0245e"><b>⚠️ 注意：</b>若您使用 Tampermonkey 穩定版，此功能可能無法正常運作。</span><br>' +
-                '若要正常使用，請改用 <span style="color:#e0245e"><b>Tampermonkey Beta</b></span>、' +
-                '<span style="color:#e0245e"><b>ScriptCat</b></span>、<span style="color:#e0245e"><b>Violentmonkey</b></span> 或其他管理器。<br><br>' +
-                '立即重新載入頁面以套用？',
-            btn_legacy_grid_later:      '稍後',
-            btn_legacy_grid_reload_now: '立即重新載入',
-            toast_legacy_grid_pending: '設定已儲存，重新整理頁面後生效。',
             sp_bearer_title:        '🔑 自訂 Bearer Token',
             sp_bearer_detect:       '自動偵測',
             sp_bearer_detecting:    '偵測中…',
@@ -1460,6 +1464,8 @@ const _callPageFn = (fn, thisArg, args) => Reflect.apply(fn, thisArg, args);
             avatar_media_btn_um_tip: '打开媒体墙',
             sp_avatar_media_btn_label: '头像媒体快捷方式',
             sp_avatar_media_btn_desc: '在 timeline 头像旁显示低调徽章，点击直达该用户的 /media 页面',
+            sp_disable_autoplay:       '停用自动播放',
+            sp_disable_autoplay_desc:  '视频与 GIF 一律保持暂停，直到你自己点击播放。不包括媒体墙分页。',
             sp_avatar_to_um_label: '改为打开媒体墙',
             sp_avatar_to_um_disabled_tip: '请先打开「Media Wall Tab」才能使用此选项',
             sp_avatar_to_um_on_tip: '点击头像快捷方式会打开媒体墙，而非前往 /media 页面',
@@ -1666,19 +1672,6 @@ const _callPageFn = (fn, thisArg, args) => Reflect.apply(fn, thisArg, args);
             sp_restore_btn:         '选择文件…',
             sp_reset_defaults:      '🔄 重置为默认值',
             sp_reset_confirm:       '确定要将所有设置重置为默认值吗？\n\n将清除：复制格式、提示风格、停靠样式、触发距离、分组面板外观、按钮位置与显示开关、列表/缩略图视图模式。\n\n下载历史与分组不受影响。',
-            sp_legacy_grid_label:   '旧版媒体网格',
-            sp_legacy_grid_desc:    '还原个人主页的旧版媒体网格布局。需要刷新页面才能生效。',
-            sp_legacy_grid_frozen_desc: 'X 近期改版后暂时无法使用，正在研究修复方式。',
-            sp_legacy_grid_frozen_val:  '暂不可用',
-            toast_legacy_grid_frozen:   '旧版媒体网格在 X 近期改版后暂时无法使用。',
-            confirm_legacy_grid_reload: '旧版媒体网格已{state}。<br><br>' +
-                '<span style="color:#e0245e"><b>⚠️ 注意：</b>若您使用 Tampermonkey 稳定版，此功能可能无法正常运作。</span><br>' +
-                '若要正常使用，请改用 <span style="color:#e0245e"><b>Tampermonkey Beta</b></span>、' +
-                '<span style="color:#e0245e"><b>ScriptCat</b></span>、<span style="color:#e0245e"><b>Violentmonkey</b></span> 或其他管理器。<br><br>' +
-                '是否立即刷新页面以生效？',
-            btn_legacy_grid_later:      '稍后',
-            btn_legacy_grid_reload_now: '立即刷新',
-            toast_legacy_grid_pending: '更改已保存。刷新页面后生效。',
             sp_bearer_title:        '🔑 自定义 Bearer Token',
             sp_bearer_detect:       '自动检测',
             sp_bearer_detecting:    '检测中…',
@@ -1895,6 +1888,8 @@ const _callPageFn = (fn, thisArg, args) => Reflect.apply(fn, thisArg, args);
             avatar_media_btn_um_tip: 'メディアウォールを開く',
             sp_avatar_media_btn_label: 'アバターメディアショートカット',
             sp_avatar_media_btn_desc: 'タイムラインのアバター横に控えめなバッジを表示し、そのユーザーの /media ページへ移動',
+            sp_disable_autoplay:       '自動再生を無効化',
+            sp_disable_autoplay_desc:  '動画と GIF は、自分で再生するまで一時停止のままになります。メディアウォールタブには適用されません。',
             sp_avatar_to_um_label: '代わりにメディアウォールを開く',
             sp_avatar_to_um_disabled_tip: 'このオプションを使うには先に「Media Wall Tab」を有効にしてください',
             sp_avatar_to_um_on_tip: 'アバターショートカットをクリックすると /media ページではなくメディアウォールが開きます',
@@ -2101,19 +2096,6 @@ const _callPageFn = (fn, thisArg, args) => Reflect.apply(fn, thisArg, args);
             sp_restore_btn:         'ファイルを選択…',
             sp_reset_defaults:      '🔄 デフォルトに戻す',
             sp_reset_confirm:       'すべての設定をデフォルトに戻しますか？\n\nリセット対象：コピー形式、通知スタイル、ドックスタイル、トリガー距離、グループパネル外観、ボタン位置・表示、リスト/サムネイルモード。\n\nダウンロード履歴とグループは影響を受けません。',
-            sp_legacy_grid_label:   '旧メディアグリッド',
-            sp_legacy_grid_desc:    'プロフィールページの旧メディアグリッドレイアウトを復元します。適用にはページの再読み込みが必要です。',
-            sp_legacy_grid_frozen_desc: 'Xの最近のアップデート後、一時的に利用できません。修正方法を調査中です。',
-            sp_legacy_grid_frozen_val:  '利用不可',
-            toast_legacy_grid_frozen:   '旧メディアグリッドは、Xの最近のアップデート後、一時的に利用できません。',
-            confirm_legacy_grid_reload: '旧メディアグリッドを{state}しました。<br><br>' +
-                '<span style="color:#e0245e"><b>⚠️ 注意：</b>Tampermonkey（安定版）をご利用の場合、この機能が正常に動作しない可能性があります。</span><br>' +
-                '確実に動作させるには、<span style="color:#e0245e"><b>Tampermonkey Beta</b></span>、' +
-                '<span style="color:#e0245e"><b>ScriptCat</b></span>、<span style="color:#e0245e"><b>Violentmonkey</b></span> など他の管理ツールをご利用ください。<br><br>' +
-                '今すぐページを再読み込みして適用しますか？',
-            btn_legacy_grid_later:      '後で',
-            btn_legacy_grid_reload_now: '今すぐ再読み込み',
-            toast_legacy_grid_pending: '変更を保存しました。ページを再読み込みすると適用されます。',
             sp_bearer_title:        '🔑 カスタム Bearer Token',
             sp_bearer_detect:       '自動検出',
             sp_bearer_detecting:    '検出中…',
@@ -2330,6 +2312,8 @@ const _callPageFn = (fn, thisArg, args) => Reflect.apply(fn, thisArg, args);
             avatar_media_btn_um_tip: '미디어 월 열기',
             sp_avatar_media_btn_label: '아바타 미디어 바로가기',
             sp_avatar_media_btn_desc: '타임라인 아바타 옆에 은은한 배지를 표시하여 해당 사용자의 /media 페이지로 이동',
+            sp_disable_autoplay:       '자동 재생 끄기',
+            sp_disable_autoplay_desc:  '동영상과 GIF는 직접 재생하기 전까지 일시정지 상태로 유지됩니다. 미디어 월 탭에는 적용되지 않습니다.',
             sp_avatar_to_um_label: '대신 미디어 월 열기',
             sp_avatar_to_um_disabled_tip: '이 옵션을 사용하려면 먼저 "Media Wall Tab"을 켜주세요',
             sp_avatar_to_um_on_tip: '아바타 바로가기를 클릭하면 /media 페이지 대신 미디어 월이 열립니다',
@@ -2536,19 +2520,6 @@ const _callPageFn = (fn, thisArg, args) => Reflect.apply(fn, thisArg, args);
             sp_restore_btn:         '파일 선택…',
             sp_reset_defaults:      '🔄 기본값으로 재설정',
             sp_reset_confirm:       '모든 설정을 기본값으로 재설정하시겠습니까?\n\n초기화 항목: 복사 형식, 알림 스타일, 도크 스타일, 트리거 거리, 그룹 패널, 버튼 위치/표시, 목록/썸네일 모드.\n\n다운로드 기록과 그룹은 영향받지 않습니다.',
-            sp_legacy_grid_label:   '레거시 미디어 그리드',
-            sp_legacy_grid_desc:    '프로필 페이지의 레거시 미디어 그리드 레이아웃을 복원합니다. 적용하려면 페이지를 새로고침해야 합니다.',
-            sp_legacy_grid_frozen_desc: '최근 X 업데이트 이후 일시적으로 사용할 수 없습니다. 해결 방법을 조사 중입니다.',
-            sp_legacy_grid_frozen_val:  '사용 불가',
-            toast_legacy_grid_frozen:   '레거시 미디어 그리드는 최근 X 업데이트 이후 일시적으로 사용할 수 없습니다.',
-            confirm_legacy_grid_reload: '레거시 미디어 그리드가 {state}되었습니다.<br><br>' +
-                '<span style="color:#e0245e"><b>⚠️ 참고:</b> Tampermonkey(안정 버전)를 사용 중이라면 이 기능이 정상 작동하지 않을 수 있습니다.</span><br>' +
-                '정상적으로 사용하려면 <span style="color:#e0245e"><b>Tampermonkey Beta</b></span>, ' +
-                '<span style="color:#e0245e"><b>ScriptCat</b></span>, <span style="color:#e0245e"><b>Violentmonkey</b></span> 등 다른 관리자를 사용해 주세요.<br><br>' +
-                '지금 페이지를 새로고침하여 적용하시겠습니까?',
-            btn_legacy_grid_later:      '나중에',
-            btn_legacy_grid_reload_now: '지금 새로고침',
-            toast_legacy_grid_pending: '변경 사항이 저장되었습니다. 페이지를 새로고침하면 적용됩니다.',
             sp_bearer_title:        '🔑 커스텀 Bearer Token',
             sp_bearer_detect:       '자동 감지',
             sp_bearer_detecting:    '감지 중…',
@@ -2765,6 +2736,8 @@ const _callPageFn = (fn, thisArg, args) => Reflect.apply(fn, thisArg, args);
             avatar_media_btn_um_tip: 'Abrir el Muro de Medios',
             sp_avatar_media_btn_label: 'Atajo de Medios del Avatar',
             sp_avatar_media_btn_desc: 'Mostrar una insignia sutil junto a los avatares para abrir la página /media de ese usuario',
+            sp_disable_autoplay:       'Desactivar reproducción automática',
+            sp_disable_autoplay_desc:  'Los videos y GIF permanecen en pausa hasta que tú los reproduzcas. No se aplica a la pestaña Media Wall.',
             sp_avatar_to_um_label: 'Abrir el Muro de Medios en su lugar',
             sp_avatar_to_um_disabled_tip: 'Activa primero "Media Wall Tab" para usar esta opción',
             sp_avatar_to_um_on_tip: 'Al hacer clic en el atajo del avatar se abrirá el Muro de Medios en lugar de la página /media',
@@ -2971,19 +2944,6 @@ const _callPageFn = (fn, thisArg, args) => Reflect.apply(fn, thisArg, args);
             sp_restore_btn:         'Elegir archivo…',
             sp_reset_defaults:      '🔄 Restablecer valores',
             sp_reset_confirm:       '¿Restablecer toda la configuración?\n\nSe borrará: formato de copia, estilo de notificación, estilo de dock, distancias, apariencia del panel, posición de botones y modo lista/miniaturas.\n\nEl historial y los grupos no se verán afectados.',
-            sp_legacy_grid_label:   'Cuadrícula de medios clásica',
-            sp_legacy_grid_desc:    'Restaura el diseño clásico de la cuadrícula de medios del perfil. Requiere recargar la página para aplicarse.',
-            sp_legacy_grid_frozen_desc: 'No disponible temporalmente tras una actualización reciente de X. Se está investigando una solución.',
-            sp_legacy_grid_frozen_val:  'No disponible',
-            toast_legacy_grid_frozen:   'La cuadrícula de medios clásica no está disponible temporalmente tras una actualización reciente de X.',
-            confirm_legacy_grid_reload: 'Cuadrícula de medios clásica {state}.<br><br>' +
-                '<span style="color:#e0245e"><b>⚠️ Nota:</b> Si usas Tampermonkey (versión estable), esta función podría no funcionar.</span><br>' +
-                'Para un resultado fiable, usa <span style="color:#e0245e"><b>Tampermonkey Beta</b></span>, ' +
-                '<span style="color:#e0245e"><b>ScriptCat</b></span>, <span style="color:#e0245e"><b>Violentmonkey</b></span>, u otro gestor.<br><br>' +
-                '¿Recargar la página ahora para aplicar los cambios?',
-            btn_legacy_grid_later:      'Más tarde',
-            btn_legacy_grid_reload_now: 'Recargar ahora',
-            toast_legacy_grid_pending: 'Cambio guardado. Recarga la página para aplicarlo.',
             sp_bearer_title:        '🔑 Bearer Token personalizado',
             sp_bearer_detect:       'Detección automática',
             sp_bearer_detecting:    'Detectando…',
@@ -3200,6 +3160,8 @@ const _callPageFn = (fn, thisArg, args) => Reflect.apply(fn, thisArg, args);
             avatar_media_btn_um_tip: 'Abrir o Mural de Mídia',
             sp_avatar_media_btn_label: 'Atalho de Mídia do Avatar',
             sp_avatar_media_btn_desc: 'Mostrar um selo discreto ao lado dos avatares para abrir a página /media desse usuário',
+            sp_disable_autoplay:       'Desativar reprodução automática',
+            sp_disable_autoplay_desc:  'Vídeos e GIFs ficam pausados até você reproduzi-los. Não se aplica à aba Media Wall.',
             sp_avatar_to_um_label: 'Abrir o Mural de Mídia em vez disso',
             sp_avatar_to_um_disabled_tip: 'Ative primeiro o "Media Wall Tab" para usar esta opção',
             sp_avatar_to_um_on_tip: 'Clicar no atalho do avatar abrirá o Mural de Mídia em vez da página /media',
@@ -3406,19 +3368,6 @@ const _callPageFn = (fn, thisArg, args) => Reflect.apply(fn, thisArg, args);
             sp_restore_btn:         'Escolher arquivo…',
             sp_reset_defaults:      '🔄 Restaurar padrões',
             sp_reset_confirm:       'Restaurar todas as configurações para o padrão?\n\nSerá apagado: formato de cópia, estilo de notificação, estilo de dock, distâncias, aparência do painel, posição dos botões e modo lista/miniaturas.\n\nO histórico de downloads e os grupos não serão afetados.',
-            sp_legacy_grid_label:   'Grade de mídia clássica',
-            sp_legacy_grid_desc:    'Restaura o layout clássico da grade de mídia do perfil. É necessário recarregar a página para aplicar.',
-            sp_legacy_grid_frozen_desc: 'Temporariamente indisponível após uma atualização recente do X. Uma correção está sendo investigada.',
-            sp_legacy_grid_frozen_val:  'Indisponível',
-            toast_legacy_grid_frozen:   'A grade de mídia clássica está temporariamente indisponível após uma atualização recente do X.',
-            confirm_legacy_grid_reload: 'Grade de mídia clássica {state}.<br><br>' +
-                '<span style="color:#e0245e"><b>⚠️ Nota:</b> Se você usa o Tampermonkey (versão estável), este recurso pode não funcionar.</span><br>' +
-                'Para um resultado confiável, use o <span style="color:#e0245e"><b>Tampermonkey Beta</b></span>, ' +
-                '<span style="color:#e0245e"><b>ScriptCat</b></span>, <span style="color:#e0245e"><b>Violentmonkey</b></span>, ou outro gerenciador.<br><br>' +
-                'Recarregar a página agora para aplicar?',
-            btn_legacy_grid_later:      'Mais tarde',
-            btn_legacy_grid_reload_now: 'Recarregar agora',
-            toast_legacy_grid_pending: 'Alteração salva. Recarregue a página para aplicar.',
             sp_bearer_title:        '🔑 Bearer Token personalizado',
             sp_bearer_detect:       'Detecção automática',
             sp_bearer_detecting:    'Detectando…',
@@ -3635,6 +3584,8 @@ const _callPageFn = (fn, thisArg, args) => Reflect.apply(fn, thisArg, args);
             avatar_media_btn_um_tip: 'Ouvrir le Mur de M\u00e9dias',
             sp_avatar_media_btn_label: 'Raccourci M\u00e9dia de l\u2019Avatar',
             sp_avatar_media_btn_desc: 'Afficher un badge discret pr\u00e8s des avatars pour ouvrir la page /media de cet utilisateur',
+            sp_disable_autoplay:       'Désactiver la lecture automatique',
+            sp_disable_autoplay_desc:  'Les vidéos et les GIF restent en pause tant que vous ne les lancez pas. Ne s\u2019applique pas \u00e0 l\u2019onglet Media Wall.',
             sp_avatar_to_um_label: 'Ouvrir le Mur de M\u00e9dias \u00e0 la place',
             sp_avatar_to_um_disabled_tip: 'Activez d\u2019abord \u00ab Media Wall Tab \u00bb pour utiliser cette option',
             sp_avatar_to_um_on_tip: 'Cliquer sur le raccourci de l\u2019avatar ouvrira le Mur de M\u00e9dias au lieu de la page /media',
@@ -3841,19 +3792,6 @@ const _callPageFn = (fn, thisArg, args) => Reflect.apply(fn, thisArg, args);
             sp_restore_btn:         'Choisir un fichier…',
             sp_reset_defaults:      '🔄 Réinitialiser les paramètres',
             sp_reset_confirm:       'Réinitialiser tous les paramètres aux valeurs par défaut ?\n\nCeci effacera : format de copie, style de notification, style de dock, distances, apparence du panneau, position des boutons et mode liste/vignettes.\n\nL\'historique et les groupes ne seront pas affectés.',
-            sp_legacy_grid_label:   'Grille média classique',
-            sp_legacy_grid_desc:    'Restaure l\'ancienne mise en page de la grille de médias du profil. Nécessite un rechargement de la page pour s\'appliquer.',
-            sp_legacy_grid_frozen_desc: 'Temporairement indisponible après une récente mise à jour de X. Une correction est à l\'étude.',
-            sp_legacy_grid_frozen_val:  'Indisponible',
-            toast_legacy_grid_frozen:   'La grille média classique est temporairement indisponible après une récente mise à jour de X.',
-            confirm_legacy_grid_reload: 'Grille média classique {state}.<br><br>' +
-                '<span style="color:#e0245e"><b>⚠️ Remarque :</b> si vous utilisez Tampermonkey (stable), cette fonctionnalité peut ne pas fonctionner.</span><br>' +
-                'Pour un résultat fiable, utilisez <span style="color:#e0245e"><b>Tampermonkey Beta</b></span>, ' +
-                '<span style="color:#e0245e"><b>ScriptCat</b></span>, <span style="color:#e0245e"><b>Violentmonkey</b></span>, ou un autre gestionnaire.<br><br>' +
-                'Recharger la page maintenant pour appliquer ?',
-            btn_legacy_grid_later:      'Plus tard',
-            btn_legacy_grid_reload_now: 'Recharger maintenant',
-            toast_legacy_grid_pending: 'Modification enregistrée. Rechargez la page pour l\'appliquer.',
             sp_bearer_title:        '🔑 Bearer Token personnalisé',
             sp_bearer_detect:       'Détection automatique',
             sp_bearer_detecting:    'Détection…',
@@ -4070,6 +4008,8 @@ const _callPageFn = (fn, thisArg, args) => Reflect.apply(fn, thisArg, args);
             avatar_media_btn_um_tip: 'Открыть медиастену',
             sp_avatar_media_btn_label: 'Ярлык медиа аватара',
             sp_avatar_media_btn_desc: 'Показывать скромный значок рядом с аватарами для перехода на страницу /media этого пользователя',
+            sp_disable_autoplay:       'Отключить автовоспроизведение',
+            sp_disable_autoplay_desc:  'Видео и GIF остаются на паузе, пока вы не запустите их сами. Не распространяется на вкладку Media Wall.',
             sp_avatar_to_um_label: 'Открывать медиастену вместо этого',
             sp_avatar_to_um_disabled_tip: 'Сначала включите «Media Wall Tab», чтобы использовать эту опцию',
             sp_avatar_to_um_on_tip: 'Клик по значку на аватаре откроет медиастену вместо страницы /media',
@@ -4276,19 +4216,6 @@ const _callPageFn = (fn, thisArg, args) => Reflect.apply(fn, thisArg, args);
             sp_restore_btn:         'Выбрать файл…',
             sp_reset_defaults:      '🔄 Сбросить настройки',
             sp_reset_confirm:       'Сбросить все настройки до значений по умолчанию?\n\nБудет очищено: формат копирования, стиль уведомлений, стиль панели, расстояния активации, внешний вид, положение кнопок и режим список/миниатюры.\n\nИстория загрузок и группы не затронуты.',
-            sp_legacy_grid_label:   'Классическая сетка медиа',
-            sp_legacy_grid_desc:    'Восстанавливает старую сетку медиа в профиле. Для применения требуется перезагрузка страницы.',
-            sp_legacy_grid_frozen_desc: 'Временно недоступно после недавнего обновления X. Исправление изучается.',
-            sp_legacy_grid_frozen_val:  'Недоступно',
-            toast_legacy_grid_frozen:   'Классическая сетка медиа временно недоступна после недавнего обновления X.',
-            confirm_legacy_grid_reload: 'Классическая сетка медиа {state}.<br><br>' +
-                '<span style="color:#e0245e"><b>⚠️ Примечание:</b> если вы используете Tampermonkey (стабильная версия), эта функция может не работать.</span><br>' +
-                'Для надёжной работы используйте <span style="color:#e0245e"><b>Tampermonkey Beta</b></span>, ' +
-                '<span style="color:#e0245e"><b>ScriptCat</b></span>, <span style="color:#e0245e"><b>Violentmonkey</b></span> или другой менеджер.<br><br>' +
-                'Перезагрузить страницу сейчас, чтобы применить?',
-            btn_legacy_grid_later:      'Позже',
-            btn_legacy_grid_reload_now: 'Перезагрузить сейчас',
-            toast_legacy_grid_pending: 'Изменение сохранено. Перезагрузите страницу, чтобы применить.',
             sp_bearer_title:        '🔑 Пользовательский Bearer Token',
             sp_bearer_detect:       'Автоопределение',
             sp_bearer_detecting:    'Определение…',
@@ -4499,7 +4426,7 @@ const _callPageFn = (fn, thisArg, args) => Reflect.apply(fn, thisArg, args);
                 if (raw) {
                     const parsed = JSON.parse(raw);
                     if (parsed && parsed.langName) {
-                        TR['custom'] = parsed;
+                        TR['custom'] = _composeCustomLang(parsed);
                         return 'custom';
                     }
                 }
@@ -4507,6 +4434,18 @@ const _callPageFn = (fn, thisArg, args) => Reflect.apply(fn, thisArg, args);
             return 'en';
         }
         return TR[lang] ? lang : 'en';
+    }
+
+    function _composeCustomLang(parsed) {
+        const out = Object.assign({}, TR['en'], parsed);
+        Object.entries(TR['en']).forEach(([k, en]) => {
+            const v = out[k];
+            if (typeof v !== 'string') { out[k] = en; return; }
+            const lead = en.match(/^\s*/)[0], tail = en.match(/\s*$/)[0];
+            if (lead && !/^\s/.test(v)) out[k] = lead + out[k];
+            if (tail && !/\s$/.test(v)) out[k] += tail;
+        });
+        return out;
     }
 
     const CURRENT_LANG = getAppLanguage();
@@ -4778,108 +4717,6 @@ const _callPageFn = (fn, thisArg, args) => Reflect.apply(fn, thisArg, args);
         content.appendChild(closeBtn);
         content.appendChild(title);
         content.appendChild(body);
-        modal.appendChild(content);
-        document.body.appendChild(modal);
-    }
-
-    function showLegacyGridConfirmModal(bodyHtml, onConfirm, onCancel) {
-        const old = document.getElementById('tm-legacy-grid-confirm-modal');
-        if (old) old.remove();
-
-        const curLang = GM_getValue(KEY_LANG, 'en');
-        const curT = TR[curLang] || TR['en'];
-
-        const dark = _isDarkTheme();
-        const presetKey = _getActiveThemePresetKey();
-        const _t = _getActiveThemeColors(presetKey, 'settings');
-        const _ex = _getActiveThemeExtras(presetKey, 'settings');
-        const C = dark ? {
-            overlay: 'rgba(0,0,0,0.82)',
-            panel:   _t.bg,
-            text:    _t.text,
-            border:  _ex.borderB,
-            sub:     _t.sub,
-        } : {
-            overlay: 'rgba(0,0,0,0.7)',
-            panel:   _t.bg,
-            text:    _t.text,
-            border:  _ex.borderB,
-            sub:     _t.sub,
-        };
-
-        const modal = document.createElement('div');
-        modal.id = 'tm-legacy-grid-confirm-modal';
-        modal.style.cssText = `
-            position: fixed; top: 0; left: 0; width: 100%; height: 100%;
-            background: ${C.overlay}; z-index: 100000;
-            display: flex; align-items: center; justify-content: center;
-        `;
-
-        const content = document.createElement('div');
-        content.style.cssText = `
-            background: ${C.panel}; color: ${C.text}; padding: 22px 25px; border-radius: 12px;
-            width: 90%; max-width: 440px; box-shadow: 0 4px 15px rgba(0,0,0,0.3);
-            font-family: sans-serif; line-height: 1.6; position: relative;
-            max-height: 90vh; overflow-y: auto;
-        `;
-
-        const title = document.createElement('h2');
-        title.textContent = curT.sp_legacy_grid_label || 'Legacy Media Grid';
-        title.style.cssText = `margin-top: 0; margin-bottom: 12px; border-bottom: 2px solid ${C.border}; padding-bottom: 10px; font-size: 1.1rem; color: ${C.text};`;
-
-        const body = document.createElement('div');
-        body.style.cssText = `font-size: 14px; color: ${C.text};`;
-        sanitizeHelpHtml(bodyHtml, body);
-
-        const btnRow = document.createElement('div');
-        btnRow.style.cssText = `display: flex; gap: 10px; justify-content: flex-end; margin-top: 20px;`;
-
-        const laterBtn = document.createElement('button');
-        laterBtn.textContent = curT.btn_legacy_grid_later || 'Later';
-        laterBtn.style.cssText = `
-            padding: 8px 16px; border-radius: 8px; border: 1px solid ${C.border};
-            background: transparent; color: ${C.text}; font-size: 14px; cursor: pointer;
-        `;
-        let _cancelFired = false;
-        const fireCancel = () => {
-            if (_cancelFired) return;
-            _cancelFired = true;
-            modal.remove();
-            if (typeof onCancel === 'function') onCancel();
-        };
-
-        laterBtn.onclick = () => fireCancel();
-
-        const reloadBtn = document.createElement('button');
-        reloadBtn.textContent = curT.btn_legacy_grid_reload_now || 'Reload now';
-        reloadBtn.style.cssText = `
-            padding: 8px 16px; border-radius: 8px; border: none;
-            background: #1d9bf0; color: #fff; font-size: 14px; font-weight: bold; cursor: pointer;
-        `;
-        reloadBtn.onclick = () => {
-            _cancelFired = true;
-            modal.remove();
-            onConfirm();
-        };
-
-        btnRow.appendChild(laterBtn);
-        btnRow.appendChild(reloadBtn);
-
-        const closeBtn = document.createElement('button');
-        setHTML(closeBtn, `<svg viewBox="0 0 16 16" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><line x1="3" y1="3" x2="13" y2="13"/><line x1="13" y1="3" x2="3" y2="13"/></svg>`);
-        closeBtn.setAttribute('aria-label', 'Close');
-        closeBtn.style.cssText = `
-            position: absolute; top: 10px; right: 12px; border: none; background: none;
-            width: 26px; height: 26px; display: flex; align-items: center; justify-content: center;
-            cursor: pointer; color: ${C.sub}; border-radius: 5px;
-        `;
-        closeBtn.onclick = () => fireCancel();
-        modal.onclick = (e) => { if (e.target === modal) fireCancel(); };
-
-        content.appendChild(closeBtn);
-        content.appendChild(title);
-        content.appendChild(body);
-        content.appendChild(btnRow);
         modal.appendChild(content);
         document.body.appendChild(modal);
     }
@@ -5180,8 +5017,7 @@ const _callPageFn = (fn, thisArg, args) => Reflect.apply(fn, thisArg, args);
         };
         Object.keys(base).forEach(key => {
             if (key === 'langName') return;
-            const val = base[key];
-            template[key] = (typeof val === 'string') ? val.trim() : val;
+            template[key] = base[key];
         });
         return template;
     }
@@ -5349,7 +5185,7 @@ const _callPageFn = (fn, thisArg, args) => Reflect.apply(fn, thisArg, args);
                     try {
                         const parsed = JSON.parse(ev.target.result);
                         if (!parsed.langName) throw new Error('Missing "langName" field.');
-                        const merged = Object.assign({}, TR['en'], parsed);
+                        const merged = _composeCustomLang(parsed);
                         delete merged._note;
                         GM_setValue(KEY_CUSTOM_LANG, JSON.stringify(merged));
                         GM_setValue(KEY_LANG, 'custom');
@@ -6519,7 +6355,9 @@ const _callPageFn = (fn, thisArg, args) => Reflect.apply(fn, thisArg, args);
             }
             [class*="shadow"], [style*="box-shadow"] { box-shadow: none !important; }
             [class*="gradient"], [class*="bg-gradient"], [style*="linear-gradient("] { background-image: none !important; }
-            video { transform: none !important; will-change: auto !important; background-color: black !important; }
+            video:not(.tm-um-focus-overlay *):not(#tm-floating-video-modal *) {
+                transform: none !important; will-change: auto !important; background-color: black !important;
+            }
             * { will-change: auto !important; }
         `;
         return {
@@ -7026,6 +6864,7 @@ const _callPageFn = (fn, thisArg, args) => Reflect.apply(fn, thisArg, args);
             .tm-sp-icon-title { display: inline-flex; align-items: center; gap: 5px; min-width: 0; }
             .tm-sp-grp-ico { display: inline-flex; align-items: center; flex-shrink: 0; }
             .tm-sp-grp-ico svg { display: block; }
+            .tm-sp-row-label > .tm-sp-icon-title, .tm-sp-label > .tm-sp-icon-title { display: flex; }
             .tm-sp-group-chevron {
                 margin-left: auto; flex-shrink: 0;
                 opacity: 0.5;
@@ -7870,6 +7709,27 @@ const _callPageFn = (fn, thisArg, args) => Reflect.apply(fn, thisArg, args);
                        ['circle', { cx: 8.5, cy: 7.5, r: 0.5, fill: 'currentColor' }],
                        ['circle', { cx: 6.5, cy: 12.5, r: 0.5, fill: 'currentColor' }],
                        ['path', { d: 'M12 2C6.5 2 2 6.5 2 12s4.5 10 10 10c.926 0 1.648-.746 1.648-1.688 0-.437-.18-.835-.437-1.125-.29-.289-.438-.652-.438-1.125a1.64 1.64 0 0 1 1.668-1.668h1.996c3.051 0 5.555-2.503 5.555-5.554C21.965 6.012 17.461 2 12 2z' }]],
+            language:                [['circle', { cx: 12, cy: 12, r: 9 }], ['path', { d: 'M3.6 9h16.8M3.6 15h16.8' }], ['path', { d: 'M12 3c2.3 2.4 3.5 5.4 3.5 9s-1.2 6.6-3.5 9c-2.3-2.4-3.5-5.4-3.5-9S9.7 5.4 12 3Z' }]],
+            clickDomain:             [['path', { d: 'M9.2 14.8 7.8 16.2a3.1 3.1 0 0 1-4.4-4.4l3.1-3.1a3.1 3.1 0 0 1 4.4 0' }], ['path', { d: 'm14.8 9.2 1.4-1.4a3.1 3.1 0 0 1 4.4 4.4l-3.1 3.1a3.1 3.1 0 0 1-4.4 0' }], ['path', { d: 'm8.8 15.2 6.4-6.4' }], ['path', { d: 'M4.2 18.4 4.7 22l3.2-2.2 2.5 1.1-1.1-2.5 2.2-3.2-3.6-.5-3.7 3.7Z' }]],
+            discordPrefix:           [['path', { d: 'M20 11.5a7 7 0 0 1-7 7H8l-4 2v-5.2a7 7 0 0 1-1-3.8v-1a7 7 0 0 1 7-7h3a7 7 0 0 1 7 7v1Z' }], ['path', { d: 'M9 8.5 7.8 15M13 8.5 11.8 15M6.8 10.5h8M6.2 13.2h8' }]],
+            clickMode:               [['path', { d: 'M6 3.5v15l4.1-4.1 3 6.1 2.4-1.2-3-6.1h5.8L6 3.5Z' }], ['path', { d: 'm17.5 5 .9-1.8M20 8h1.8M17.8 11l1.4 1.4' }]],
+            scanInterval:            [['circle', { cx: 12, cy: 12.5, r: 8 }], ['path', { d: 'M12 8v4.5l3 1.8M9 2.5h6M12 2.5v2' }], ['path', { d: 'M5 5.5 3.7 6.8' }]],
+            feedbackStyle:           [['path', { d: 'M18 9a6 6 0 0 0-12 0c0 7-2.5 7.5-2.5 9h17C20.5 16.5 18 16 18 9Z' }], ['path', { d: 'M9.5 21h5' }], ['path', { d: 'M19.5 3.5v3M18 5h3M4.5 4.5v2M3.5 5.5h2' }]],
+            dateFormat:              [['rect', { x: 3.5, y: 5, width: 17, height: 15.5, rx: 2 }], ['path', { d: 'M7.5 3v4M16.5 3v4M3.5 9h17' }], ['path', { d: 'M7.5 13h3M13.5 13h3M7.5 16.5h3' }]],
+            mediaGridButtons:        [['rect', { x: 3.5, y: 3.5, width: 7, height: 7, rx: 1.2 }], ['rect', { x: 13.5, y: 3.5, width: 7, height: 7, rx: 1.2 }], ['rect', { x: 3.5, y: 13.5, width: 7, height: 7, rx: 1.2 }], ['rect', { x: 13.5, y: 13.5, width: 7, height: 7, rx: 1.2 }]],
+            avatarMediaShortcut:     [['rect', { x: 3, y: 5, width: 13, height: 15, rx: 2 }], ['path', { d: 'M7 5V3.8A1.8 1.8 0 0 1 8.8 2h11.4A1.8 1.8 0 0 1 22 3.8v12.4a1.8 1.8 0 0 1-1.8 1.8H16' }], ['circle', { cx: 9.5, cy: 10, r: 2 }], ['path', { d: 'M5.8 17a3.8 3.8 0 0 1 7.4 0' }]],
+            customFilename:          [['path', { d: 'M6 2.8h8l4 4v7.4' }], ['path', { d: 'M14 2.8v4.5h4' }], ['path', { d: 'M6 2.8a2 2 0 0 0-2 2v14.4a2 2 0 0 0 2 2h6' }], ['path', { d: 'M7.5 11h7M7.5 14.5h4' }], ['path', { d: 'm14 18.2 4.7-4.7 2 2-4.7 4.7-2.5.5.5-2.5Z' }]],
+            disableAutoplay:         [['path', { d: 'M5 4.5 16.5 12 5 19.5v-15Z' }], ['path', { d: 'M18.5 5.5a8.5 8.5 0 0 1 1.7 11.2M18.8 3.2l-.3 3.2 3 .3' }], ['path', { d: 'm3 3 18 18' }]],
+            groupOnDownload:         [['path', { d: 'M3 7.5h7l2 2h9v9.8A1.7 1.7 0 0 1 19.3 21H4.7A1.7 1.7 0 0 1 3 19.3V7.5Z' }], ['path', { d: 'M3 7.5V5.2a1.7 1.7 0 0 1 1.7-1.7h5l2 2H19a2 2 0 0 1 2 2v2' }], ['path', { d: 'M9 13v4M7 15h4M15 13v4M13 15h4' }]],
+            popupStyle:              [['rect', { x: 3, y: 6, width: 13, height: 14, rx: 1.8 }], ['path', { d: 'M3 10h13' }], ['rect', { x: 9, y: 3, width: 12, height: 13, rx: 1.8 }], ['path', { d: 'M9 7h12M12 5h.1M14 5h.1' }]],
+            fanBackdrop:             [['rect', { x: 2.8, y: 5.5, width: 18.4, height: 15.5, rx: 2 }], ['path', { d: 'm4.5 17 4.2-4.3 3.1 3 2.3-2.2 5.4 5.1' }], ['path', { d: 'M12 3.2V1.8M7.7 4.1 6.8 2.8M16.3 4.1l.9-1.3M4.8 7.2 3.4 6.5M19.2 7.2l1.4-.7' }], ['path', { d: 'M12 3.2c-2.2 0-3.4 1.4-3.4 2.3M12 3.2c2.2 0 3.4 1.4 3.4 2.3' }]],
+            dockStyle:               [['rect', { x: 2.8, y: 3.5, width: 18.4, height: 17, rx: 2 }], ['path', { d: 'M3 15.5h18' }], ['rect', { x: 5.5, y: 17, width: 2.5, height: 2, rx: 0.5 }], ['rect', { x: 10.8, y: 17, width: 2.5, height: 2, rx: 0.5 }], ['rect', { x: 16, y: 17, width: 2.5, height: 2, rx: 0.5 }]],
+            rememberEdgePosition:    [['path', { d: 'M19 10c0 5-7 11-7 11S5 15 5 10a7 7 0 1 1 14 0Z' }], ['circle', { cx: 12, cy: 10, r: 2.2 }], ['path', { d: 'M21.5 4v16' }]],
+            resetPanelPosition:      [['rect', { x: 2.8, y: 5, width: 11.5, height: 15, rx: 1.7 }], ['path', { d: 'M2.8 9h11.5M6.5 5v15' }], ['path', { d: 'M17 5.2a6.1 6.1 0 1 1-3.7 11M17 2.8v3.6h-3.6' }]],
+            mediaWallTab:            [['rect', { x: 3, y: 3.5, width: 8, height: 7, rx: 1 }], ['rect', { x: 13, y: 3.5, width: 8, height: 4.5, rx: 1 }], ['rect', { x: 13, y: 10, width: 8, height: 10.5, rx: 1 }], ['rect', { x: 3, y: 12.5, width: 8, height: 8, rx: 1 }]],
+            disableDownloadHistory:  [['path', { d: 'M4.2 8A8.5 8.5 0 1 1 3.8 15' }], ['path', { d: 'M4.2 3.8V8h4.2M12 7.5v5l3.2 1.8' }], ['path', { d: 'm3 3 18 18' }]],
+            resetDefaults:           [['path', { d: 'M4 6h10M18 6h2M4 12h2M10 12h10M4 18h7M15 18h5' }], ['circle', { cx: 16, cy: 6, r: 2 }], ['circle', { cx: 8, cy: 12, r: 2 }], ['circle', { cx: 13, cy: 18, r: 2 }], ['path', { d: 'M5 2.8A9.5 9.5 0 0 1 21 8M21 8V4.8M21 8h-3.2' }]],
+            helpManual:              [['path', { d: 'M12 6.2C9.7 4.5 6.5 4 3 5v14c3.5-1 6.7-.5 9 1.2 2.3-1.7 5.5-2.2 9-1.2V5c-3.5-1-6.7-.5-9 1.2Z' }], ['path', { d: 'M12 6.2v14M6 8.5c1.5-.2 3-.1 4.3.5M6 12c1.5-.2 3-.1 4.3.5M18 8.5c-1.5-.2-3-.1-4.3.5M18 12c-1.5-.2-3-.1-4.3.5' }]],
         };
         const PANEL_SVG_NS = 'http://www.w3.org/2000/svg';
         const makePanelIcon = (name, size = 12) => {
@@ -7954,14 +7814,14 @@ const _callPageFn = (fn, thisArg, args) => Reflect.apply(fn, thisArg, args);
             header.appendChild(collapseAllBtn);
             panel.appendChild(header);
 
-            const makeRow = (label, value, onClick, featureId = null) => {
+            const makeRow = (label, value, onClick, featureId = null, iconName = null) => {
                 const row = document.createElement('div');
                 row.className = 'tm-sp-row';
                 const left = document.createElement('div');
                 left.className = 'tm-sp-row-left';
                 const lbl = document.createElement('span');
                 lbl.className = 'tm-sp-row-label';
-                lbl.textContent = label;
+                lbl.appendChild(makeIconTitle(label, iconName, 14));
                 const val = document.createElement('span');
                 val.className = 'tm-sp-row-value';
                 const getVal = typeof value === 'function' ? value : () => value;
@@ -7996,14 +7856,14 @@ const _callPageFn = (fn, thisArg, args) => Reflect.apply(fn, thisArg, args);
                 return row;
             };
 
-            const makeSwitchRow = (label, getOn, onToggle, featureId = null, syncEventName = null) => {
+            const makeSwitchRow = (label, getOn, onToggle, featureId = null, syncEventName = null, iconName = null) => {
                 const row = document.createElement('div');
                 row.className = 'tm-sp-row tm-sp-switch-row';
                 const left = document.createElement('div');
                 left.className = 'tm-sp-row-left';
                 const lbl = document.createElement('span');
                 lbl.className = 'tm-sp-row-label';
-                lbl.textContent = label;
+                lbl.appendChild(makeIconTitle(label, iconName, 14));
                 left.appendChild(lbl);
                 row.appendChild(left);
                 if (featureId && isFeatureNew(featureId)) {
@@ -8023,6 +7883,7 @@ const _callPageFn = (fn, thisArg, args) => Reflect.apply(fn, thisArg, args);
                 sw.addEventListener('click', (e) => {
                     e.stopPropagation();
                     if (featureId) markFeatureSeen(featureId);
+                    row.querySelector('.tm-sp-new-badge')?.remove();
                     onToggle(!getOn());
                     _render();
                 });
@@ -8167,7 +8028,7 @@ const _callPageFn = (fn, thisArg, args) => Reflect.apply(fn, thisArg, args);
                 };
             };
 
-            const makePickerRow = (label, options, currentVal, onSelect, featureId = null, defaultVal = undefined) => {
+            const makePickerRow = (label, options, currentVal, onSelect, featureId = null, defaultVal = undefined, iconName = null) => {
                 const wrap = document.createElement('div');
                 wrap.style.cssText = `border-bottom: 1px solid ${C.border};`;
 
@@ -8179,7 +8040,7 @@ const _callPageFn = (fn, thisArg, args) => Reflect.apply(fn, thisArg, args);
                 left.className = 'tm-sp-row-left';
                 const lbl = document.createElement('span');
                 lbl.className = 'tm-sp-row-label';
-                lbl.textContent = label;
+                lbl.appendChild(makeIconTitle(label, iconName, 14));
                 const val = document.createElement('span');
                 val.className = 'tm-sp-row-value';
                 val.classList.toggle('tm-sp-val-option', defaultVal !== undefined && currentVal !== defaultVal);
@@ -8259,7 +8120,7 @@ const _callPageFn = (fn, thisArg, args) => Reflect.apply(fn, thisArg, args);
                 return wrap;
             };
 
-            const makeDockStylePickerRow = (label, options, currentVal, onSelect, featureId = null, defaultVal = undefined, svgW = 28, svgH = 52) => {
+            const makeDockStylePickerRow = (label, options, currentVal, onSelect, featureId = null, defaultVal = undefined, svgW = 28, svgH = 52, iconName = null) => {
                 const _optBgIdle  = dark ? 'rgba(255,255,255,0.04)' : 'rgba(15,20,25,0.04)';
                 const _optOutIdle = dark ? '1px solid rgba(255,255,255,0.08)' : '1px solid rgba(15,20,25,0.12)';
                 const _optFgIdle  = dark ? 'rgba(255,255,255,0.55)' : '#7a6f5c';
@@ -8272,7 +8133,7 @@ const _callPageFn = (fn, thisArg, args) => Reflect.apply(fn, thisArg, args);
 
                 const lbl = document.createElement('span');
                 lbl.className = 'tm-sp-label';
-                lbl.textContent = label;
+                lbl.appendChild(makeIconTitle(label, iconName, 14));
                 row.appendChild(lbl);
 
                 const val = document.createElement('span');
@@ -8460,7 +8321,7 @@ const _callPageFn = (fn, thisArg, args) => Reflect.apply(fn, thisArg, args);
                 buildContent();
             };
 
-            const makeFeedbackPickerRow = (label, options, currentVal, onSelect, featureId = null, defaultVal = undefined) => {
+            const makeFeedbackPickerRow = (label, options, currentVal, onSelect, featureId = null, defaultVal = undefined, iconName = null) => {
                 const wrap = document.createElement('div');
                 wrap.style.cssText = `border-bottom: 1px solid ${C.border};`;
 
@@ -8472,7 +8333,7 @@ const _callPageFn = (fn, thisArg, args) => Reflect.apply(fn, thisArg, args);
                 left.className = 'tm-sp-row-left';
                 const lbl = document.createElement('span');
                 lbl.className = 'tm-sp-row-label';
-                lbl.textContent = label;
+                lbl.appendChild(makeIconTitle(label, iconName, 14));
                 const val = document.createElement('span');
                 val.className = 'tm-sp-row-value';
                 val.classList.toggle('tm-sp-val-option', defaultVal !== undefined && currentVal !== defaultVal);
@@ -8688,7 +8549,7 @@ const _callPageFn = (fn, thisArg, args) => Reflect.apply(fn, thisArg, args);
             const grpLang = makeGroup('🌐  ' + langLabel, true, T.sp_tip_change_lang || "Change the script's interface language.", null, 'globe');
             const langRow = makeRow(langLabel, T.langName, () => {
                 showLangPickerModal();
-            });
+            }, null, 'language');
             langRow.title = T.sp_tip_change_lang || "Change the script's interface language.";
             grpLang.append(langRow);
 
@@ -8702,7 +8563,7 @@ const _callPageFn = (fn, thisArg, args) => Reflect.apply(fn, thisArg, args);
                     showToast(T.toast_domain_click + dom);
                     registerMenus(); buildContent();
                 });
-            });
+            }, null, 'clickDomain');
             clickDomainRow.title = T.sp_tip_click_domain || 'Choose which domain the copy-link button links to.';
             grpLink.append(clickDomainRow);
 
@@ -8714,7 +8575,7 @@ const _callPageFn = (fn, thisArg, args) => Reflect.apply(fn, thisArg, args);
                     showToast(T.toast_prefix + (newPrefix || '(empty)'));
                     registerMenus(); buildContent();
                 }
-            });
+            }, null, 'discordPrefix');
             prefixRow.title = T.sp_tip_prefix || 'Optional text prepended when copying a link (e.g. for Discord formatting).';
             grpLink.append(prefixRow);
 
@@ -8743,7 +8604,7 @@ const _callPageFn = (fn, thisArg, args) => Reflect.apply(fn, thisArg, args);
                 const toastMsg = (T.toast_click_mode || '🖱 Click Mode → ') + modeLabel;
                 buildContent();
                 showToast(toastMsg);
-            }, null, 'classic');
+            }, null, 'classic', 'clickMode');
             clickModeRow.querySelector('.tm-sp-row').title =
                 T.sp_tip_click_mode || 'Choose what happens when you click a media button: open a menu, or perform the classic single action.';
             grpMedia.append(clickModeRow);
@@ -8915,12 +8776,8 @@ const _callPageFn = (fn, thisArg, args) => Reflect.apply(fn, thisArg, args);
                     GM_setValue(KEY_SCAN_INTERVAL, newVal);
                     if (_startScanInterval) _startScanInterval();
                 },
-                null, '1500'
+                null, '1500', 'scanInterval'
             );
-            const _siLbl = scanIntervalRow.querySelector('.tm-sp-row-label');
-            const _siIcon = makeIconTitle(T.sp_scan_interval || 'Scan Interval', 'timer');
-            _siIcon.classList.add('tm-sp-row-label');
-            _siLbl.replaceWith(_siIcon);
             const _siDesc = document.createElement('span');
             _siDesc.className = 'tm-sp-row-desc';
             _siDesc.textContent = T.sp_scan_interval_desc || 'Applies to both Link and Media button scanning';
@@ -9008,7 +8865,7 @@ const _callPageFn = (fn, thisArg, args) => Reflect.apply(fn, thisArg, args);
                 const chosen = fbOpts.find(o => o.value === newFb);
                 showToast((T.toast_feedback_style || '🔔 Feedback Style → ') + (chosen ? chosen.label : newFb));
                 buildContent();
-            }, 'sp_feedback_picker', 'toast');
+            }, 'sp_feedback_picker', 'toast', 'feedbackStyle');
             fbRow.querySelector('.tm-sp-row').title =
                 T.sp_tip_feedback_style || 'Where to see it: the copy/download buttons on tweets — this controls the visual feedback animation shown right on the button after a successful action.';
 
@@ -9025,7 +8882,7 @@ const _callPageFn = (fn, thisArg, args) => Reflect.apply(fn, thisArg, args);
                 const chosen = fmtOpts.find(o => o.value === newFmt);
                 showToast(T.toast_date_fmt + (chosen ? chosen.label : newFmt));
                 registerMenus(); buildContent();
-            }, 'sp_date_picker', 'asian');
+            }, 'sp_date_picker', 'asian', 'dateFormat');
             fmtRow.querySelector('.tm-sp-row').title =
                 T.sp_tip_date_format || 'Where to see it: date entries shown inside the Download History panel.';
             grpMedia.append(fmtRow);
@@ -9039,11 +8896,8 @@ const _callPageFn = (fn, thisArg, args) => Reflect.apply(fn, thisArg, args);
                     showToast((T.sp_grid_media_btn_label || 'Media Grid Buttons') + ' → ' + (next ? (T.status_on || 'On') : (T.status_off || 'Off')));
                     if (!next) document.querySelectorAll('.tm-grid-btn-layer').forEach(el => el.remove());
                 },
-                'grid_media_btn'
+                'grid_media_btn', 'mediaGridButtons'
             );
-            const gridBtnIcon = document.createElement('span');
-            setHTML(gridBtnIcon, '<svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" style="vertical-align:-2px;margin-right:6px;"><rect x="3" y="3" width="6" height="6" rx="1"/><rect x="9.5" y="3" width="6" height="6" rx="1"/><rect x="16" y="3" width="5" height="6" rx="1"/><rect x="3" y="9.5" width="6" height="6" rx="1"/><rect x="9.5" y="9.5" width="6" height="6" rx="1"/><rect x="16" y="9.5" width="5" height="6" rx="1"/><rect x="3" y="16" width="6" height="5" rx="1"/><rect x="9.5" y="16" width="6" height="5" rx="1"/><rect x="16" y="16" width="5" height="5" rx="1"/></svg>');
-            gridBtnRow.querySelector('.tm-sp-row-label')?.prepend(gridBtnIcon);
             gridBtnRow.title =
                 T.sp_grid_media_btn_desc || 'Where to see it: a triangle download button on each thumbnail, on your profile\'s /media page (grid view).';
             grpMedia.append(gridBtnRow);
@@ -9057,11 +8911,8 @@ const _callPageFn = (fn, thisArg, args) => Reflect.apply(fn, thisArg, args);
                     showToast((T.sp_avatar_media_btn_label || 'Avatar Media Shortcut') + ' → ' + (next ? (T.status_on || 'On') : (T.status_off || 'Off')));
                     if (!next) document.querySelectorAll('.tm-avatar-media-btn').forEach(el => el.remove());
                 },
-                'avatar_media_btn'
+                'avatar_media_btn', 'avatarMediaShortcut'
             );
-            const avatarBtnIcon = document.createElement('span');
-            setHTML(avatarBtnIcon, '<svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="vertical-align:-2px;margin-right:6px;"><polygon points="12,2 2,7 12,12 22,7"/><polyline points="2,12 12,17 22,12"/><polyline points="2,17 12,22 22,17"/></svg>');
-            avatarBtnRow.querySelector('.tm-sp-row-label')?.prepend(avatarBtnIcon);
             avatarBtnRow.title =
                 T.sp_avatar_media_btn_desc || 'Where to see it: a small shortcut button next to user avatars on the timeline, linking directly to that user\'s /media page.';
             grpMedia.append(avatarBtnRow);
@@ -9073,7 +8924,7 @@ const _callPageFn = (fn, thisArg, args) => Reflect.apply(fn, thisArg, args);
             umAvatarWrap.style.cssText = 'display: flex; align-items: center; justify-content: space-between; cursor: default; padding-top: 2px; padding-bottom: 10px;';
             const umAvatarLbl = document.createElement('span');
             umAvatarLbl.className = 'tm-sp-row-label';
-            umAvatarLbl.style.cssText = 'font-size: 12px; opacity: 0.75; padding-left: 20px;';
+            umAvatarLbl.style.cssText = 'font-size: 12px; opacity: 0.75; padding-left: 19px;';
             umAvatarLbl.textContent = T.sp_avatar_to_um_label || 'Open Media Wall instead';
             umAvatarWrap.appendChild(umAvatarLbl);
 
@@ -9106,8 +8957,7 @@ const _callPageFn = (fn, thisArg, args) => Reflect.apply(fn, thisArg, args);
             umTabTop.style.cssText = 'display: flex; align-items: center; justify-content: space-between; width: 100%;';
             const umTabLbl = document.createElement('span');
             umTabLbl.className = 'tm-sp-row-label';
-            setHTML(umTabLbl, '<svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" style="vertical-align:-2px;margin-right:6px;"><rect x="3" y="3" width="8" height="8" rx="1"/><rect x="13" y="3" width="8" height="5" rx="1"/><rect x="13" y="10" width="8" height="4" rx="1"/><rect x="3" y="13" width="5" height="8" rx="1"/><rect x="10" y="16" width="5" height="5" rx="1"/><rect x="16" y="16" width="5" height="5" rx="1"/></svg>');
-            umTabLbl.append(T.sp_unified_media_tab_label || 'Media Wall Tab');
+            umTabLbl.appendChild(makeIconTitle(T.sp_unified_media_tab_label || 'Media Wall Tab', 'mediaWallTab', 14));
             umTabTop.prepend(umTabLbl);
             if (isFeatureNew('unified_media_tab')) {
                 const umTabBadge = document.createElement('span');
@@ -9131,7 +8981,7 @@ const _callPageFn = (fn, thisArg, args) => Reflect.apply(fn, thisArg, args);
                         if (next) {
                             _umEnsureTab();
                         } else {
-                            document.querySelectorAll(`.${UM_TAB_CLASS}`).forEach(el => el.remove());
+                            document.querySelectorAll(`.${UM_TAB_CLASS}`).forEach(el => (el.closest(`.${UM_TAB_WRAP_CLASS}`) || el).remove());
                             _umCloseOverlay();
                         }
                     } catch (e) {
@@ -9162,7 +9012,7 @@ const _callPageFn = (fn, thisArg, args) => Reflect.apply(fn, thisArg, args);
                     showToast((T.sp_custom_filename_label || 'Custom Filename') + ' → ' + (next ? (T.status_on || 'On') : (T.status_off || 'Off')));
                     _syncCustomFilenameChildDisabled();
                 },
-                'custom_filename_toggle'
+                'custom_filename_toggle', 'customFilename'
             );
             grpMedia.append(customFnRow);
 
@@ -9409,6 +9259,25 @@ const _callPageFn = (fn, thisArg, args) => Reflect.apply(fn, thisArg, args);
             })();
             grpMedia.append(customFnWrap);
 
+            {
+                const apRow = makeSwitchRow(
+                    T.sp_disable_autoplay || 'Disable Autoplay',
+                    _apBlocked,
+                    (next) => {
+                        GM_setValue(KEY_DISABLE_AUTOPLAY, next);
+                        if (next) document.querySelectorAll('video').forEach(v => { if (!_apOwnVideos.has(v)) v.pause(); });
+                        showToast((T.sp_disable_autoplay || 'Disable Autoplay') + ' → ' + (next ? (T.status_on || 'On') : (T.status_off || 'Off')));
+                    },
+                    'sp_disable_autoplay', null, 'disableAutoplay'
+                );
+                const apDesc = document.createElement('span');
+                apDesc.className = 'tm-sp-row-desc';
+                apDesc.style.whiteSpace = 'normal';
+                apDesc.textContent = T.sp_disable_autoplay_desc || 'Videos and GIFs stay paused until you play them yourself.';
+                apRow.querySelector('.tm-sp-row-left').appendChild(apDesc);
+                grpMedia.append(apRow);
+            }
+
             const _syncCustomFilenameChildDisabled = () => {
                 const isOn = GM_getValue(KEY_CUSTOM_FILENAME_ENABLED, false);
                 customFnWrap.classList.toggle('tm-sp-disabled-child', !isOn);
@@ -9435,7 +9304,7 @@ const _callPageFn = (fn, thisArg, args) => Reflect.apply(fn, thisArg, args);
                     showToast((T.sp_grp_on_dl || 'Group on Download') + ' → ' + (next ? (T.status_on || 'On') : (T.status_off || 'Off')));
                     _syncGroupChildrenDisabled();
                 },
-                'sp_group_on_dl'
+                'sp_group_on_dl', 'groupOnDownload'
             );
             groupOnDlRow.title =
                 T.sp_tip_group_on_dl || 'Where to see it: open the Download History panel — downloaded items will be organized into groups instead of one flat list.';
@@ -9467,7 +9336,7 @@ const _callPageFn = (fn, thisArg, args) => Reflect.apply(fn, thisArg, args);
                     _syncGroupChildrenDisabled();
                 },
                 'sp_group_popup_style', 'list',
-                36, 36
+                36, 36, 'popupStyle'
             );
             popupStyleRow.querySelector('.tm-sp-row').title =
                 T.sp_tip_popup_style || "Choose how a group's popup menu is displayed when you hover or click it (Fan / List).";
@@ -9695,7 +9564,8 @@ const _callPageFn = (fn, thisArg, args) => Reflect.apply(fn, thisArg, args);
                     const next = cfg.fanMaskEnabled === false ? true : false;
                     _saveMaskCfg({ fanMaskEnabled: next });
                     showToast((T.sp_grp_fan_mask || 'Fan Backdrop') + ' → ' + (next ? (T.status_on || 'On') : (T.status_off || 'Off')));
-                }
+                },
+                null, 'fanBackdrop'
             );
             fanMaskRow.title =
                 T.sp_tip_fan_mask || 'Where to see it: expand a group\'s fan-shaped popup menu — a backdrop mask appears behind it (color/opacity/shape configurable below).';
@@ -10222,7 +10092,7 @@ const _callPageFn = (fn, thisArg, args) => Reflect.apply(fn, thisArg, args);
                         }
                     }
                 }
-            }, 'sp_dock_picker', 'arrow');
+            }, 'sp_dock_picker', 'arrow', undefined, undefined, 'dockStyle');
             dockStyleRow.querySelector('.tm-sp-row').title =
                 T.sp_tip_dock_style || 'Appearance of the auto-hide edge handle on the History Panel.';
             grpHist.append(dockStyleRow);
@@ -10269,7 +10139,7 @@ const _callPageFn = (fn, thisArg, args) => Reflect.apply(fn, thisArg, args);
                         GM_setValue(KEY_DOCK_REMEMBER_POS, next);
                         showToast('📌 ' + (T.sp_dock_remember_pos || 'Remember Edge Position') + ' → ' + (next ? (T.status_on || 'On') : (T.status_off || 'Off')));
                     },
-                    'sp_dock_remember_pos'
+                    'sp_dock_remember_pos', 'rememberEdgePosition'
                 );
                 const _remDesc = document.createElement('span');
                 _remDesc.className = 'tm-sp-row-desc';
@@ -10288,7 +10158,7 @@ const _callPageFn = (fn, thisArg, args) => Reflect.apply(fn, thisArg, args);
                         if (existPanel) existPanel.dispatchEvent(new CustomEvent('tm-hist-reset-pos'));
                         showToast('↺ ' + (T.sp_dock_reset_pos || 'Reset Panel Position'));
                     },
-                    'sp_dock_reset_pos'
+                    'sp_dock_reset_pos', 'resetPanelPosition'
                 );
                 const _rstDesc = document.createElement('span');
                 _rstDesc.className = 'tm-sp-row-desc';
@@ -10309,7 +10179,7 @@ const _callPageFn = (fn, thisArg, args) => Reflect.apply(fn, thisArg, args);
                         document.dispatchEvent(new CustomEvent('tm-disable-history-sync'));
                     },
                     'sp_disable_history',
-                    'tm-disable-history-sync'
+                    'tm-disable-history-sync', 'disableDownloadHistory'
                 );
                 const _disableHistDesc = document.createElement('span');
                 _disableHistDesc.className = 'tm-sp-row-desc';
@@ -10330,7 +10200,6 @@ const _callPageFn = (fn, thisArg, args) => Reflect.apply(fn, thisArg, args);
                 KEY_TF_CSS_SIMPLIFY, KEY_GRID_MEDIA_BTN,
                 KEY_AVATAR_MEDIA_BTN, KEY_CUSTOM_FILENAME_ENABLED, KEY_CUSTOM_FILENAME_TEMPLATE,
                 KEY_GROUP_POPUP_STYLE, KEY_TEXT_BM_CFG,
-                KEY_LEGACY_MEDIA_GRID,
                 KEY_APP_THEME, KEY_APP_THEME_HISTORY, KEY_THEME_SYNC,
                 KEY_CUSTOM_THEME_ENABLED, KEY_CUSTOM_THEME_COLORS,
                 KEY_LINK_ICON_STYLE, KEY_MEDIA_ICON_STYLE, KEY_SP_GROUP_OPEN,
@@ -10338,6 +10207,8 @@ const _callPageFn = (fn, thisArg, args) => Reflect.apply(fn, thisArg, args);
                 KEY_LB_MOSAIC_NUMBERS, KEY_LB_MOSAIC_GAP_X, KEY_LB_MOSAIC_GAP_Y, KEY_LB_MOSAIC_RADIUS,
                 KEY_DISABLE_HISTORY,
                 KEY_UNIFIED_MEDIA_TAB,
+                KEY_DISABLE_AUTOPLAY,
+                KEY_AVATAR_TO_UM, KEY_UM_VIDEO_VOLUME, KEY_UM_VIDEO_MUTED,
             ];
             function _exportSettings(skipFollowUp = false) {
                 const snap = {};
@@ -10361,12 +10232,27 @@ const _callPageFn = (fn, thisArg, args) => Reflect.apply(fn, thisArg, args);
                     const data = JSON.parse(json);
                     const valid = new Set(ALL_SETTING_KEYS);
                     let appliedCount = 0;
+                    const langState = () => {
+                        const code = GM_getValue(KEY_LANG, null);
+                        return code === 'custom' ? code + GM_getValue(KEY_CUSTOM_LANG, '') : code;
+                    };
+                    const langBefore = langState();
                     Object.entries(data).forEach(([k, v]) => {
                         if (valid.has(k) && ['string', 'number', 'boolean'].includes(typeof v)) { GM_setValue(k, v); appliedCount++; }
                     });
                     if (appliedCount === 0) throw new Error('no valid setting keys');
                     showToast(T.sp_settings_imported_toast || '✅ Settings imported.', 3000, 'success');
+                    _refreshDateFormatCache();
+                    _refreshCustomFilenameCache();
                     createSettingsPanel();
+                    if (langState() !== langBefore) {
+                        const code = GM_getValue(KEY_LANG, 'en');
+                        let langName = TR[code]?.langName || code;
+                        if (code === 'custom') {
+                            try { langName = JSON.parse(GM_getValue(KEY_CUSTOM_LANG, '{}')).langName || code; } catch (_) {}
+                        }
+                        if (confirm(_fmt(T.confirm_lang_reload, { lang: langName }))) { location.reload(); return; }
+                    }
                     if (!skipFollowUp) {
                         _showBackupFollowUp(
                             T.bk_followup_imp_hist || 'Also restore download history from a file?',
@@ -10471,7 +10357,8 @@ const _callPageFn = (fn, thisArg, args) => Reflect.apply(fn, thisArg, args);
                     KEY_LB_MOSAIC_GAP_X, KEY_LB_MOSAIC_GAP_Y, KEY_LB_MOSAIC_RADIUS,
                 ];
                 RESET_KEYS.forEach(k => GM_deleteValue(k));
-                GM_setValue(KEY_SEEN_FEATURES, JSON.stringify(NEW_FEATURE_IDS));
+                _seedSeenFeatures();
+                _refreshDateFormatCache();
                 const _linkBtnWasHidden  = !_cachedShowLinkBtn;
                 const _mediaBtnWasHidden = !_cachedShowMediaBtn;
                 _cachedShowLinkBtn  = GM_getValue(KEY_SHOW_LINK_BTN, true);
@@ -10481,7 +10368,7 @@ const _callPageFn = (fn, thisArg, args) => Reflect.apply(fn, thisArg, args);
                 }
                 buildContent();
                 showToast(T.sp_settings_reset_toast || '✅ Settings reset to defaults.', 2500, 'success');
-            });
+            }, null, 'resetDefaults');
             resetRow.style.opacity = '0.7';
             resetRow.title = T.sp_tip_reset_defaults || 'Reset all settings to their default values (a confirmation dialog will list exactly what is affected).';
             grpAdv.append(resetRow);
@@ -10826,42 +10713,6 @@ const _callPageFn = (fn, thisArg, args) => Reflect.apply(fn, thisArg, args);
                 _tfItems.forEach(([label, desc, key, tfKey, featureId]) => {
                     tfGroupBody.appendChild(_makeTfToggleRow(label, desc, key, tfKey, featureId));
                 });
-
-                if (GM_getValue(KEY_LEGACY_MEDIA_GRID, false)) {
-                    GM_setValue(KEY_LEGACY_MEDIA_GRID, false);
-                }
-                const _makeLegacyGridRow = () => {
-                    const row = document.createElement('div');
-                    row.className = 'tm-tf-row';
-
-                    const left = document.createElement('div');
-                    left.className = 'tm-tf-row-left';
-                    const nameEl = document.createElement('span');
-                    nameEl.className = 'tm-tf-row-name';
-                    nameEl.textContent = T.sp_legacy_grid_label || 'Legacy Media Grid';
-                    const descEl = document.createElement('span');
-                    descEl.className = 'tm-tf-row-desc';
-                    descEl.textContent = T.sp_legacy_grid_frozen_desc || 'Temporarily unavailable after a recent X update. A fix is being investigated.';
-                    left.appendChild(nameEl);
-                    left.appendChild(descEl);
-                    row.appendChild(left);
-
-                    const right = document.createElement('div');
-                    right.className = 'tm-tf-row-right';
-                    const valEl = document.createElement('span');
-                    valEl.className = 'tm-tf-val-off';
-                    valEl.textContent = T.sp_legacy_grid_frozen_val || 'Unavailable';
-                    right.appendChild(valEl);
-                    row.appendChild(right);
-
-                    row.style.opacity = '0.6';
-                    row.style.cursor = 'not-allowed';
-                    row.addEventListener('click', () => {
-                        showToast(T.toast_legacy_grid_frozen || 'Legacy Media Grid is temporarily unavailable after a recent X update.');
-                    });
-                    return row;
-                };
-                tfGroupBody.appendChild(_makeLegacyGridRow());
             }
 
             const SVG_CHEVRONS_OUT = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M7 8l5-5 5 5"/><path d="M7 16l5 5 5-5"/></svg>';
@@ -10900,11 +10751,7 @@ const _callPageFn = (fn, thisArg, args) => Reflect.apply(fn, thisArg, args);
             const helpLabel = T.menu_help ? T.menu_help.replace(/^📖\s*/, '') : 'Help / Manual';
             const helpRow = makeRow(helpLabel, '', () => {
                 showHelpModal();
-            });
-            const _hLbl = helpRow.querySelector('.tm-sp-row-label');
-            const _hIcon = makeIconTitle(helpLabel, 'book');
-            _hIcon.classList.add('tm-sp-row-label');
-            _hLbl.replaceWith(_hIcon);
+            }, null, 'helpManual');
             helpRow.style.borderTop = `1px solid ${C.border}`;
             helpRow.title = T.sp_tip_help || 'Open the help/manual document.';
             panel.appendChild(helpRow);
@@ -10929,7 +10776,6 @@ const _callPageFn = (fn, thisArg, args) => Reflect.apply(fn, thisArg, args);
             if (e.target.closest('.tm-sp-picker'))            return;
             if (e.target.closest('#tm-cfn-menu-el'))          return;
             if (e.target.closest('#tm-theme-palette-modal'))  return;
-            if (e.target.closest('#tm-legacy-grid-confirm-modal')) return;
             wrapper.setAttribute('data-open', 'false');
         }, { signal: _spClickAC.signal });
 
@@ -13619,7 +13465,6 @@ const _callPageFn = (fn, thisArg, args) => Reflect.apply(fn, thisArg, args);
         const { render, getSearchInput, getSearchDrop, setQuery } = deps;
         let _searchDropVisible = false;
 
-        const _SRCH_HIST_MAX = 30;
         function _loadSearchHist() {
             try { return JSON.parse(GM_getValue(KEY_SEARCH_HISTORY, '[]')); } catch (_) { return []; }
         }
@@ -14739,6 +14584,7 @@ const _callPageFn = (fn, thisArg, args) => Reflect.apply(fn, thisArg, args);
                             + _mergeImportedGroups(importedTextGroups, getTextGroups, saveTextGroups);
 
                         const addCount = _mergeImportedRecords(imported);
+                        _mergeImportedSearchHistory(parsed.searchHistory);
                         _invalidateRecordsCache();
                         showToast(groupAddCount > 0
                             ? `✅ Imported ${addCount} record(s), ${groupAddCount} group(s)`
@@ -17098,12 +16944,9 @@ const _callPageFn = (fn, thisArg, args) => Reflect.apply(fn, thisArg, args);
             box-sizing: border-box;
             opacity: 0.75;
             cursor: pointer;
-            margin-left: 4px;
+            margin-left: auto;
             transition: opacity 0.2s, filter 0.2s, color 0.15s;
             color: #536471;
-        }
-        .custom-copy-icon {
-            margin-left: auto;
         }
         @media (prefers-color-scheme: dark) {
             .${BUTTON_CLASS}, .custom-copy-icon { color: #71767b; }
@@ -17917,7 +17760,8 @@ const _callPageFn = (fn, thisArg, args) => Reflect.apply(fn, thisArg, args);
         modal.addEventListener('touchmove', e => e.preventDefault(), { passive: false });
         const video = document.createElement('video');
         video.controls = true;
-        video.autoplay = true;
+        _apOwnVideos.add(video);
+        video.autoplay = !_apBlocked();
         video.volume = Math.max(0, Math.min(1, parseFloat(GM_getValue(KEY_VIDEO_VOLUME, '1')) || 1));
         video.addEventListener('volumechange', () => {
             GM_setValue(KEY_VIDEO_VOLUME, String(video.volume));
@@ -18026,7 +17870,7 @@ const _callPageFn = (fn, thisArg, args) => Reflect.apply(fn, thisArg, args);
 
         function updatePlayer() {
             video.src = videoUrls[currentIndex];
-            video.play().catch(() => {});
+            if (!_apBlocked()) video.play().catch(() => {});
             video.playbackRate = parseFloat(_speed) || 1;
             video.loop = _loop;
             if (total > 1) {
@@ -18061,6 +17905,7 @@ const _callPageFn = (fn, thisArg, args) => Reflect.apply(fn, thisArg, args);
                 vpGalleryBtn.style.background = _vpGalleryOpen ? 'rgba(29,155,240,0.75)' : 'rgba(0,0,0,0.6)';
                 vpGalleryPanel.classList.toggle('tm-gp-open', _vpGalleryOpen);
             } else {
+                e.preventDefault();
                 video.paused ? video.play().catch(() => {}) : video.pause();
             }
         };
@@ -20116,6 +19961,16 @@ const _callPageFn = (fn, thisArg, args) => Reflect.apply(fn, thisArg, args);
                 screenName = match[1];
                 id = match[2];
                 break;
+            }
+        }
+        if (id === '0000') {
+            const outer = article.parentElement?.closest('article');
+            const card = outer && article.closest('[data-href*="/status/"]');
+            const match = card && outer.contains(card)
+                && card.getAttribute('data-href').match(/\/([a-zA-Z0-9_]+)\/status\/(\d+)/);
+            if (match) {
+                [, screenName, id] = match;
+                displayName = article.querySelector('div[dir="auto"]')?.textContent.trim() || displayName;
             }
         }
         const _postDateObj = _idToDate(id);
@@ -22352,7 +22207,7 @@ const _callPageFn = (fn, thisArg, args) => Reflect.apply(fn, thisArg, args);
 
             const badge = document.createElement('a');
             badge.className = AVATAR_BTN_CLASS;
-            const mediaHref = `https://${location.hostname}/${screenName}/media?filter=photo`;
+            const mediaHref = `https://${location.hostname}/${screenName}/media`;
             badge.href = mediaHref;
             badge.rel = 'noopener noreferrer';
             const _umRedirect = _umAvatarRedirectEnabled();
@@ -22368,7 +22223,7 @@ const _callPageFn = (fn, thisArg, args) => Reflect.apply(fn, thisArg, args);
                     try { _umOpenOverlay(screenName); return; } catch (e2) { _log('UM', 'avatar shortcut → overlay failed, falling back to /media nav:', e2); }
                 }
                 try {
-                    history.pushState({ tmNav: true }, '', `/${screenName}/media?filter=photo`);
+                    history.pushState({ tmNav: true }, '', `/${screenName}/media`);
                     window.dispatchEvent(new Event('popstate'));
                 } catch (_) { window.open(mediaHref, '_blank'); }
             });
@@ -22430,6 +22285,8 @@ const _callPageFn = (fn, thisArg, args) => Reflect.apply(fn, thisArg, args);
                 (_cachedClickMode === 'classic' && !!_existingBtnForModeCheck._menuAC)
             );
             const _btnStableCheck = _cachedShowMediaBtn ? _existingBtnForModeCheck : !_existingBtnForModeCheck;
+
+            _tlScanArticleForDragHandles(article);
 
             if (_processedArticles.has(article) && _sameContent && _btnStableCheck && !_modeStale) {
                 return;
@@ -22726,7 +22583,6 @@ const _callPageFn = (fn, thisArg, args) => Reflect.apply(fn, thisArg, args);
         };
     }
 
-    const UM_TAB_CLASS     = 'tm-um-tab';
     const UM_OVERLAY_ID    = 'tm-um-overlay';
     const UM_OVERLAY_ZIDX  = 9999995;
 
@@ -22800,7 +22656,11 @@ const _callPageFn = (fn, thisArg, args) => Reflect.apply(fn, thisArg, args);
             }
             _umOpenOverlay(tab.dataset.umScreenName);
         });
-        tablist.appendChild(tab);
+        const wrap = document.createElement('div');
+        wrap.className = UM_TAB_WRAP_CLASS;
+        wrap.style.cssText = 'display:flex; flex:0 0 auto;';
+        wrap.appendChild(tab);
+        tablist.appendChild(wrap);
     }
 
     function _umLabel() {
@@ -22873,10 +22733,10 @@ const _callPageFn = (fn, thisArg, args) => Reflect.apply(fn, thisArg, args);
         exitBtn.addEventListener('mouseleave', () => { exitBtn.style.background = 'transparent'; });
         exitBtn.addEventListener('click', (e) => {
             e.preventDefault(); e.stopPropagation();
-            const mediaUrl = `https://${location.hostname}/${screenName}/media?filter=photo`;
+            const mediaUrl = `https://${location.hostname}/${screenName}/media`;
             _umCloseOverlay();
             try {
-                history.pushState({ tmNav: true }, '', `/${screenName}/media?filter=photo`);
+                history.pushState({ tmNav: true }, '', `/${screenName}/media`);
                 window.dispatchEvent(new Event('popstate'));
             } catch (_) { window.open(mediaUrl, '_blank'); }
         });
@@ -22997,13 +22857,32 @@ const _callPageFn = (fn, thisArg, args) => Reflect.apply(fn, thisArg, args);
     const _UM_WHEEL_STEP = 0.1;
     let _umPinBadgeEl = null;
 
+    const _UM_GLIDE_FRAME_MS = 1000 / 60;
+    const _UM_GLIDE_MIN_SPEED = 10;
+    const _UM_GLIDE_MAX_SPEED = 60;
+    const _UM_GLIDE_STOP_SPEED = 0.5;
+    const _UM_GLIDE_FRICTION = 0.90;
+    const _UM_GLIDE_BOUNCE = 0.4;
+    const _UM_GLIDE_SAMPLE_MS = 80;
+    const _UM_GLIDE_STALE_MS = 60;
+    const _UM_GLIDE_MIN_SPAN_MS = 12;
+
+    const _umTrail = [];
+    const _umTrackPointer = e => {
+        if (e.type === 'mousedown') _umTrail.length = 0;
+        else if (!(e.buttons & 1)) return;
+        _umTrail.push({ x: e.clientX, y: e.clientY, t: e.timeStamp });
+        while (_umTrail.length > 2 && e.timeStamp - _umTrail[0].t > _UM_GLIDE_SAMPLE_MS) _umTrail.shift();
+    };
+    document.addEventListener('mousedown', _umTrackPointer, true);
+    document.addEventListener('mousemove', _umTrackPointer, true);
+
     let _umSizeBoostOn = false;
     const _UM_SIZE_BOOST_RATIO = 1.5;
 
     if (!document.getElementById('tm-um-focus-style')) {
         const _umFocusStyle = document.createElement('style');
         _umFocusStyle.id = 'tm-um-focus-style';
-        const _umPinBorderColor = _isDarkTheme() ? '#f59e0b' : '#b45309';
         _umFocusStyle.textContent = `
             .tm-um-focus-overlay {
                 position: fixed; z-index: 9999996; overflow: hidden; background: #000;
@@ -23038,9 +22917,21 @@ const _callPageFn = (fn, thisArg, args) => Reflect.apply(fn, thisArg, args);
             }
             .tm-um-cell:hover::before { visibility: visible; transition-delay: 0s; }
             .tm-um-focus-overlay.tm-um-pinned {
-                border: 3px solid ${_umPinBorderColor};
-                box-shadow: 0 20px 60px rgba(0,0,0,0.7), 0 0 0 1px rgba(245,158,11,0.35),
-                    inset 0 1px 0 rgba(255,255,255,0.18), inset 0 -1px 0 rgba(0,0,0,0.35);
+                box-shadow: 2px 3px 6px rgba(0,0,0,0.30),
+                    8px 11px 20px rgba(0,0,0,0.32),
+                    18px 26px 52px rgba(0,0,0,0.40);
+            }
+            .tm-um-focus-overlay.tm-um-pinned::after {
+                content: ''; position: absolute; inset: 0; z-index: 1;
+                border-radius: inherit; pointer-events: none;
+                box-shadow: inset 0 0 0 1px rgba(127,127,127,0.30);
+            }
+            @keyframes tm-um-restore-fade { from { opacity: 0; } }
+            .tm-um-focus-overlay.tm-um-restoring { animation: tm-um-restore-fade 0.25s ease-out; }
+            .tm-um-restore-fail {
+                position: absolute; inset: 0; z-index: 1; display: flex; align-items: center; justify-content: center;
+                pointer-events: none; background: rgba(0,0,0,0.45);
+                font: 700 28px/1 system-ui, sans-serif; color: #fff; text-shadow: 0 1px 4px rgba(0,0,0,0.8);
             }
             .tm-um-focus-overlay .tm-um-pin-close {
                 display: none; position: absolute; top: 6px; right: 6px; width: 26px; height: 26px;
@@ -23052,11 +22943,15 @@ const _callPageFn = (fn, thisArg, args) => Reflect.apply(fn, thisArg, args);
             .tm-um-focus-overlay.tm-um-pinned:hover .tm-um-pin-close { display: flex; }
             .tm-um-pin-badge {
                 position: fixed; right: 16px; bottom: 16px; z-index: 9999996;
-                background: ${_umPinBorderColor}; color: #1a1300; font: 700 13px/1 system-ui, sans-serif;
-                padding: 9px 14px; border-radius: 999px; cursor: pointer; user-select: none;
+                background: #0f1419; color: #fff; border: 2px solid #fff;
+                font: 700 14px/16px system-ui, sans-serif; font-variant-numeric: tabular-nums;
+                padding: 8px 14px; border-radius: 999px; cursor: pointer; user-select: none;
                 box-shadow: 0 4px 16px rgba(0,0,0,0.4);
-                display: none; align-items: center; gap: 6px;
+                display: none; align-items: center; gap: 7px;
+                transition: background-color 0.15s ease;
             }
+            .tm-um-pin-badge:hover { background: #26323d; }
+            .tm-um-pin-badge svg { flex: none; display: block; }
             .tm-um-pin-badge.tm-um-visible { display: inline-flex; }
             .tm-um-tab-notify-dot {
                 position: absolute; top: 6px; right: 6px;
@@ -23084,6 +22979,14 @@ const _callPageFn = (fn, thisArg, args) => Reflect.apply(fn, thisArg, args);
             .tm-um-grid[data-um-filter="video"] .tm-um-cell[data-um-kind="photo"] {
                 display: none;
             }
+            .tm-tl-pin-container {
+                cursor: grab;
+                transition: box-shadow 0.15s ease;
+            }
+            .tm-tl-pin-container:hover {
+                box-shadow: inset 0 0 0 1px rgba(29,155,240,0.35);
+            }
+            .tm-tl-pin-container:active { cursor: grabbing; }
         `;
         const _appendUmStyle = () => document.head.appendChild(_umFocusStyle);
         if (document.head) _appendUmStyle();
@@ -23092,6 +22995,7 @@ const _callPageFn = (fn, thisArg, args) => Reflect.apply(fn, thisArg, args);
 
     function _umCollapseOverlay(ov) {
         if (!ov) return;
+        _umStopGlide(ov);
         if (_umFocusedCell === ov) _umFocusedCell = null;
         if (_umPinnedFloats.has(ov)) { _umPinnedFloats.delete(ov); _umUpdatePinBadge(); }
         _umApplyWheelPaint(ov);
@@ -23108,19 +23012,217 @@ const _callPageFn = (fn, thisArg, args) => Reflect.apply(fn, thisArg, args);
 
     function _umCollapseFocus() { if (_umFocusedCell) _umCollapseOverlay(_umFocusedCell); }
 
+    let _umNativeRadiusPx = null;
+    const _UM_PIN_RADIUS_FALLBACK = 12;
+    function _umPinRadius(srcEl) {
+        try {
+            const art = srcEl?.closest?.('article');
+            if (art) {
+                for (let node = srcEl; node && node !== art; node = node.parentElement) {
+                    const raw = getComputedStyle(node).borderTopLeftRadius;
+                    if (raw.includes('%')) continue;
+                    const r = parseFloat(raw);
+                    if (r > 0) { _umNativeRadiusPx = Math.min(r, 24); break; }
+                }
+            }
+        } catch (_) {  }
+        return `${_umNativeRadiusPx ?? _UM_PIN_RADIUS_FALLBACK}px`;
+    }
+
     function _umPinFloat(ov) {
         if (_umPinnedFloats.has(ov)) return;
         if (_umFocusedCell === ov) _umFocusedCell = null;
         _umPinnedFloats.add(ov);
         ov.classList.add('tm-um-pinned');
+        ov.style.borderRadius = _umPinRadius(ov._umSourceCell);
         _umUpdatePinBadge();
     }
+
+    const _UM_PIN_STORE_KEY = 'tm_um_pinned_floats';
+    const _UM_PIN_STORE_VER = 1;
+    const _UM_PIN_STORE_MAX = 50;
+    const _UM_PIN_URL_RE = /^https:\/\/[a-z0-9-]+\.twimg\.com\//i;
+    const _umOkUrl = u => typeof u === 'string' && _UM_PIN_URL_RE.test(u);
+    let _umPinRestoreDone = false;
+    let _umPinPersistTimer = null;
+
+    function _umSerializeOnePinned(ov) {
+        if (ov._umLeaving) return null;
+        const w = ov._umFocusW, h = ov._umFocusH, left = ov._umCurLeft, top = ov._umCurTop;
+        if (![w, h, left, top].every(Number.isFinite)) return null;
+        const e = { w, h, left, top };
+        const src = ov._umSourceCell;
+        let dl = ov._umDlInfo || null;
+        if (!dl && src && typeof src._umFilename === 'function' && typeof src._umMediaUrl === 'string') {
+            try { dl = { url: src._umMediaUrl, filename: src._umFilename() }; } catch (_) { dl = null; }
+        }
+        if (dl && _umOkUrl(dl.url) && typeof dl.filename === 'string') e.dl = { url: dl.url, filename: dl.filename };
+        const key = src?._umMediaUrl ?? ov._umMediaUrl;
+        if (typeof key === 'string') e.key = key;
+
+        const vid = ov.querySelector('video');
+        if (vid) {
+            const url = vid.currentSrc || vid.getAttribute('src') || '';
+            if (!_umOkUrl(url)) return null;
+            e.kind = 'video'; e.videoUrl = url;
+            const poster = vid.getAttribute('poster') || '';
+            if (_umOkUrl(poster)) e.thumb = poster;
+        } else {
+            if (!_umOkUrl(ov._umOrigPhotoUrl)) return null;
+            e.kind = 'photo'; e.photoUrl = ov._umOrigPhotoUrl;
+        }
+        return e;
+    }
+
+    function _umSerializePinned() {
+        const ordered = [...document.querySelectorAll('.tm-um-pinned')].filter(ov => _umPinnedFloats.has(ov));
+        for (const ov of _umPinnedFloats) if (!ordered.includes(ov)) ordered.push(ov);
+        const items = [];
+        for (const ov of ordered) {
+            try { const e = _umSerializeOnePinned(ov); if (e) items.push(e); } catch (_) {  }
+        }
+        return items.slice(-_UM_PIN_STORE_MAX);
+    }
+
+    function _umPersistPinned() {
+        if (!_umPinRestoreDone) return;
+        clearTimeout(_umPinPersistTimer);
+        try {
+            const items = _umSerializePinned();
+            if (items.length) sessionStorage.setItem(_UM_PIN_STORE_KEY, JSON.stringify({ v: _UM_PIN_STORE_VER, rad: _umNativeRadiusPx, items }));
+            else sessionStorage.removeItem(_UM_PIN_STORE_KEY);
+        } catch (_) {  }
+    }
+
+    function _umSchedulePinPersist() {
+        if (!_umPinRestoreDone) return;
+        clearTimeout(_umPinPersistTimer);
+        _umPinPersistTimer = setTimeout(_umPersistPinned, 300);
+    }
+
+    function _umMarkRestoreFailed(ov) {
+        if (!ov || !ov.isConnected || ov.querySelector('.tm-um-restore-fail')) return;
+        const m = document.createElement('div');
+        m.className = 'tm-um-restore-fail';
+        m.textContent = '⚠';
+        ov.appendChild(m);
+    }
+
+    function _umBuildRestoredVideo(videoUrl, posterSrc) {
+        const vid = document.createElement('video');
+        _apOwnVideos.add(vid);
+        if (posterSrc) vid.poster = posterSrc;
+        vid.src = videoUrl;
+        vid.preload = 'metadata';
+        vid.loop = true; vid.playsInline = true; vid.controls = true; vid.draggable = false;
+        const _savedVol = parseFloat(GM_getValue(KEY_UM_VIDEO_VOLUME, '1'));
+        vid.volume = Number.isFinite(_savedVol) ? Math.max(0, Math.min(1, _savedVol)) : 1;
+        vid.muted = GM_getValue(KEY_UM_VIDEO_MUTED, true);
+        vid.addEventListener('volumechange', () => {
+            GM_setValue(KEY_UM_VIDEO_VOLUME, String(vid.volume));
+            GM_setValue(KEY_UM_VIDEO_MUTED, vid.muted);
+        });
+        vid.addEventListener('error', () => _umMarkRestoreFailed(vid.closest('.tm-um-focus-overlay')), { once: true });
+        return vid;
+    }
+
+    function _umRestoreOnePinned(e) {
+        if (!e || typeof e !== 'object') return;
+        const w = Number(e.w), h = Number(e.h);
+        let left = Number(e.left), top = Number(e.top);
+        if (![w, h, left, top].every(Number.isFinite) || w < 1 || h < 1 || w > 8000 || h > 8000) return;
+        const isVideo = e.kind === 'video';
+        if (isVideo ? !_umOkUrl(e.videoUrl) : (e.kind !== 'photo' || !_umOkUrl(e.photoUrl))) return;
+
+        const vw = window.innerWidth, vh = window.innerHeight, margin = 24;
+        const visible = left + w > margin && left < vw - margin && top + h > margin && top < vh - margin;
+        if (!visible) { left = Math.max(0, Math.min(vw - w, left)); top = Math.max(0, Math.min(vh - h, top)); }
+
+        const ov = document.createElement('div');
+        ov.className = 'tm-um-focus-overlay tm-um-restoring';
+        ov.dataset.floraIgnore = '';
+        ov._umSourceCell = null;
+        ov._umOrigRect = () => null;
+        ov._umFocusW = w; ov._umFocusH = h;
+        ov._umCurLeft = left; ov._umCurTop = top;
+        ov.style.width = `${w}px`; ov.style.height = `${h}px`;
+        ov.style.left = '0'; ov.style.top = '0';
+        ov.style.transformOrigin = '0 0';
+        ov.style.transform = `translate(${left}px, ${top}px) scale(1, 1)`;
+        ov.addEventListener('animationend', () => ov.classList.remove('tm-um-restoring'), { once: true });
+
+        let media;
+        if (isVideo) {
+            ov.appendChild(_umBuildRestoredVideo(e.videoUrl, _umOkUrl(e.thumb) ? e.thumb : ''));
+            media = { kind: 'video', url: null, videoUrl: e.videoUrl, w, h };
+            ov._umRestoredPaused = true;
+        } else {
+            media = { kind: 'photo', url: e.photoUrl, w, h };
+            ov._umOrigPhotoUrl = _umPhotoUrl(media, 'orig');
+            ov._umPhotoTier = 'large';
+            const img = document.createElement('img');
+            img.draggable = false;
+            img.src = _umPhotoUrl(media, 'large');
+            img.addEventListener('error', () => _umMarkRestoreFailed(ov), { once: true });
+            ov.appendChild(img);
+            img.decode().then(() => _umMaybeUpgradePhoto(ov)).catch(() => {});
+        }
+
+        const pinCloseBtn = document.createElement('div');
+        pinCloseBtn.className = 'tm-um-pin-close';
+        pinCloseBtn.textContent = '×';
+        pinCloseBtn.title = T?.unified_media_pin_close_tip || 'Close this pinned window';
+        pinCloseBtn.addEventListener('mousedown', (ev) => ev.stopPropagation());
+        pinCloseBtn.addEventListener('click', (ev) => { ev.stopPropagation(); _umCollapseOverlay(ov); });
+        ov.appendChild(pinCloseBtn);
+
+        const dl = e.dl;
+        if (dl && _umOkUrl(dl.url) && typeof dl.filename === 'string') {
+            const info = { url: dl.url, filename: dl.filename.slice(0, 255) };
+            ov._umDlInfo = info;
+            ov._umDownload = async () => {
+                try { await forceDownloadBlob(info.url, info.filename); return true; } catch (_) { return false; }
+            };
+        }
+        ov._umMediaUrl = (typeof e.key === 'string' && e.key) ? e.key : ov;
+
+        document.body.appendChild(ov);
+        _umAttachFocusInteractions(ov, null, media);
+        _umPinFloat(ov);
+    }
+
+    function _umRestorePinnedFloats() {
+        try {
+            const raw = sessionStorage.getItem(_UM_PIN_STORE_KEY);
+            if (raw) {
+                const data = JSON.parse(raw);
+                if (data && data.v === _UM_PIN_STORE_VER && Array.isArray(data.items)) {
+                    const rad = Number(data.rad);
+                    if (_umNativeRadiusPx == null && Number.isFinite(rad) && rad > 0) _umNativeRadiusPx = Math.min(rad, 24);
+                    for (const e of data.items.slice(0, _UM_PIN_STORE_MAX)) {
+                        try { _umRestoreOnePinned(e); } catch (err) { _log('UM-PIN', '還原單張釘選卡片失敗，略過', err); }
+                    }
+                }
+            }
+        } catch (err) { _log('UM-PIN', '讀取釘選存檔失敗', err); }
+        _umPinRestoreDone = true;
+        _umPersistPinned();
+    }
+
+    window.addEventListener('pagehide', _umPersistPinned);
+    document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'hidden') _umPersistPinned(); });
+    {
+        const _go = () => setTimeout(_umRestorePinnedFloats, 0);
+        if (document.body) _go(); else document.addEventListener('DOMContentLoaded', _go, { once: true });
+    }
+
+    const _UM_PIN_BADGE_ICON = '<svg viewBox="0 0 24 24" width="16" height="16" fill="currentColor" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 17v5"/><path d="M5 17h14v-1.76a2 2 0 0 0-1.11-1.79l-1.78-.9A2 2 0 0 1 15 10.76V6h1a2 2 0 0 0 0-4H8a2 2 0 0 0 0 4h1v4.76a2 2 0 0 1-1.11 1.79l-1.78.9A2 2 0 0 0 5 15.24Z"/></svg>';
 
     function _umEnsurePinBadge() {
         if (_umPinBadgeEl && _umPinBadgeEl.isConnected) return _umPinBadgeEl;
         const badge = document.createElement('div');
         badge.className = 'tm-um-pin-badge';
-        setHTML(badge, '📌 <span class="tm-um-pin-badge-count">0</span>');
+        setHTML(badge, `${_UM_PIN_BADGE_ICON}<span class="tm-um-pin-badge-count">0</span>`);
         badge.addEventListener('click', _umShowPinMenu);
         document.body.appendChild(badge);
         _umPinBadgeEl = badge;
@@ -23129,6 +23231,7 @@ const _callPageFn = (fn, thisArg, args) => Reflect.apply(fn, thisArg, args);
 
     function _umUpdatePinBadge() {
         const n = _umPinnedFloats.size;
+        _umSchedulePinPersist();
         if (n === 0) { _umPinBadgeEl?.classList.remove('tm-um-visible'); return; }
         const badge = _umEnsurePinBadge();
         const countEl = badge.querySelector('.tm-um-pin-badge-count');
@@ -23141,6 +23244,7 @@ const _callPageFn = (fn, thisArg, args) => Reflect.apply(fn, thisArg, args);
         const margin = 24;
         let idx = 0;
         for (const ov of _umPinnedFloats) {
+            _umStopGlide(ov);
             const r = ov.getBoundingClientRect();
             const visible = r.right > margin && r.left < vw - margin && r.bottom > margin && r.top < vh - margin;
             if (visible) continue;
@@ -23192,6 +23296,8 @@ const _callPageFn = (fn, thisArg, args) => Reflect.apply(fn, thisArg, args);
         const snapshot = [..._umPinnedFloats];
         if (!snapshot.length) return;
         _umPinBatchBusy = true;
+        snapshot.forEach(_umStopGlide);
+        if (mode === 'clear') { for (const ov of snapshot) ov._umLeaving = true; _umPersistPinned(); }
 
         let jobs = null;
         if (mode === 'download') {
@@ -23199,10 +23305,11 @@ const _callPageFn = (fn, thisArg, args) => Reflect.apply(fn, thisArg, args);
             const seen = new Set();
             for (const ov of snapshot) {
                 const c = ov._umSourceCell;
-                const key = c && c._umMediaUrl;
-                if (!key || typeof c._umDownload !== 'function' || seen.has(key)) continue;
+                const job = c?._umDownload || ov._umDownload;
+                const key = c?._umMediaUrl || ov._umMediaUrl;
+                if (!key || typeof job !== 'function' || seen.has(key)) continue;
                 seen.add(key);
-                jobs.push(c._umDownload);
+                jobs.push(job);
             }
         }
 
@@ -23246,7 +23353,40 @@ const _callPageFn = (fn, thisArg, args) => Reflect.apply(fn, thisArg, args);
         if (jobs && jobs.length) setTimeout(() => _umEnqueueBatchDownload(jobs), totalMs + 80);
     }
 
-    function _umCreateFocusOverlay(cell, media) {
+    function _umPhotoUrl(media, name) {
+        try {
+            const u = new URL(media.url);
+            u.searchParams.set('name', name);
+            if (media.kind !== 'photo') u.searchParams.set('format', 'jpg');
+            return u.toString();
+        } catch (_) {
+            return media.kind === 'photo' ? `${media.url}?name=${name}` : `${media.url}?format=jpg&name=${name}`;
+        }
+    }
+
+    function _umSwapPhoto(ov, url, onSwap) {
+        const next = document.createElement('img');
+        next.draggable = false;
+        next.src = url;
+        next.decode().catch(() => {}).then(() => {
+            const cur = ov.querySelector('img');
+            if (!cur || !ov.isConnected || !next.naturalWidth) return;
+            cur.replaceWith(next);
+            onSwap?.();
+        });
+    }
+
+    function _umMaybeUpgradePhoto(ov) {
+        if (ov._umPhotoTier !== 'large') return;
+        const img = ov.querySelector('img');
+        const longSide = img ? Math.max(img.naturalWidth, img.naturalHeight) : 0;
+        if (longSide < 2048) return;
+        if (Math.max(ov._umFocusW, ov._umFocusH) * window.devicePixelRatio <= longSide) return;
+        ov._umPhotoTier = 'orig';
+        _umSwapPhoto(ov, ov._umOrigPhotoUrl);
+    }
+
+    function _umCreateFocusOverlay(cell, media, opts = {}) {
         const rect = cell.getBoundingClientRect();
         const ov = document.createElement('div');
         ov.className = 'tm-um-focus-overlay';
@@ -23257,8 +23397,13 @@ const _callPageFn = (fn, thisArg, args) => Reflect.apply(fn, thisArg, args);
 
         const vw = window.innerWidth, vh = window.innerHeight;
         const ratio = (media.w && media.h) ? media.w / media.h : 1;
-        const AREA_MULT = 1.8 * 1.8 / (9 / 16);
-        let targetArea = rect.width * rect.width * AREA_MULT;
+        const AREA_MULT = opts.areaMult ?? (1.8 * 1.8 / (9 / 16));
+        let baseArea = rect.width * rect.width;
+        if (opts.fitMediaArea && rect.height > 0) {
+            const shownW = Math.min(rect.width, rect.height * ratio);
+            baseArea = Math.min(baseArea, shownW * shownW / ratio);
+        }
+        let targetArea = baseArea * AREA_MULT;
         if (_umSizeBoostOn) targetArea *= _UM_SIZE_BOOST_RATIO * _UM_SIZE_BOOST_RATIO;
         let fw = Math.sqrt(targetArea * ratio), fh = Math.sqrt(targetArea / ratio);
         if (fh > vh * 0.9) { fh = vh * 0.9; fw = fh * ratio; }
@@ -23272,8 +23417,12 @@ const _callPageFn = (fn, thisArg, args) => Reflect.apply(fn, thisArg, args);
         ov.style.transform = `translate(${rect.left}px, ${rect.top}px) scale(${rect.width / fw}, ${rect.height / fh})`;
         ov._umCurLeft = rect.left; ov._umCurTop = rect.top;
 
+        const thumbSrc = opts.thumbSrc ?? (cell.querySelector('img')?.currentSrc || '');
+
         if (media.kind !== 'photo' && media.videoUrl) {
             const vid = document.createElement('video');
+            _apOwnVideos.add(vid);
+            if (thumbSrc) vid.poster = thumbSrc;
             vid.src = media.videoUrl;
             vid.loop = true;
             vid.playsInline = true;
@@ -23289,18 +23438,25 @@ const _callPageFn = (fn, thisArg, args) => Reflect.apply(fn, thisArg, args);
                 GM_setValue(KEY_UM_VIDEO_VOLUME, String(vid.volume));
                 GM_setValue(KEY_UM_VIDEO_MUTED, vid.muted);
             });
-            vid.play().catch((err) => {
-                if (err?.name !== 'NotAllowedError') return;
-                _forcedMute = true;
-                vid.muted = true;
-                vid.play().catch(() => {});
-            });
+            if (!opts.deferVideoPlay && (opts.userGesture || !_apBlocked())) {
+                vid.play().catch((err) => {
+                    if (err?.name !== 'NotAllowedError') return;
+                    _forcedMute = true;
+                    vid.muted = true;
+                    vid.play().catch(() => {});
+                });
+            }
             ov.appendChild(vid);
         } else {
             const img = document.createElement('img');
             img.draggable = false;
-            img.src = media.kind === 'photo' ? (media.url + '?name=orig') : (media.url + '?format=jpg&name=orig');
+            const largeUrl = _umPhotoUrl(media, 'large');
+            ov._umOrigPhotoUrl = _umPhotoUrl(media, 'orig');
+            img.src = thumbSrc || largeUrl;
             ov.appendChild(img);
+            const onLarge = () => { ov._umPhotoTier = 'large'; _umMaybeUpgradePhoto(ov); };
+            if (thumbSrc) _umSwapPhoto(ov, largeUrl, onLarge);
+            else img.decode().then(onLarge).catch(() => {});
         }
 
         const pinCloseBtn = document.createElement('div');
@@ -23321,7 +23477,7 @@ const _callPageFn = (fn, thisArg, args) => Reflect.apply(fn, thisArg, args);
         if (_umFocusedCell && _umFocusedCell._umSourceCell === cell) { _umCollapseOverlay(_umFocusedCell); return; }
         if (_umFocusedCell) _umCollapseOverlay(_umFocusedCell);
 
-        const { ov, left, top } = _umCreateFocusOverlay(cell, media);
+        const { ov, left, top } = _umCreateFocusOverlay(cell, media, { userGesture: true });
         _umFocusedCell = ov;
 
         requestAnimationFrame(() => requestAnimationFrame(() => {
@@ -23352,7 +23508,7 @@ const _callPageFn = (fn, thisArg, args) => Reflect.apply(fn, thisArg, args);
 
                 if (_umFocusedCell) _umCollapseOverlay(_umFocusedCell);
 
-                const { ov } = _umCreateFocusOverlay(cell, media);
+                const { ov } = _umCreateFocusOverlay(cell, media, { userGesture: true });
                 _umPinFloat(ov);
 
                 ov.style.transition = 'none';
@@ -23360,7 +23516,6 @@ const _callPageFn = (fn, thisArg, args) => Reflect.apply(fn, thisArg, args);
                 const _rawScaleY = parseFloat(ov.style.transform.match(/,\s*([-\d.]+)\)/)?.[1]) || 1;
                 const startScaleX = Math.max(_rawScaleX, 0.72);
                 const startScaleY = Math.max(_rawScaleY, 0.72);
-                ov.style.borderRadius = '8px';
 
                 _umDrag = {
                     ov, media, cell,
@@ -23409,11 +23564,13 @@ const _callPageFn = (fn, thisArg, args) => Reflect.apply(fn, thisArg, args);
         ov.addEventListener('mousedown', (e) => {
             if (e.button !== 0) return;
             ov._umJustDragged = false;
+            const caughtGlide = _umStopGlide(ov);
             const vidEl = ov.querySelector('video');
             if (vidEl && vidEl.controls) {
                 const r = ov.getBoundingClientRect();
                 if (e.clientY - r.top > r.height - 40) return;
             }
+            if (caughtGlide) ov._umJustDragged = true;
             e.preventDefault();
             if (_umPinnedFloats.has(ov)) {
                 for (let n = ov.nextElementSibling; n; ) {
@@ -23428,7 +23585,8 @@ const _callPageFn = (fn, thisArg, args) => Reflect.apply(fn, thisArg, args);
                 offsetY: e.clientY - (ov._umCurTop ?? 0),
                 startX: e.clientX, startY: e.clientY,
                 moved: false,
-                wasPaused: ov.querySelector('video')?.paused,
+                caughtGlide,
+                wasPaused: ov.querySelector('video')?.paused ?? _apBlocked(),
             };
             ov.style.transition = 'none';
             _umBindDragGlobalListeners();
@@ -23442,6 +23600,11 @@ const _callPageFn = (fn, thisArg, args) => Reflect.apply(fn, thisArg, args);
                 const r = ov.getBoundingClientRect();
                 if (e.clientY - r.top > r.height - 40) return;
             }
+            if (vidEl && !vidEl.error && !vidEl.played.length && (_apBlocked() || ov._umRestoredPaused)) {
+                e.preventDefault();
+                vidEl.play().catch(() => {});
+                return;
+            }
             _umCollapseOverlay(ov);
         });
 
@@ -23449,6 +23612,7 @@ const _callPageFn = (fn, thisArg, args) => Reflect.apply(fn, thisArg, args);
             e.preventDefault();
             e.stopPropagation();
             if (!e.deltaY) return;
+            _umStopGlide(ov);
             const vw = window.innerWidth, vh = window.innerHeight;
             const ratio = (ov._umFocusW && ov._umFocusH) ? ov._umFocusW / ov._umFocusH : 1;
             let newW = ov._umFocusW * (e.deltaY < 0 ? (1 + _UM_WHEEL_STEP) : (1 - _UM_WHEEL_STEP));
@@ -23484,6 +23648,7 @@ const _callPageFn = (fn, thisArg, args) => Reflect.apply(fn, thisArg, args);
         ov.style.width = `${ov._umFocusW}px`;
         ov.style.height = `${ov._umFocusH}px`;
         ov.style.transform = `translate(${ov._umCurLeft ?? 0}px, ${ov._umCurTop ?? 0}px) scale(${ov._umCurScaleX ?? 1}, ${ov._umCurScaleY ?? 1})`;
+        _umMaybeUpgradePhoto(ov);
     }
 
     function _umHoldPlayState(ov, wasPaused) {
@@ -23499,17 +23664,70 @@ const _callPageFn = (fn, thisArg, args) => Reflect.apply(fn, thisArg, args);
         setTimeout(() => vid.removeEventListener(evt, restore), 400);
     }
 
+    function _umStopGlide(ov) {
+        if (!ov?._umGlideRaf) return false;
+        cancelAnimationFrame(ov._umGlideRaf);
+        ov._umGlideRaf = 0;
+        ov.style.transition = '';
+        _umSchedulePinPersist();
+        return true;
+    }
+
+    function _umTryGlide(ov, upTime) {
+        if (!_umPinnedFloats.has(ov) || _umPinBatchBusy || _umTrail.length < 2) return;
+        if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+        const first = _umTrail[0], last = _umTrail[_umTrail.length - 1];
+        const span = last.t - first.t;
+        if (span < _UM_GLIDE_MIN_SPAN_MS || upTime - last.t > _UM_GLIDE_STALE_MS) return;
+        const maxX = document.documentElement.clientWidth - ov._umFocusW;
+        const maxY = document.documentElement.clientHeight - ov._umFocusH;
+        let x = ov._umCurLeft, y = ov._umCurTop;
+        let vx = x >= 0 && x <= maxX ? (last.x - first.x) / span * _UM_GLIDE_FRAME_MS : 0;
+        let vy = y >= 0 && y <= maxY ? (last.y - first.y) / span * _UM_GLIDE_FRAME_MS : 0;
+        const speed = Math.hypot(vx, vy);
+        if (!(speed >= _UM_GLIDE_MIN_SPEED)) return;
+        const cap = Math.min(1, _UM_GLIDE_MAX_SPEED / speed);
+        vx *= cap; vy *= cap;
+
+        let prev = performance.now();
+        const step = (now) => {
+            if (!ov.isConnected) { ov._umGlideRaf = 0; return; }
+            const k = Math.max(0, Math.min(now - prev, 64)) / _UM_GLIDE_FRAME_MS;
+            prev = Math.max(prev, now);
+            const decay = _UM_GLIDE_FRICTION ** k;
+            const travel = (1 - decay) / (1 - _UM_GLIDE_FRICTION);
+            x += vx * travel;
+            y += vy * travel;
+            if (vx && (x < 0 || x > maxX)) { x = Math.max(0, Math.min(maxX, x)); vx = -vx * _UM_GLIDE_BOUNCE; }
+            if (vy && (y < 0 || y > maxY)) { y = Math.max(0, Math.min(maxY, y)); vy = -vy * _UM_GLIDE_BOUNCE; }
+            ov._umCurLeft = x; ov._umCurTop = y;
+            ov.style.transform = `translate(${x}px, ${y}px) scale(${ov._umCurScaleX ?? 1}, ${ov._umCurScaleY ?? 1})`;
+            vx *= decay;
+            vy *= decay;
+            if (Math.hypot(vx, vy) < _UM_GLIDE_STOP_SPEED) { _umStopGlide(ov); return; }
+            ov._umGlideRaf = requestAnimationFrame(step);
+        };
+        ov.style.transition = 'none';
+        ov._umGlideRaf = requestAnimationFrame(step);
+    }
+
     function _umBindDragGlobalListeners() {
         if (_umDragListenersBound) return;
         _umDragListenersBound = true;
-        const endDrag = () => {
+        const endDrag = (upEvent) => {
             const d = _umDrag;
             if (!d) return;
             _umDrag = null;
             d.ov.style.transition = '';
-            if (!d.moved) return;
+            if (!d.moved) {
+                if (d.caughtGlide) _umHoldPlayState(d.ov, d.wasPaused);
+                return;
+            }
             d.ov._umJustDragged = true;
+            _umSchedulePinPersist();
             _umHoldPlayState(d.ov, d.wasPaused);
+            if (d._tlDeferredPlay) d.ov.querySelector('video')?.play().catch(() => {});
+            if (upEvent?.button === 0) _umTryGlide(d.ov, upEvent.timeStamp);
         };
         document.addEventListener('mousemove', (e) => {
             const d = _umDrag;
@@ -23527,6 +23745,262 @@ const _callPageFn = (fn, thisArg, args) => Reflect.apply(fn, thisArg, args);
         });
         document.addEventListener('mouseup', endDrag);
     }
+
+    const _processedTlDragHandles = new WeakSet();
+    const _TL_DRAG_THRESHOLD = 10;
+
+    function _getTimelineMediaContainer(mediaEl) {
+        const testidContainer = mediaEl.closest('[data-testid="tweetPhoto"]') || mediaEl.closest('[data-testid="videoComponent"]');
+        if (testidContainer) return testidContainer;
+        let node = mediaEl.parentElement;
+        let firstPositioned = null;
+        while (node && node.tagName !== 'BODY') {
+            const style = getComputedStyle(node);
+            if (style.position !== 'static' && !firstPositioned) firstPositioned = node;
+            if (style.position === 'relative' && (style.overflow === 'hidden' || style.overflow === 'clip')) return node;
+            if (node.tagName === 'ARTICLE') break;
+            node = node.parentElement;
+        }
+        return firstPositioned || mediaEl.parentElement;
+    }
+
+    function _tlAttachDragHandle(container, mediaEl, isVideo) {
+        if (_processedTlDragHandles.has(container)) return;
+        _processedTlDragHandles.add(container);
+        container.classList.add('tm-tl-pin-container');
+
+        container.addEventListener('click', (e) => {
+            if (!container._tlJustExtracted) return;
+            container._tlJustExtracted = false;
+            e.preventDefault();
+            e.stopPropagation();
+            e.stopImmediatePropagation();
+        }, true);
+
+        container.addEventListener('mousedown', (e) => {
+            if (e.button !== 0) return;
+            e.preventDefault();
+            const startX = e.clientX, startY = e.clientY;
+            let extracted = false;
+
+            const onMove = (eMove) => {
+                if (extracted) return;
+                if (!(eMove.buttons & 1)) { onUp(); return; }
+                const dx = eMove.clientX - startX, dy = eMove.clientY - startY;
+                if (Math.hypot(dx, dy) < _TL_DRAG_THRESHOLD) return;
+                extracted = true;
+                container._tlJustExtracted = true;
+                window.getSelection()?.removeAllRanges();
+
+                if (_umFocusedCell) _umCollapseOverlay(_umFocusedCell);
+
+                if (isVideo) mediaEl.pause();
+
+                const media = isVideo ? _tlBuildVideoMediaPlaceholder(mediaEl) : _tlBuildImageMedia(mediaEl);
+                const thumbSrc = isVideo ? (mediaEl.getAttribute('poster') || '') : (mediaEl.currentSrc || mediaEl.src);
+                const { ov } = _umCreateFocusOverlay(container, media, { areaMult: 1.69, deferVideoPlay: isVideo, thumbSrc, fitMediaArea: isVideo });
+                _umPinFloat(ov);
+
+                ov.style.transition = 'none';
+                _umDrag = {
+                    ov, media, cell: container,
+                    offsetX: eMove.clientX - (ov._umCurLeft ?? 0),
+                    offsetY: eMove.clientY - (ov._umCurTop ?? 0),
+                    startX: eMove.clientX, startY: eMove.clientY,
+                    moved: true,
+                    wasPaused: false,
+                    _tlDeferredPlay: isVideo,
+                };
+                _umBindDragGlobalListeners();
+
+                const urlPromise = media._tlPending
+                    ? _tlResolveVideoUrl(container, ov, thumbSrc)
+                    : Promise.resolve(isVideo ? media.videoUrl : _umPhotoUrl(media, 'orig'));
+                _tlAttachDownloadJob(ov, container, thumbSrc, urlPromise);
+
+                document.removeEventListener('mousemove', onMove, true);
+                document.removeEventListener('mouseup', onUp, true);
+            };
+            const onUp = () => {
+                document.removeEventListener('mousemove', onMove, true);
+                document.removeEventListener('mouseup', onUp, true);
+            };
+            document.addEventListener('mousemove', onMove, true);
+            document.addEventListener('mouseup', onUp, true);
+        });
+    }
+
+    function _tlBuildImageMedia(img) {
+        const attrW = parseInt(img.getAttribute('width'), 10);
+        const attrH = parseInt(img.getAttribute('height'), 10);
+        return {
+            kind: 'photo', url: img.src,
+            w: img.naturalWidth || (Number.isFinite(attrW) && attrW > 0 ? attrW : 1),
+            h: img.naturalHeight || (Number.isFinite(attrH) && attrH > 0 ? attrH : 1),
+        };
+    }
+
+    function _tlBuildVideoMediaPlaceholder(video) {
+        const src = video.currentSrc || video.src || video.querySelector('source')?.src || '';
+        if (src && !src.startsWith('blob:')) {
+            return { kind: 'video', url: null, videoUrl: src, w: video.videoWidth || 16, h: video.videoHeight || 9 };
+        }
+        return {
+            kind: 'photo',
+            url: video.getAttribute('poster') || '',
+            w: video.videoWidth || 16, h: video.videoHeight || 9,
+            _tlPending: true,
+        };
+    }
+
+    async function _tlExtractUrlsPreferEmbedCard(container, article) {
+        const cardHref = container.closest('[data-href*="/status/"]')?.getAttribute('data-href') || '';
+        const cardStatusId = cardHref.match(/\/status\/(\d+)/)?.[1];
+        if (cardStatusId) {
+            const apiData = await fetchTweetMediaFromAPIWithRetry(cardStatusId);
+            if (apiData?.videos.length) return apiData.videos;
+        }
+        return article ? extractMediaUrls(article) : [];
+    }
+
+    async function _tlResolveVideoUrl(container, ov, posterSrc, urlsPromise = null) {
+        const article = container.closest('article');
+        if (!article && !urlsPromise) return '';
+        try {
+            const urls = await (urlsPromise || _tlExtractUrlsPreferEmbedCard(container, article));
+            const videos = urls.filter(u => u.includes('.mp4') || u.includes('.m3u8'));
+            const id = _tlMediaId(posterSrc);
+            const videoUrl = (id && videos.find(u => u.includes(`/${id}/`) || u.includes(`/${id}.`))) || videos[0];
+            if (!videoUrl) return '';
+            if (!_umPinnedFloats.has(ov) && _umFocusedCell !== ov) return videoUrl;
+
+            const vid = document.createElement('video');
+            _apOwnVideos.add(vid);
+            if (posterSrc) vid.poster = posterSrc;
+            vid.src = videoUrl; vid.loop = true; vid.playsInline = true; vid.controls = true; vid.draggable = false;
+            vid.muted = GM_getValue(KEY_UM_VIDEO_MUTED, true);
+            if (_umDrag?.ov !== ov) vid.play().catch(() => {});
+            setHTML(ov, '');
+            ov.appendChild(vid);
+            const pinCloseBtn = document.createElement('div');
+            pinCloseBtn.className = 'tm-um-pin-close';
+            pinCloseBtn.textContent = '×';
+            pinCloseBtn.title = T?.unified_media_pin_close_tip || 'Close this pinned window';
+            pinCloseBtn.addEventListener('mousedown', (e) => e.stopPropagation());
+            pinCloseBtn.addEventListener('click', (e) => { e.stopPropagation(); _umCollapseOverlay(ov); });
+            ov.appendChild(pinCloseBtn);
+            return videoUrl;
+        } catch (e) {
+            _log('TL-PIN', 'extractMediaUrls 失敗，維持 poster 靜態圖', e);
+            return '';
+        }
+    }
+
+    function _tlMediaId(src) {
+        return src?.match(/\/(?:media|ext_tw_video_thumb|amplify_video_thumb|tweet_video_thumb)\/([A-Za-z0-9_-]+)/)?.[1] || '';
+    }
+
+    function _tlAttachDownloadJob(ov, container, thumbSrc, urlPromise, infoPromise = null) {
+        const article = container.closest('article');
+        const infoReady = infoPromise || Promise.resolve(article ? getTweetInfo(article) : null);
+        const link = container.closest('a[href*="/photo/"]') || container.querySelector('a[href*="/photo/"]');
+        const index = Number(link?.getAttribute('href').match(/\/photo\/(\d+)/)?.[1]) || 1;
+        ov._umMediaUrl = _tlMediaId(thumbSrc) || thumbSrc || ov;
+        Promise.all([urlPromise, infoReady]).then(([url, info]) => {
+            if (!url) return;
+            ov._umDlInfo = { url, filename: _lbFilename(url, index, info) };
+            if (infoPromise) _umSchedulePinPersist();
+        }).catch(() => {});
+        ov._umDownload = async () => {
+            try {
+                const [url, info] = await Promise.all([urlPromise, infoReady]);
+                if (!url) return false;
+                await forceDownloadBlob(url, _lbFilename(url, index, info));
+                return true;
+            } catch (_) { return false; }
+        };
+    }
+
+    function _tlScanArticleForDragHandles(article) {
+        if (!GM_getValue(KEY_TIMELINE_DRAG_PIN, true)) return;
+        article.querySelectorAll('img[src*="pbs.twimg.com/media"]').forEach(img => {
+            if (img.closest('article') !== article) return;
+            const container = _getTimelineMediaContainer(img);
+            if (!container) return;
+            if (container.querySelector('video')) return;
+            _tlAttachDragHandle(container, img, false);
+        });
+        article.querySelectorAll('video').forEach(video => {
+            if (video.closest('article') !== article) return;
+            const container = _getTimelineMediaContainer(video);
+            if (container) _tlAttachDragHandle(container, video, true);
+        });
+    }
+
+    function _gridSwallowClick(e) {
+        if (!e.isTrusted) return;
+        e.preventDefault();
+        e.stopImmediatePropagation();
+    }
+
+    function _gridInitDragPin() {
+        document.addEventListener('mousedown', (e) => {
+            window.removeEventListener('click', _gridSwallowClick, true);
+            if (e.button !== 0 || !GM_getValue(KEY_TIMELINE_DRAG_PIN, true)) return;
+            if (!/\/media\/?$/.test(location.pathname) || !(e.target instanceof Element)) return;
+            if (e.target.closest('.tm-grid-btn-layer')) return;
+            const anchor = e.target.closest('[role="listitem"]')?.querySelector('a[href*="/photo/"], a[href*="/video/"]');
+            if (!anchor?.contains(e.target)) return;
+            const img = anchor.querySelector('img[src*="pbs.twimg.com/media"], img[src*="_video_thumb"]');
+            const m = anchor.getAttribute('href').match(/^\/([^/]+)\/status\/(\d+)\/(photo|video)\//);
+            if (!img || !m) return;
+
+            e.preventDefault();
+            const [, screenName, tweetId, pathType] = m;
+            const isVideo = pathType === 'video' || img.src.includes('_video_thumb');
+            const startX = e.clientX, startY = e.clientY;
+            const onUp = () => {
+                document.removeEventListener('mousemove', onMove, true);
+                document.removeEventListener('mouseup', onUp, true);
+                setTimeout(() => window.removeEventListener('click', _gridSwallowClick, true), 0);
+            };
+            const onMove = (eMove) => {
+                if (!(eMove.buttons & 1)) { onUp(); return; }
+                if (Math.hypot(eMove.clientX - startX, eMove.clientY - startY) < _TL_DRAG_THRESHOLD) return;
+                document.removeEventListener('mousemove', onMove, true);
+                window.addEventListener('click', _gridSwallowClick, true);
+                window.getSelection()?.removeAllRanges();
+                if (_umFocusedCell) _umCollapseOverlay(_umFocusedCell);
+
+                const media = _tlBuildImageMedia(img);
+                const thumbSrc = img.currentSrc || img.src;
+                const { ov } = _umCreateFocusOverlay(anchor, media, { thumbSrc });
+                _umPinFloat(ov);
+                ov.style.transition = 'none';
+                _umDrag = {
+                    ov, media, cell: anchor,
+                    offsetX: eMove.clientX - (ov._umCurLeft ?? 0),
+                    offsetY: eMove.clientY - (ov._umCurTop ?? 0),
+                    startX: eMove.clientX, startY: eMove.clientY,
+                    moved: true, wasPaused: false, _tlDeferredPlay: isVideo,
+                };
+                _umBindDragGlobalListeners();
+
+                const base = { screenName, id: tweetId };
+                const apiPromise = (isVideo ? fetchTweetMediaFromAPIWithRetry(tweetId) : fetchTweetMediaFromAPI(tweetId))
+                    .catch(() => null);
+                const infoPromise = apiPromise
+                    .then(d => d ? { ...base, displayName: d.displayName, date: d.date ? formatDate(d.date) : '', text: d.text } : base);
+                const urlPromise = isVideo
+                    ? _tlResolveVideoUrl(anchor, ov, thumbSrc, apiPromise.then(d => d?.videos || []))
+                    : Promise.resolve(_umPhotoUrl(media, 'orig'));
+                _tlAttachDownloadJob(ov, anchor, thumbSrc, urlPromise, infoPromise);
+            };
+            document.addEventListener('mousemove', onMove, true);
+            document.addEventListener('mouseup', onUp, true);
+        }, true);
+    }
+    _gridInitDragPin();
 
     async function _umResolveUserId(screenName) {
         const key = screenName.toLowerCase();
@@ -23672,7 +24146,7 @@ const _callPageFn = (fn, thisArg, args) => Reflect.apply(fn, thisArg, args);
         dlBtn.className = `${GRID_BTN_CLASS} tm-grid-btn-dl`;
         dlBtn.title = T?.grid_btn_download_tip || 'Download media';
         setHTML(dlBtn, SVG_GRID_DL);
-        const _download = async () => {
+        const _buildDlFilename = () => {
             let ext = '.jpg';
             if (mediaUrl.includes('.mp4')) ext = '.mp4';
             else if (mediaUrl.includes('format=png')) ext = '.png';
@@ -23688,9 +24162,14 @@ const _callPageFn = (fn, thisArg, args) => Reflect.apply(fn, thisArg, args);
                 { screenName: safeScreen, displayName: safeDisplay, date: dateStr, year: _dp.year, month: _dp.month, day: _dp.day, postDate: postDateStr, id: tweet.id, index: media.index, ext: ext.replace(/^\./, ''), text: safeTextForToken, origName: _extractOrigMediaName(mediaUrl) },
                 () => `[twitter] ${safeScreen}_${dateStr}_${tweet.id}_${media.index}${ext}`
             );
+            return filename;
+        };
+        const _download = async () => {
+            const filename = _buildDlFilename();
             try { await forceDownloadBlob(mediaUrl, filename); return true; } catch (_) { return false; }
         };
         cell._umDownload = _download;
+        cell._umFilename = _buildDlFilename;
         cell._umMediaUrl = mediaUrl;
         dlBtn.addEventListener('click', async (e) => {
             e.preventDefault(); e.stopPropagation();
