@@ -1,10 +1,5 @@
 # ✨ Copy, Preview, and Download Tweet Media Without Leaving Your Feed 
 
-[![Version](https://img.shields.io/badge/Version-3.5.0.0-blue.svg)]()
-[![License](https://img.shields.io/badge/License-MIT-green.svg)]()
-[![Greasy Fork](https://img.shields.io/badge/GreasyFork-Available-red.svg)]()
-📍 **Author:** [GitHub](https://github.com/Startanuki07?tab=repositories) | **Script:** [Repository](https://github.com/Startanuki07/Twitter-X-Media-Copy-Download)
-
 <details open>
   <summary><small style="color: #666;">Hide image</small></summary>
   <img src="https://greasyfork.s3.us-east-2.amazonaws.com/luyc9kq3bjayzn41qyeo8d94u8ap" alt="Image">
@@ -165,6 +160,25 @@ Adds a **Media Wall** tab to any user's profile page, sitting alongside the nati
 - **Enabling** — Toggle **Media Wall Tab** on or off from the Settings Panel's **🎞 Media** section; it is **on by default**. A related sub-toggle lets the Avatar Media Shortcut open the Media Wall overlay directly instead of navigating to the `/media` page — this option is only available while the Media Wall Tab itself is enabled.
 
 > 💡 This tab is purely an additional browsing view built on top of Twitter / X's own public media data — it does not alter, hide, or replace the native Posts, Replies, or Media tabs in any way.
+
+#### 📌 Pin from the Timeline and Photo Grids
+
+Floating previews are not limited to the Media Wall. Press and drag media in the timeline or a photo grid to pin it as a floating card.
+
+- **Supported media** — Photos, videos, and GIFs
+- **Smooth movement** — Pinned cards glide as you move them
+- **Persistent** — Pinned cards stay on screen while you keep browsing
+
+<details open>
+  <summary><small style="color: #666;">Hide video</small></summary>
+
+  <video
+    src="https://files.catbox.moe/a91n3j.mp4"
+    controls
+    width="800">
+  </video>
+
+</details>
 
 ---
 
