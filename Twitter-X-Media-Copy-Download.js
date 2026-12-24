@@ -9,7 +9,7 @@
 // @name:fr      Twitter / X — Copier & Télécharger les Médias
 // @name:ru      Twitter / X — Копирование и загрузка медиа
 // @namespace    https://greasyfork.org/en/users/1575945-star-tanuki07
-// @version      3.6.2.0
+// @version      3.6.2.5
 // @homepageURL  https://github.com/Startanuki07
 // @license      MIT
 // @author       Star_tanuki07
@@ -474,6 +474,16 @@ const _callPageFn = (fn, thisArg, args) => Reflect.apply(fn, thisArg, args);
     const KEY_UM_VIDEO_VOLUME   = 'app_um_video_volume';
     const KEY_UM_VIDEO_MUTED    = 'app_um_video_muted';
     const KEY_TIMELINE_DRAG_PIN = 'app_timeline_drag_pin';
+    const KEY_MEDIA_DRAG_PIN = 'app_media_drag_pin';
+    if (GM_getValue(KEY_MEDIA_DRAG_PIN, null) === null) {
+        GM_setValue(KEY_MEDIA_DRAG_PIN, !!GM_getValue(KEY_TIMELINE_DRAG_PIN, true));
+    }
+    const _mediaPinEnabled = () => !!GM_getValue(KEY_MEDIA_DRAG_PIN, true);
+    const _tlPinEnabled = () => {
+        const on = !!GM_getValue(KEY_TIMELINE_DRAG_PIN, true);
+        document.documentElement.toggleAttribute('data-tm-tl-pin-off', !on);
+        return on;
+    };
     const KEY_UM_FILTER_OPEN    = 'app_um_filter_open';
     const KEY_APP_THEME         = 'app_theme';
     const KEY_THEME_SYNC        = 'app_theme_sync';
@@ -489,6 +499,7 @@ const _callPageFn = (fn, thisArg, args) => Reflect.apply(fn, thisArg, args);
     const KEY_LB_MOSAIC_GAP_Y   = 'app_lb_mosaic_gap_y';
     const KEY_LB_MOSAIC_RADIUS  = 'app_lb_mosaic_radius';
 
+    const _isTwitterDomain = ['twitter.com', 'x.com'].includes(location.hostname);
     const KEY_DISABLE_AUTOPLAY = 'app_disable_autoplay';
     const _AP_GESTURE_MS = 1500;
     const _AP_PLAYER_AREA_RATIO = 2.5;
@@ -527,7 +538,7 @@ const _callPageFn = (fn, thisArg, args) => Reflect.apply(fn, thisArg, args);
             v.pause();
         }, true);
     }
-    _initAutoplayGuard();
+    if (_isTwitterDomain) _initAutoplayGuard();
 
     const NEW_FEATURE_IDS = [
         'history_panel',
@@ -613,6 +624,12 @@ const _callPageFn = (fn, thisArg, args) => Reflect.apply(fn, thisArg, args);
             avatar_media_btn_um_tip: 'Open Media Wall',
             sp_avatar_media_btn_label: 'Avatar Media Shortcut',
             sp_avatar_media_btn_desc: 'Show a subtle badge on timeline avatars to open that user\'s /media page',
+            sp_timeline_drag_pin:      'Drag to Pin: Timeline',
+            sp_timeline_drag_pin_desc: 'Drag media from timelines and post pages to pin it as a floating card.',
+            sp_media_drag_pin:         'Drag to Pin: /media',
+            sp_media_drag_pin_desc:    'Drag media from a profile’s /media grid to pin it. Does not apply to the Media Wall tab.',
+            sp_grp_browse:             '🧭  Browse & Pin',
+            sp_tip_grp_browse:         'Media Wall, the avatar shortcut, and drag-to-pin floating cards.',
             sp_disable_autoplay:       'Disable Autoplay',
             sp_disable_autoplay_desc:  'Videos and GIFs stay paused until you play them yourself. Does not apply to the Media Wall tab.',
             sp_avatar_to_um_label: 'Open Media Wall instead',
@@ -1040,6 +1057,12 @@ const _callPageFn = (fn, thisArg, args) => Reflect.apply(fn, thisArg, args);
             avatar_media_btn_um_tip: '開啟媒體牆',
             sp_avatar_media_btn_label: '頭像媒體捷徑',
             sp_avatar_media_btn_desc: '在 timeline 頭像旁顯示低調徽章，點擊直達該使用者的 /media 頁面',
+            sp_timeline_drag_pin:      '拖曳釘選：時間軸',
+            sp_timeline_drag_pin_desc: '從時間軸與貼文頁拖曳媒體，即可釘成浮動卡片。',
+            sp_media_drag_pin:         '拖曳釘選：/media',
+            sp_media_drag_pin_desc:    '從個人頁 /media 的格子拖曳媒體即可釘選。不包括媒體牆分頁。',
+            sp_grp_browse:             '🧭  瀏覽與釘選',
+            sp_tip_grp_browse:         '媒體牆、頭像捷徑，以及拖曳釘選浮動卡片的設定。',
             sp_disable_autoplay:       '停用自動播放',
             sp_disable_autoplay_desc:  '影片與 GIF 一律保持暫停，直到你自己按下播放。不包括媒體牆分頁。',
             sp_avatar_to_um_label: '改為開啟媒體牆',
@@ -1464,6 +1487,12 @@ const _callPageFn = (fn, thisArg, args) => Reflect.apply(fn, thisArg, args);
             avatar_media_btn_um_tip: '打开媒体墙',
             sp_avatar_media_btn_label: '头像媒体快捷方式',
             sp_avatar_media_btn_desc: '在 timeline 头像旁显示低调徽章，点击直达该用户的 /media 页面',
+            sp_timeline_drag_pin:      '拖拽固定：时间线',
+            sp_timeline_drag_pin_desc: '从时间线与帖子页拖拽媒体，即可固定为浮动卡片。',
+            sp_media_drag_pin:         '拖拽固定：/media',
+            sp_media_drag_pin_desc:    '从个人页 /media 的网格拖拽媒体即可固定。不包括媒体墙分页。',
+            sp_grp_browse:             '🧭  浏览与固定',
+            sp_tip_grp_browse:         '媒体墙、头像快捷入口，以及拖拽固定浮动卡片的设置。',
             sp_disable_autoplay:       '停用自动播放',
             sp_disable_autoplay_desc:  '视频与 GIF 一律保持暂停，直到你自己点击播放。不包括媒体墙分页。',
             sp_avatar_to_um_label: '改为打开媒体墙',
@@ -1888,6 +1917,12 @@ const _callPageFn = (fn, thisArg, args) => Reflect.apply(fn, thisArg, args);
             avatar_media_btn_um_tip: 'メディアウォールを開く',
             sp_avatar_media_btn_label: 'アバターメディアショートカット',
             sp_avatar_media_btn_desc: 'タイムラインのアバター横に控えめなバッジを表示し、そのユーザーの /media ページへ移動',
+            sp_timeline_drag_pin:      'ドラッグでピン留め：タイムライン',
+            sp_timeline_drag_pin_desc: 'タイムラインや投稿ページのメディアをドラッグして、フローティングカードとしてピン留めします。',
+            sp_media_drag_pin:         'ドラッグでピン留め：/media',
+            sp_media_drag_pin_desc:    'プロフィールの /media グリッドからメディアをドラッグしてピン留めします。メディアウォールタブには適用されません。',
+            sp_grp_browse:             '🧭  閲覧とピン留め',
+            sp_tip_grp_browse:         'メディアウォール、アバターのショートカット、ドラッグでのピン留めに関する設定。',
             sp_disable_autoplay:       '自動再生を無効化',
             sp_disable_autoplay_desc:  '動画と GIF は、自分で再生するまで一時停止のままになります。メディアウォールタブには適用されません。',
             sp_avatar_to_um_label: '代わりにメディアウォールを開く',
@@ -2312,6 +2347,12 @@ const _callPageFn = (fn, thisArg, args) => Reflect.apply(fn, thisArg, args);
             avatar_media_btn_um_tip: '미디어 월 열기',
             sp_avatar_media_btn_label: '아바타 미디어 바로가기',
             sp_avatar_media_btn_desc: '타임라인 아바타 옆에 은은한 배지를 표시하여 해당 사용자의 /media 페이지로 이동',
+            sp_timeline_drag_pin:      '드래그로 고정: 타임라인',
+            sp_timeline_drag_pin_desc: '타임라인과 게시물 페이지의 미디어를 드래그해 플로팅 카드로 고정합니다.',
+            sp_media_drag_pin:         '드래그로 고정: /media',
+            sp_media_drag_pin_desc:    '프로필의 /media 그리드에서 미디어를 드래그해 고정합니다. 미디어 월 탭에는 적용되지 않습니다.',
+            sp_grp_browse:             '🧭  탐색 및 고정',
+            sp_tip_grp_browse:         '미디어 월, 아바타 바로가기, 드래그 고정 플로팅 카드 설정.',
             sp_disable_autoplay:       '자동 재생 끄기',
             sp_disable_autoplay_desc:  '동영상과 GIF는 직접 재생하기 전까지 일시정지 상태로 유지됩니다. 미디어 월 탭에는 적용되지 않습니다.',
             sp_avatar_to_um_label: '대신 미디어 월 열기',
@@ -2736,6 +2777,12 @@ const _callPageFn = (fn, thisArg, args) => Reflect.apply(fn, thisArg, args);
             avatar_media_btn_um_tip: 'Abrir el Muro de Medios',
             sp_avatar_media_btn_label: 'Atajo de Medios del Avatar',
             sp_avatar_media_btn_desc: 'Mostrar una insignia sutil junto a los avatares para abrir la página /media de ese usuario',
+            sp_timeline_drag_pin:      'Arrastrar para fijar: cronología',
+            sp_timeline_drag_pin_desc: 'Arrastra contenido desde las cronologías y las páginas de publicaciones para fijarlo como tarjeta flotante.',
+            sp_media_drag_pin:         'Arrastrar para fijar: /media',
+            sp_media_drag_pin_desc:    'Arrastra contenido desde la cuadrícula /media de un perfil para fijarlo. No se aplica a la pestaña Media Wall.',
+            sp_grp_browse:             '🧭  Explorar y fijar',
+            sp_tip_grp_browse:         'Media Wall, el acceso directo del avatar y las tarjetas flotantes fijadas al arrastrar.',
             sp_disable_autoplay:       'Desactivar reproducción automática',
             sp_disable_autoplay_desc:  'Los videos y GIF permanecen en pausa hasta que tú los reproduzcas. No se aplica a la pestaña Media Wall.',
             sp_avatar_to_um_label: 'Abrir el Muro de Medios en su lugar',
@@ -3160,6 +3207,12 @@ const _callPageFn = (fn, thisArg, args) => Reflect.apply(fn, thisArg, args);
             avatar_media_btn_um_tip: 'Abrir o Mural de Mídia',
             sp_avatar_media_btn_label: 'Atalho de Mídia do Avatar',
             sp_avatar_media_btn_desc: 'Mostrar um selo discreto ao lado dos avatares para abrir a página /media desse usuário',
+            sp_timeline_drag_pin:      'Arrastar para fixar: linha do tempo',
+            sp_timeline_drag_pin_desc: 'Arraste mídias das linhas do tempo e páginas de posts para fixá-las como cartões flutuantes.',
+            sp_media_drag_pin:         'Arrastar para fixar: /media',
+            sp_media_drag_pin_desc:    'Arraste mídias da grade /media de um perfil para fixá-las. Não se aplica à aba Media Wall.',
+            sp_grp_browse:             '🧭  Navegar e fixar',
+            sp_tip_grp_browse:         'Media Wall, o atalho do avatar e os cartões flutuantes fixados ao arrastar.',
             sp_disable_autoplay:       'Desativar reprodução automática',
             sp_disable_autoplay_desc:  'Vídeos e GIFs ficam pausados até você reproduzi-los. Não se aplica à aba Media Wall.',
             sp_avatar_to_um_label: 'Abrir o Mural de Mídia em vez disso',
@@ -3584,6 +3637,12 @@ const _callPageFn = (fn, thisArg, args) => Reflect.apply(fn, thisArg, args);
             avatar_media_btn_um_tip: 'Ouvrir le Mur de M\u00e9dias',
             sp_avatar_media_btn_label: 'Raccourci M\u00e9dia de l\u2019Avatar',
             sp_avatar_media_btn_desc: 'Afficher un badge discret pr\u00e8s des avatars pour ouvrir la page /media de cet utilisateur',
+            sp_timeline_drag_pin:      'Glisser pour épingler : fil',
+            sp_timeline_drag_pin_desc: 'Faites glisser un média depuis les fils et les pages de posts pour l’épingler en carte flottante.',
+            sp_media_drag_pin:         'Glisser pour épingler : /media',
+            sp_media_drag_pin_desc:    'Faites glisser un média depuis la grille /media d’un profil pour l’épingler. Ne s’applique pas à l’onglet Media Wall.',
+            sp_grp_browse:             '🧭  Parcourir et épingler',
+            sp_tip_grp_browse:         'Media Wall, le raccourci d’avatar et les cartes flottantes épinglées par glisser.',
             sp_disable_autoplay:       'Désactiver la lecture automatique',
             sp_disable_autoplay_desc:  'Les vidéos et les GIF restent en pause tant que vous ne les lancez pas. Ne s\u2019applique pas \u00e0 l\u2019onglet Media Wall.',
             sp_avatar_to_um_label: 'Ouvrir le Mur de M\u00e9dias \u00e0 la place',
@@ -4008,6 +4067,12 @@ const _callPageFn = (fn, thisArg, args) => Reflect.apply(fn, thisArg, args);
             avatar_media_btn_um_tip: 'Открыть медиастену',
             sp_avatar_media_btn_label: 'Ярлык медиа аватара',
             sp_avatar_media_btn_desc: 'Показывать скромный значок рядом с аватарами для перехода на страницу /media этого пользователя',
+            sp_timeline_drag_pin:      'Закрепление перетаскиванием: лента',
+            sp_timeline_drag_pin_desc: 'Перетащите медиа из ленты или со страницы поста, чтобы закрепить его плавающей карточкой.',
+            sp_media_drag_pin:         'Закрепление перетаскиванием: /media',
+            sp_media_drag_pin_desc:    'Перетащите медиа из сетки /media в профиле, чтобы закрепить его. Не распространяется на вкладку Media Wall.',
+            sp_grp_browse:             '🧭  Просмотр и закрепление',
+            sp_tip_grp_browse:         'Media Wall, ярлык аватара и плавающие карточки, закреплённые перетаскиванием.',
             sp_disable_autoplay:       'Отключить автовоспроизведение',
             sp_disable_autoplay_desc:  'Видео и GIF остаются на паузе, пока вы не запустите их сами. Не распространяется на вкладку Media Wall.',
             sp_avatar_to_um_label: 'Открывать медиастену вместо этого',
@@ -5370,8 +5435,6 @@ const _callPageFn = (fn, thisArg, args) => Reflect.apply(fn, thisArg, args);
         menuIds.push(GM_registerMenuCommand(T.menu_help, showHelpModal));
     }
     registerMenus();
-
-    const _isTwitterDomain = ['twitter.com', 'x.com'].includes(location.hostname);
 
     const GRID_ITEM_SEL_LEGACY = 'li[id^="verticalGridItem-"]';
     const GRID_ITEM_SEL = GRID_ITEM_SEL_LEGACY + ', div[role="listitem"]';
@@ -7692,6 +7755,8 @@ const _callPageFn = (fn, thisArg, args) => Reflect.apply(fn, thisArg, args);
             star:     [['polygon', { points: '12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2' }]],
             pin:      [['path', { d: 'M12 17v5' }],
                        ['path', { d: 'M5 17h14v-1.76a2 2 0 0 0-1.11-1.79l-1.78-.9A2 2 0 0 1 15 10.76V6h1a2 2 0 0 0 0-4H8a2 2 0 0 0 0 4h1v4.76a2 2 0 0 1-1.11 1.79l-1.78.9A2 2 0 0 0 5 15.24Z' }]],
+            compass:  [['circle', { cx: 12, cy: 12, r: 10 }],
+                       ['polygon', { points: '16.24 7.76 14.12 14.12 7.76 16.24 9.88 9.88 16.24 7.76' }]],
             history:  [['circle', { cx: 12, cy: 12, r: 9 }],
                        ['polyline', { points: '12 7 12 12 15.5 15.5' }],
                        ['path', { d: 'M5 5l2.5 2.5', opacity: 0.5 }]],
@@ -8915,7 +8980,6 @@ const _callPageFn = (fn, thisArg, args) => Reflect.apply(fn, thisArg, args);
             );
             avatarBtnRow.title =
                 T.sp_avatar_media_btn_desc || 'Where to see it: a small shortcut button next to user avatars on the timeline, linking directly to that user\'s /media page.';
-            grpMedia.append(avatarBtnRow);
 
             const UM_AMBER_COLOR = dark ? '#f59e0b' : '#b45309';
 
@@ -8948,7 +9012,6 @@ const _callPageFn = (fn, thisArg, args) => Reflect.apply(fn, thisArg, args);
             };
             _renderUmAvatarToggle();
             document.addEventListener('tm-um-tab-sync', _renderUmAvatarToggle, { signal: _spClickAC.signal });
-            grpMedia.append(umAvatarWrap);
 
             const umTabWrap = document.createElement('div');
             umTabWrap.className = 'tm-sp-row';
@@ -8994,7 +9057,36 @@ const _callPageFn = (fn, thisArg, args) => Reflect.apply(fn, thisArg, args);
             umTabWrap.appendChild(umTabTop);
             umTabWrap.title =
                 T.sp_unified_media_tab_desc || 'Where to see it: a new tab next to Posts/Replies/Reposts on any profile page — a full-screen, chronological mixed photo+video grid (restores the old "mosaic" /media layout). Experimental, on by default.';
-            grpMedia.append(umTabWrap);
+            const grpBrowse = makeGroup(T.sp_grp_browse || '🧭  Browse & Pin', true, T.sp_tip_grp_browse || 'Media Wall, the avatar shortcut, and drag-to-pin floating cards.', null, 'compass');
+            grpBrowse.append(umTabWrap);
+            grpBrowse.append(avatarBtnRow);
+            grpBrowse.append(umAvatarWrap);
+
+            [
+                [T.sp_timeline_drag_pin || 'Drag to Pin: Timeline',
+                 T.sp_timeline_drag_pin_desc || 'Drag media from timelines and post pages to pin it as a floating card.',
+                 KEY_TIMELINE_DRAG_PIN, _tlPinEnabled],
+                [T.sp_media_drag_pin || 'Drag to Pin: /media',
+                 T.sp_media_drag_pin_desc || 'Drag media from a profile’s /media grid to pin it. Does not apply to the Media Wall tab.',
+                 KEY_MEDIA_DRAG_PIN, _mediaPinEnabled],
+            ].forEach(([label, desc, key, getOn]) => {
+                const dpRow = makeSwitchRow(
+                    label,
+                    getOn,
+                    (next) => {
+                        GM_setValue(key, next);
+                        getOn();
+                        showToast(label + ' → ' + (next ? (T.status_on || 'On') : (T.status_off || 'Off')));
+                    },
+                    null, null, 'pin'
+                );
+                const dpDesc = document.createElement('span');
+                dpDesc.className = 'tm-sp-row-desc';
+                dpDesc.style.whiteSpace = 'normal';
+                dpDesc.textContent = desc;
+                dpRow.querySelector('.tm-sp-row-left').appendChild(dpDesc);
+                grpBrowse.append(dpRow);
+            });
 
             const CUSTOM_FN_DEFAULT_TEMPLATE = '[twitter] {displayName}(@{screenName})_{date}_{id}_{index}.{ext}';
             const CUSTOM_FN_TOKENS = CUSTOM_FN_TOKEN_DEFS.map(({ name, desc, isNew, warn }) => {
@@ -9265,7 +9357,7 @@ const _callPageFn = (fn, thisArg, args) => Reflect.apply(fn, thisArg, args);
                     _apBlocked,
                     (next) => {
                         GM_setValue(KEY_DISABLE_AUTOPLAY, next);
-                        if (next) document.querySelectorAll('video').forEach(v => { if (!_apOwnVideos.has(v)) v.pause(); });
+                        if (next && _isTwitterDomain) document.querySelectorAll('video').forEach(v => { if (!_apOwnVideos.has(v)) v.pause(); });
                         showToast((T.sp_disable_autoplay || 'Disable Autoplay') + ' → ' + (next ? (T.status_on || 'On') : (T.status_off || 'Off')));
                     },
                     'sp_disable_autoplay', null, 'disableAutoplay'
@@ -10208,6 +10300,7 @@ const _callPageFn = (fn, thisArg, args) => Reflect.apply(fn, thisArg, args);
                 KEY_DISABLE_HISTORY,
                 KEY_UNIFIED_MEDIA_TAB,
                 KEY_DISABLE_AUTOPLAY,
+                KEY_TIMELINE_DRAG_PIN, KEY_MEDIA_DRAG_PIN,
                 KEY_AVATAR_TO_UM, KEY_UM_VIDEO_VOLUME, KEY_UM_VIDEO_MUTED,
             ];
             function _exportSettings(skipFollowUp = false) {
@@ -10241,6 +10334,9 @@ const _callPageFn = (fn, thisArg, args) => Reflect.apply(fn, thisArg, args);
                         if (valid.has(k) && ['string', 'number', 'boolean'].includes(typeof v)) { GM_setValue(k, v); appliedCount++; }
                     });
                     if (appliedCount === 0) throw new Error('no valid setting keys');
+                    if (!(KEY_MEDIA_DRAG_PIN in data) && typeof data[KEY_TIMELINE_DRAG_PIN] === 'boolean') {
+                        GM_setValue(KEY_MEDIA_DRAG_PIN, data[KEY_TIMELINE_DRAG_PIN]);
+                    }
                     showToast(T.sp_settings_imported_toast || '✅ Settings imported.', 3000, 'success');
                     _refreshDateFormatCache();
                     _refreshCustomFilenameCache();
@@ -22979,14 +23075,14 @@ const _callPageFn = (fn, thisArg, args) => Reflect.apply(fn, thisArg, args);
             .tm-um-grid[data-um-filter="video"] .tm-um-cell[data-um-kind="photo"] {
                 display: none;
             }
-            .tm-tl-pin-container {
+            :where(:root:not([data-tm-tl-pin-off])) .tm-tl-pin-container {
                 cursor: grab;
                 transition: box-shadow 0.15s ease;
             }
-            .tm-tl-pin-container:hover {
+            :where(:root:not([data-tm-tl-pin-off])) .tm-tl-pin-container:hover {
                 box-shadow: inset 0 0 0 1px rgba(29,155,240,0.35);
             }
-            .tm-tl-pin-container:active { cursor: grabbing; }
+            :where(:root:not([data-tm-tl-pin-off])) .tm-tl-pin-container:active { cursor: grabbing; }
         `;
         const _appendUmStyle = () => document.head.appendChild(_umFocusStyle);
         if (document.head) _appendUmStyle();
@@ -23778,7 +23874,7 @@ const _callPageFn = (fn, thisArg, args) => Reflect.apply(fn, thisArg, args);
         }, true);
 
         container.addEventListener('mousedown', (e) => {
-            if (e.button !== 0) return;
+            if (e.button !== 0 || !_tlPinEnabled()) return;
             e.preventDefault();
             const startX = e.clientX, startY = e.clientY;
             let extracted = false;
@@ -23922,7 +24018,7 @@ const _callPageFn = (fn, thisArg, args) => Reflect.apply(fn, thisArg, args);
     }
 
     function _tlScanArticleForDragHandles(article) {
-        if (!GM_getValue(KEY_TIMELINE_DRAG_PIN, true)) return;
+        if (!_tlPinEnabled()) return;
         article.querySelectorAll('img[src*="pbs.twimg.com/media"]').forEach(img => {
             if (img.closest('article') !== article) return;
             const container = _getTimelineMediaContainer(img);
@@ -23946,7 +24042,7 @@ const _callPageFn = (fn, thisArg, args) => Reflect.apply(fn, thisArg, args);
     function _gridInitDragPin() {
         document.addEventListener('mousedown', (e) => {
             window.removeEventListener('click', _gridSwallowClick, true);
-            if (e.button !== 0 || !GM_getValue(KEY_TIMELINE_DRAG_PIN, true)) return;
+            if (e.button !== 0 || !_mediaPinEnabled()) return;
             if (!/\/media\/?$/.test(location.pathname) || !(e.target instanceof Element)) return;
             if (e.target.closest('.tm-grid-btn-layer')) return;
             const anchor = e.target.closest('[role="listitem"]')?.querySelector('a[href*="/photo/"], a[href*="/video/"]');
