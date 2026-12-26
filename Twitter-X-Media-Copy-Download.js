@@ -9,7 +9,7 @@
 // @name:fr      Twitter / X — Copier & Télécharger les Médias
 // @name:ru      Twitter / X — Копирование и загрузка медиа
 // @namespace    https://greasyfork.org/en/users/1575945-star-tanuki07
-// @version      3.6.2.5
+// @version      3.6.3.0
 // @homepageURL  https://github.com/Startanuki07
 // @license      MIT
 // @author       Star_tanuki07
@@ -40,6 +40,7 @@
 // @description:fr    Ajoute des boutons de copie et de téléchargement en un clic pour les médias et liens des tweets. Inclut un panneau d'historique avec signets texte, groupes personnalisés, réorganisation par glisser-déposer, visionneuse entre éléments, modèles de nom de fichier, raccourcis /media depuis l'avatar et thèmes sombre/clair/personnalisé.
 // @description:ru    Добавляет кнопки копирования и скачивания в один клик для медиа и ссылок твитов. Панель истории с текстовыми закладками, группами, сортировкой перетаскиванием, лайтбоксом между элементами, именами файлов по шаблону, ярлыками /media из аватара, тёмной/светлой/пользовательской темой. Больше опций в настройках.
 // ==/UserScript==
+
 
 const _xrayWarned = new Set();
 const _xrayWarnOnce = (key, msg, err) => {
@@ -830,7 +831,6 @@ const _callPageFn = (fn, thisArg, args) => Reflect.apply(fn, thisArg, args);
             pt_group_title:           '⚡ Performance Tweaks',
             pt_css_simplify_label:    'CSS Simplify',
             pt_css_simplify_desc:     'Remove blur/shadow/gradient globally',
-            
             sp_group_advanced:      '⚙ Advanced',
             sp_backup_settings:     '📤 Backup settings',
             sp_backup_btn:          'Export JSON',
@@ -849,7 +849,6 @@ const _callPageFn = (fn, thisArg, args) => Reflect.apply(fn, thisArg, args);
             sp_bearer_edit:         'Edit',
             sp_scan_interval:       'Scan Interval',
             sp_scan_interval_desc:  'Applies to both Link and Media button scanning',
-            
             hist_filter_all:        'All',
             hist_filter_image:      'Image',
             hist_filter_video:      'Video',
@@ -862,7 +861,6 @@ const _callPageFn = (fn, thisArg, args) => Reflect.apply(fn, thisArg, args);
             hist_empty_search:      'No results matching search.',
             hist_empty_classic:     'No download history yet.\nRight-click 🎞️ to download & record.',
             hist_empty_menu:        'No download history yet.\nClick 🎞️ and choose Download All to record.',
-            
             sp_grp_group:           '⭐  Groups',
             sp_grp_on_dl:           'Group on Download',
             sp_grp_popup_style:      'Popup Style',
@@ -913,12 +911,12 @@ const _callPageFn = (fn, thisArg, args) => Reflect.apply(fn, thisArg, args);
             sp_tip_change_lang:    "Change the script's interface language.",
             sp_tip_click_domain:   'Choose which domain the copy-link button links to.',
             sp_tip_prefix:         'Optional text prepended when copying a link (e.g. for Discord formatting).',
-            sp_tip_click_mode:     'Choose what happens when you click a media button: open a menu, or perform the classic single action.',
+            sp_tip_click_mode:     'Choose what happens when you click a link or media button: open a menu, or perform the classic single action.',
             sp_tip_scan_interval:  'How often the script re-scans the page for new tweets to attach buttons to.',
             sp_tip_link_icon:      'Choose the icon style for the link-copy button.',
             sp_tip_media_icon:     'Choose the icon style for the media-download button.',
             sp_tip_feedback_style: 'Where to see it: the copy/download buttons on tweets — this controls the visual feedback animation shown right on the button after a successful action.',
-            sp_tip_date_format:    'Where to see it: date entries shown inside the Download History panel.',
+            sp_tip_date_format:    'Where to see it: date entries shown inside the Download History panel, and dates in download filenames.',
             sp_tip_group_on_dl:    'Where to see it: open the Download History panel — downloaded items will be organized into groups instead of one flat list.',
             sp_tip_popup_style:    "Choose how a group's popup menu is displayed when you hover or click it (Fan / List).",
             sp_tip_glow_size:      'Size of the glow effect around each group icon.',
@@ -935,7 +933,11 @@ const _callPageFn = (fn, thisArg, args) => Reflect.apply(fn, thisArg, args);
             sp_tip_reset_defaults: 'Reset all settings to their default values (a confirmation dialog will list exactly what is affected).',
             sp_tip_help:           'Open the help/manual document.',
             sp_tip_grp_link:       'Settings for the link-copy button: which domain it links to, and an optional prefix text (e.g. for Discord).',
-            sp_tip_grp_media:      'Settings for the media copy/download button: click behavior, icon styles, feedback animation, and related toggles.',
+            sp_tip_grp_media:      'Media features: grid download buttons, custom filename, and autoplay.',
+            sp_grp_general:        '🎛  General',
+            sp_tip_grp_general:    'Language, date format, and where the on-screen buttons sit.',
+            sp_grp_buttons:        '🔘  Buttons',
+            sp_tip_grp_buttons:    'Shared by the link and media buttons: click mode, icons, feedback style, and scan interval.',
             sp_tip_grp_groups:     'Organize downloaded items into groups after download, plus appearance settings for the group panel.',
             sp_tip_grp_corner:     'Choose where the gear/history buttons float on the screen (9-position grid).',
             sp_tip_grp_advanced:   'Advanced options: backup/restore settings, performance tweaks, and other power-user features.',
@@ -1344,12 +1346,12 @@ const _callPageFn = (fn, thisArg, args) => Reflect.apply(fn, thisArg, args);
             sp_tip_change_lang:    '更改腳本的介面語言。',
             sp_tip_click_domain:   '選擇連結複製按鈕要連向哪個網域。',
             sp_tip_prefix:         '複製連結時附加的可選前綴文字（例如用於 Discord 格式）。',
-            sp_tip_click_mode:     '選擇點擊媒體按鈕時的行為：開啟選單，或執行傳統的單一動作。',
+            sp_tip_click_mode:     '選擇點擊連結或媒體按鈕時的行為：開啟選單，或執行傳統的單一動作。',
             sp_tip_scan_interval:  '腳本重新掃描頁面以偵測新推文並附加按鈕的頻率。',
             sp_tip_link_icon:      '選擇連結複製按鈕的圖示樣式。',
             sp_tip_media_icon:     '選擇媒體下載按鈕的圖示樣式。',
             sp_tip_feedback_style: '入口位置：推文上的複製/下載按鈕——此設定控制動作成功後，按鈕上顯示的視覺回饋動畫。',
-            sp_tip_date_format:    '入口位置：下載歷史面板內顯示的日期格式。',
+            sp_tip_date_format:    '入口位置：下載歷史面板內顯示的日期，以及下載檔名中的日期。',
             sp_tip_group_on_dl:    '入口位置：開啟下載歷史面板——下載項目會依分組顯示，而非單一平面清單。',
             sp_tip_popup_style:    '選擇滑鼠懸停或點擊分組時，彈出選單的顯示方式（扇形／清單）。',
             sp_tip_glow_size:      '每個分組圖示周圍發光效果的大小。',
@@ -1366,7 +1368,11 @@ const _callPageFn = (fn, thisArg, args) => Reflect.apply(fn, thisArg, args);
             sp_tip_reset_defaults: '將所有設定重置為預設值（確認對話框會列出具體受影響的項目）。',
             sp_tip_help:           '開啟說明文件。',
             sp_tip_grp_link:       '連結複製按鈕的相關設定：連向哪個網域、以及可選的前綴文字（例如用於 Discord）。',
-            sp_tip_grp_media:      '媒體複製/下載按鈕的相關設定：點擊行為、圖示樣式、回饋動畫，以及相關開關。',
+            sp_tip_grp_media:      '媒體功能：格子下載按鈕、自訂檔名與自動播放。',
+            sp_grp_general:        '🎛  一般',
+            sp_tip_grp_general:    '語言、日期格式，以及畫面上按鈕的位置。',
+            sp_grp_buttons:        '🔘  按鈕',
+            sp_tip_grp_buttons:    '連結與媒體按鈕的共同設定：點擊模式、圖示、回饋樣式與掃描間隔。',
             sp_tip_grp_groups:     '下載後將項目分組整理，以及分組面板的外觀設定。',
             sp_tip_grp_corner:     '選擇齒輪/歷史按鈕在螢幕上的懸浮位置（九宮格）。',
             sp_tip_grp_advanced:   '進階選項：備份/還原設定、效能調校，以及其他進階使用者功能。',
@@ -1774,12 +1780,12 @@ const _callPageFn = (fn, thisArg, args) => Reflect.apply(fn, thisArg, args);
             sp_tip_change_lang:    '更改脚本的界面语言。',
             sp_tip_click_domain:   '选择链接复制按钮要链接到哪个域名。',
             sp_tip_prefix:         '复制链接时附加的可选前缀文字（例如用于 Discord 格式）。',
-            sp_tip_click_mode:     '选择点击媒体按钮时的行为：打开菜单，或执行传统的单一动作。',
+            sp_tip_click_mode:     '选择点击链接或媒体按钮时的行为：打开菜单，或执行传统的单一动作。',
             sp_tip_scan_interval:  '脚本重新扫描页面以检测新推文并附加按钮的频率。',
             sp_tip_link_icon:      '选择链接复制按钮的图标样式。',
             sp_tip_media_icon:     '选择媒体下载按钮的图标样式。',
             sp_tip_feedback_style: '入口位置：推文上的复制/下载按钮——此设置控制操作成功后，按钮上显示的视觉反馈动画。',
-            sp_tip_date_format:    '入口位置：下载历史面板内显示的日期格式。',
+            sp_tip_date_format:    '入口位置：下载历史面板内显示的日期，以及下载文件名中的日期。',
             sp_tip_group_on_dl:    '入口位置：打开下载历史面板——下载项目会按分组显示，而非单一平铺列表。',
             sp_tip_popup_style:    '选择鼠标悬停或点击分组时，弹出菜单的显示方式（扇形／列表）。',
             sp_tip_glow_size:      '每个分组图标周围发光效果的大小。',
@@ -1796,7 +1802,11 @@ const _callPageFn = (fn, thisArg, args) => Reflect.apply(fn, thisArg, args);
             sp_tip_reset_defaults: '将所有设置重置为默认值（确认对话框会列出具体受影响的项目）。',
             sp_tip_help:           '打开帮助文档。',
             sp_tip_grp_link:       '链接复制按钮的相关设置：链接到哪个域名、以及可选的前缀文字（例如用于 Discord）。',
-            sp_tip_grp_media:      '媒体复制/下载按钮的相关设置：点击行为、图标样式、反馈动画，以及相关开关。',
+            sp_tip_grp_media:      '媒体功能：网格下载按钮、自定义文件名与自动播放。',
+            sp_grp_general:        '🎛  常规',
+            sp_tip_grp_general:    '语言、日期格式，以及屏幕上按钮的位置。',
+            sp_grp_buttons:        '🔘  按钮',
+            sp_tip_grp_buttons:    '链接与媒体按钮的共用设置：点击模式、图标、反馈样式与扫描间隔。',
             sp_tip_grp_groups:     '下载后将项目分组整理，以及分组面板的外观设置。',
             sp_tip_grp_corner:     '选择齿轮/历史按钮在屏幕上的悬浮位置（九宫格）。',
             sp_tip_grp_advanced:   '高级选项：备份/还原设置、性能调优，以及其他高级用户功能。',
@@ -2204,12 +2214,12 @@ const _callPageFn = (fn, thisArg, args) => Reflect.apply(fn, thisArg, args);
             sp_tip_change_lang:    'スクリプトの表示言語を変更します。',
             sp_tip_click_domain:   'リンクコピーボタンがリンクするドメインを選択します。',
             sp_tip_prefix:         'リンクをコピーする際に付加する任意のテキスト（Discord書式など）。',
-            sp_tip_click_mode:     'メディアボタンをクリックしたときの動作を選択します：メニューを開く、またはクラシックな単一操作を実行。',
+            sp_tip_click_mode:     'リンクまたはメディアボタンをクリックしたときの動作を選択します：メニューを開く、またはクラシックな単一操作を実行。',
             sp_tip_scan_interval:  'スクリプトが新しいツイートを検出してボタンを付加するためにページを再スキャンする頻度。',
             sp_tip_link_icon:      'リンクコピーボタンのアイコンスタイルを選択します。',
             sp_tip_media_icon:     'メディアダウンロードボタンのアイコンスタイルを選択します。',
             sp_tip_feedback_style: '確認場所：ツイート上のコピー/ダウンロードボタン——この設定は、操作成功後にボタン上に表示される視覚的フィードバックアニメーションを制御します。',
-            sp_tip_date_format:    '確認場所：ダウンロード履歴パネル内に表示される日付の形式。',
+            sp_tip_date_format:    '確認場所：ダウンロード履歴パネル内の日付と、ダウンロードファイル名の日付。',
             sp_tip_group_on_dl:    '確認場所：ダウンロード履歴パネルを開くと、ダウンロード項目が単一の一覧ではなくグループ別に表示されます。',
             sp_tip_popup_style:    'グループにホバーまたはクリックした際のポップアップメニューの表示方法を選択します（扇形／リスト）。',
             sp_tip_glow_size:      '各グループアイコン周囲のグロー効果の大きさ。',
@@ -2226,7 +2236,11 @@ const _callPageFn = (fn, thisArg, args) => Reflect.apply(fn, thisArg, args);
             sp_tip_reset_defaults: 'すべての設定をデフォルト値にリセットします（確認ダイアログに影響を受ける項目が具体的に表示されます）。',
             sp_tip_help:           'ヘルプ/マニュアル文書を開きます。',
             sp_tip_grp_link:       'リンクコピーボタンの関連設定：リンク先のドメイン、および任意のプレフィックステキスト（Discordなど）。',
-            sp_tip_grp_media:      'メディアコピー/ダウンロードボタンの関連設定：クリック動作、アイコンスタイル、フィードバックアニメーション、および関連するスイッチ。',
+            sp_tip_grp_media:      'メディア機能：グリッドのダウンロードボタン、カスタムファイル名、自動再生。',
+            sp_grp_general:        '🎛  一般',
+            sp_tip_grp_general:    '言語、日付形式、画面上のボタンの位置。',
+            sp_grp_buttons:        '🔘  ボタン',
+            sp_tip_grp_buttons:    'リンクとメディアの両ボタン共通の設定：クリック動作、アイコン、フィードバックスタイル、スキャン間隔。',
             sp_tip_grp_groups:     'ダウンロード後に項目をグループ別に整理する設定、およびグループパネルの外観設定。',
             sp_tip_grp_corner:     'ギア/履歴ボタンを画面上のどこに表示するか選択します（9方向グリッド）。',
             sp_tip_grp_advanced:   '詳細オプション：設定のバックアップ/復元、パフォーマンス調整、その他のパワーユーザー向け機能。',
@@ -2634,12 +2648,12 @@ const _callPageFn = (fn, thisArg, args) => Reflect.apply(fn, thisArg, args);
             sp_tip_change_lang:    '스크립트의 인터페이스 언어를 변경합니다.',
             sp_tip_click_domain:   '링크 복사 버튼이 연결할 도메인을 선택합니다.',
             sp_tip_prefix:         '링크 복사 시 추가되는 선택적 텍스트입니다 (예: Discord 서식용).',
-            sp_tip_click_mode:     '미디어 버튼을 클릭했을 때의 동작을 선택합니다: 메뉴 열기 또는 기존의 단일 동작 실행.',
+            sp_tip_click_mode:     '링크 또는 미디어 버튼을 클릭했을 때의 동작을 선택합니다: 메뉴 열기 또는 기존의 단일 동작 실행.',
             sp_tip_scan_interval:  '스크립트가 새 트윗을 감지하여 버튼을 추가하기 위해 페이지를 다시 스캔하는 빈도입니다.',
             sp_tip_link_icon:      '링크 복사 버튼의 아이콘 스타일을 선택합니다.',
             sp_tip_media_icon:     '미디어 다운로드 버튼의 아이콘 스타일을 선택합니다.',
             sp_tip_feedback_style: '확인 위치: 트윗의 복사/다운로드 버튼 — 이 설정은 작업 성공 후 버튼에 표시되는 시각적 피드백 애니메이션을 제어합니다.',
-            sp_tip_date_format:    '확인 위치: 다운로드 기록 패널 내에 표시되는 날짜 형식입니다.',
+            sp_tip_date_format:    '확인 위치: 다운로드 기록 패널 내의 날짜와 다운로드 파일 이름의 날짜입니다.',
             sp_tip_group_on_dl:    '확인 위치: 다운로드 기록 패널을 열면 다운로드된 항목이 하나의 목록이 아닌 그룹별로 표시됩니다.',
             sp_tip_popup_style:    '그룹에 마우스를 올리거나 클릭했을 때 팝업 메뉴가 표시되는 방식을 선택합니다 (팬형／목록).',
             sp_tip_glow_size:      '각 그룹 아이콘 주변의 발광 효과 크기입니다.',
@@ -2656,7 +2670,11 @@ const _callPageFn = (fn, thisArg, args) => Reflect.apply(fn, thisArg, args);
             sp_tip_reset_defaults: '모든 설정을 기본값으로 재설정합니다 (확인 대화상자에 영향을 받는 항목이 구체적으로 표시됩니다).',
             sp_tip_help:           '도움말/매뉴얼 문서를 엽니다.',
             sp_tip_grp_link:       '링크 복사 버튼 관련 설정: 연결할 도메인 및 선택적 접두사 텍스트 (예: Discord용).',
-            sp_tip_grp_media:      '미디어 복사/다운로드 버튼 관련 설정: 클릭 동작, 아이콘 스타일, 피드백 애니메이션 및 관련 스위치.',
+            sp_tip_grp_media:      '미디어 기능: 그리드 다운로드 버튼, 사용자 지정 파일명, 자동 재생.',
+            sp_grp_general:        '🎛  일반',
+            sp_tip_grp_general:    '언어, 날짜 형식, 화면 버튼 위치.',
+            sp_grp_buttons:        '🔘  버튼',
+            sp_tip_grp_buttons:    '링크 및 미디어 버튼 공통 설정: 클릭 모드, 아이콘, 피드백 스타일, 스캔 간격.',
             sp_tip_grp_groups:     '다운로드 후 항목을 그룹으로 정리하는 설정 및 그룹 패널의 모양 설정.',
             sp_tip_grp_corner:     '기어/기록 버튼이 화면에 떠 있을 위치를 선택합니다 (9방향 그리드).',
             sp_tip_grp_advanced:   '고급 옵션: 설정 백업/복원, 성능 조정 및 기타 파워 유저 기능.',
@@ -3064,12 +3082,12 @@ const _callPageFn = (fn, thisArg, args) => Reflect.apply(fn, thisArg, args);
             sp_tip_change_lang:    'Cambia el idioma de la interfaz del script.',
             sp_tip_click_domain:   'Elige a qué dominio enlaza el botón de copiar enlace.',
             sp_tip_prefix:         'Texto opcional que se añade al copiar un enlace (por ejemplo, para formato de Discord).',
-            sp_tip_click_mode:     'Elige qué ocurre al hacer clic en un botón de medios: abrir un menú o realizar la acción única clásica.',
+            sp_tip_click_mode:     'Elige qué ocurre al hacer clic en un botón de enlace o de medios: abrir un menú o realizar la acción única clásica.',
             sp_tip_scan_interval:  'Con qué frecuencia el script vuelve a escanear la página para detectar nuevos tuits y añadir botones.',
             sp_tip_link_icon:      'Elige el estilo de icono para el botón de copiar enlace.',
             sp_tip_media_icon:     'Elige el estilo de icono para el botón de descarga de medios.',
             sp_tip_feedback_style: 'Dónde verlo: los botones de copiar/descargar en los tuits — esto controla la animación de retroalimentación visual que se muestra en el botón tras una acción exitosa.',
-            sp_tip_date_format:    'Dónde verlo: las entradas de fecha mostradas dentro del panel de Historial de Descargas.',
+            sp_tip_date_format:    'Dónde verlo: las entradas de fecha mostradas dentro del panel de Historial de Descargas, y las fechas en los nombres de archivo.',
             sp_tip_group_on_dl:    'Dónde verlo: abre el panel de Historial de Descargas — los elementos descargados se organizarán en grupos en lugar de una lista plana.',
             sp_tip_popup_style:    'Elige cómo se muestra el menú emergente de un grupo al pasar el cursor o hacer clic (Abanico / Lista).',
             sp_tip_glow_size:      'Tamaño del efecto de brillo alrededor de cada icono de grupo.',
@@ -3086,7 +3104,11 @@ const _callPageFn = (fn, thisArg, args) => Reflect.apply(fn, thisArg, args);
             sp_tip_reset_defaults: 'Restablece todos los ajustes a sus valores predeterminados (un diálogo de confirmación detallará exactamente qué se verá afectado).',
             sp_tip_help:           'Abre el documento de ayuda/manual.',
             sp_tip_grp_link:       'Ajustes para el botón de copiar enlace: a qué dominio enlaza y un texto de prefijo opcional (por ejemplo, para Discord).',
-            sp_tip_grp_media:      'Ajustes para el botón de copiar/descargar medios: comportamiento del clic, estilos de icono, animación de retroalimentación y opciones relacionadas.',
+            sp_tip_grp_media:      'Funciones de medios: botones de descarga en la cuadrícula, nombre de archivo personalizado y reproducción automática.',
+            sp_grp_general:        '🎛  General',
+            sp_tip_grp_general:    'Idioma, formato de fecha y posición de los botones en pantalla.',
+            sp_grp_buttons:        '🔘  Botones',
+            sp_tip_grp_buttons:    'Comunes a los botones de enlace y de medios: modo de clic, iconos, animación y frecuencia de escaneo.',
             sp_tip_grp_groups:     'Organiza los elementos descargados en grupos, además de los ajustes de apariencia del panel de grupos.',
             sp_tip_grp_corner:     'Elige dónde flotan los botones de ajustes/historial en la pantalla (cuadrícula de 9 posiciones).',
             sp_tip_grp_advanced:   'Opciones avanzadas: copia de seguridad/restauración de ajustes, ajustes de rendimiento y otras funciones para usuarios avanzados.',
@@ -3494,12 +3516,12 @@ const _callPageFn = (fn, thisArg, args) => Reflect.apply(fn, thisArg, args);
             sp_tip_change_lang:    'Altera o idioma da interface do script.',
             sp_tip_click_domain:   'Escolha para qual domínio o botão de copiar link aponta.',
             sp_tip_prefix:         'Texto opcional adicionado ao copiar um link (por exemplo, para formatação do Discord).',
-            sp_tip_click_mode:     'Escolha o que acontece ao clicar em um botão de mídia: abrir um menu ou executar a ação única clássica.',
+            sp_tip_click_mode:     'Escolha o que acontece ao clicar em um botão de link ou de mídia: abrir um menu ou executar a ação única clássica.',
             sp_tip_scan_interval:  'Com que frequência o script varre novamente a página para detectar novos tweets e anexar botões.',
             sp_tip_link_icon:      'Escolha o estilo do ícone para o botão de copiar link.',
             sp_tip_media_icon:     'Escolha o estilo do ícone para o botão de download de mídia.',
             sp_tip_feedback_style: 'Onde ver: os botões de copiar/baixar nos tweets — este ajuste controla a animação de feedback visual exibida no botão após uma ação bem-sucedida.',
-            sp_tip_date_format:    'Onde ver: as datas exibidas dentro do painel de Histórico de Downloads.',
+            sp_tip_date_format:    'Onde ver: as datas exibidas dentro do painel de Histórico de Downloads, e as datas nos nomes de arquivo.',
             sp_tip_group_on_dl:    'Onde ver: abra o painel de Histórico de Downloads — os itens baixados serão organizados em grupos em vez de uma lista simples.',
             sp_tip_popup_style:    'Escolha como o menu pop-up de um grupo é exibido ao passar o cursor ou clicar (Leque / Lista).',
             sp_tip_glow_size:      'Tamanho do efeito de brilho em torno de cada ícone de grupo.',
@@ -3516,7 +3538,11 @@ const _callPageFn = (fn, thisArg, args) => Reflect.apply(fn, thisArg, args);
             sp_tip_reset_defaults: 'Redefine todas as configurações para os valores padrão (um diálogo de confirmação listará exatamente o que será afetado).',
             sp_tip_help:           'Abre o documento de ajuda/manual.',
             sp_tip_grp_link:       'Configurações para o botão de copiar link: para qual domínio aponta e um texto de prefixo opcional (por exemplo, para Discord).',
-            sp_tip_grp_media:      'Configurações para o botão de copiar/baixar mídia: comportamento do clique, estilos de ícone, animação de feedback e opções relacionadas.',
+            sp_tip_grp_media:      'Recursos de mídia: botões de download na grade, nome de arquivo personalizado e reprodução automática.',
+            sp_grp_general:        '🎛  Geral',
+            sp_tip_grp_general:    'Idioma, formato de data e posição dos botões na tela.',
+            sp_grp_buttons:        '🔘  Botões',
+            sp_tip_grp_buttons:    'Comuns aos botões de link e de mídia: modo de clique, ícones, animação e intervalo de varredura.',
             sp_tip_grp_groups:     'Organize os itens baixados em grupos após o download, além das configurações de aparência do painel de grupos.',
             sp_tip_grp_corner:     'Escolha onde os botões de engrenagem/histórico flutuam na tela (grade de 9 posições).',
             sp_tip_grp_advanced:   'Opções avançadas: backup/restauração de configurações, ajustes de desempenho e outros recursos para usuários avançados.',
@@ -3924,12 +3950,12 @@ const _callPageFn = (fn, thisArg, args) => Reflect.apply(fn, thisArg, args);
             sp_tip_change_lang:    "Change la langue de l'interface du script.",
             sp_tip_click_domain:   'Choisissez le domaine vers lequel le bouton de copie de lien pointe.',
             sp_tip_prefix:         'Texte optionnel ajouté lors de la copie d\'un lien (par exemple, pour le formatage Discord).',
-            sp_tip_click_mode:     'Choisissez ce qui se passe lorsque vous cliquez sur un bouton média : ouvrir un menu, ou effectuer l\'action unique classique.',
+            sp_tip_click_mode:     'Choisissez ce qui se passe lorsque vous cliquez sur un bouton de lien ou de média : ouvrir un menu, ou effectuer l\'action unique classique.',
             sp_tip_scan_interval:  'Fréquence à laquelle le script réanalyse la page pour détecter de nouveaux tweets et y attacher des boutons.',
             sp_tip_link_icon:      'Choisissez le style d\'icône pour le bouton de copie de lien.',
             sp_tip_media_icon:     'Choisissez le style d\'icône pour le bouton de téléchargement de média.',
             sp_tip_feedback_style: 'Où le voir : les boutons copier/télécharger sur les tweets — ce paramètre contrôle l\'animation de retour visuel affichée sur le bouton après une action réussie.',
-            sp_tip_date_format:    'Où le voir : les dates affichées dans le panneau Historique des téléchargements.',
+            sp_tip_date_format:    'Où le voir : les dates affichées dans le panneau Historique des téléchargements, et les dates dans les noms de fichiers.',
             sp_tip_group_on_dl:    'Où le voir : ouvrez le panneau Historique des téléchargements — les éléments téléchargés seront organisés en groupes au lieu d\'une liste plate.',
             sp_tip_popup_style:    'Choisissez comment le menu contextuel d\'un groupe s\'affiche au survol ou au clic (Éventail / Liste).',
             sp_tip_glow_size:      'Taille de l\'effet de lueur autour de chaque icône de groupe.',
@@ -3946,7 +3972,11 @@ const _callPageFn = (fn, thisArg, args) => Reflect.apply(fn, thisArg, args);
             sp_tip_reset_defaults: 'Réinitialise tous les paramètres à leurs valeurs par défaut (une boîte de dialogue de confirmation détaillera exactement ce qui sera affecté).',
             sp_tip_help:           'Ouvre le document d\'aide/manuel.',
             sp_tip_grp_link:       'Paramètres du bouton de copie de lien : vers quel domaine il pointe, et un texte de préfixe optionnel (par exemple, pour Discord).',
-            sp_tip_grp_media:      'Paramètres du bouton de copie/téléchargement de média : comportement du clic, styles d\'icône, animation de retour, et options associées.',
+            sp_tip_grp_media:      'Fonctions média : boutons de téléchargement sur la grille, nom de fichier personnalisé et lecture automatique.',
+            sp_grp_general:        '🎛  Général',
+            sp_tip_grp_general:    'Langue, format de date et position des boutons à l’écran.',
+            sp_grp_buttons:        '🔘  Boutons',
+            sp_tip_grp_buttons:    'Communs aux boutons lien et média : mode de clic, icônes, animation et fréquence d’analyse.',
             sp_tip_grp_groups:     'Organisez les éléments téléchargés en groupes après le téléchargement, ainsi que les paramètres d\'apparence du panneau de groupes.',
             sp_tip_grp_corner:     'Choisissez où les boutons engrenage/historique flottent sur l\'écran (grille à 9 positions).',
             sp_tip_grp_advanced:   'Options avancées : sauvegarde/restauration des paramètres, ajustements de performance, et autres fonctionnalités pour utilisateurs avancés.',
@@ -4354,12 +4384,12 @@ const _callPageFn = (fn, thisArg, args) => Reflect.apply(fn, thisArg, args);
             sp_tip_change_lang:    'Изменить язык интерфейса скрипта.',
             sp_tip_click_domain:   'Выберите домен, на который ведёт кнопка копирования ссылки.',
             sp_tip_prefix:         'Необязательный текст, добавляемый при копировании ссылки (например, для форматирования Discord).',
-            sp_tip_click_mode:     'Выберите, что происходит при нажатии кнопки медиа: открыть меню или выполнить классическое единичное действие.',
+            sp_tip_click_mode:     'Выберите, что происходит при нажатии кнопки ссылки или медиа: открыть меню или выполнить классическое единичное действие.',
             sp_tip_scan_interval:  'Как часто скрипт повторно сканирует страницу для обнаружения новых твитов и добавления кнопок.',
             sp_tip_link_icon:      'Выберите стиль значка для кнопки копирования ссылки.',
             sp_tip_media_icon:     'Выберите стиль значка для кнопки скачивания медиа.',
             sp_tip_feedback_style: 'Где увидеть: кнопки копирования/скачивания на твитах — этот параметр управляет анимацией визуальной обратной связи, отображаемой на кнопке после успешного действия.',
-            sp_tip_date_format:    'Где увидеть: записи с датами, отображаемые в панели истории загрузок.',
+            sp_tip_date_format:    'Где увидеть: записи с датами, отображаемые в панели истории загрузок, и даты в именах скачиваемых файлов.',
             sp_tip_group_on_dl:    'Где увидеть: откройте панель истории загрузок — загруженные элементы будут organized по группам, а не единым плоским списком.',
             sp_tip_popup_style:    'Выберите, как отображается всплывающее меню группы при наведении или нажатии (веером／списком).',
             sp_tip_glow_size:      'Размер эффекта свечения вокруг значка каждой группы.',
@@ -4376,7 +4406,11 @@ const _callPageFn = (fn, thisArg, args) => Reflect.apply(fn, thisArg, args);
             sp_tip_reset_defaults: 'Сбрасывает все настройки на значения по умолчанию (диалог подтверждения покажет, что именно будет затронуто).',
             sp_tip_help:           'Открыть справочный документ/руководство.',
             sp_tip_grp_link:       'Настройки кнопки копирования ссылки: на какой домен она ведёт, и необязательный текст префикса (например, для Discord).',
-            sp_tip_grp_media:      'Настройки кнопки копирования/скачивания медиа: поведение при нажатии, стили значков, анимация обратной связи и связанные переключатели.',
+            sp_tip_grp_media:      'Функции медиа: кнопки скачивания в сетке, своё имя файла и автовоспроизведение.',
+            sp_grp_general:        '🎛  Общие',
+            sp_tip_grp_general:    'Язык, формат даты и расположение кнопок на экране.',
+            sp_grp_buttons:        '🔘  Кнопки',
+            sp_tip_grp_buttons:    'Общие для кнопок ссылки и медиа: режим нажатия, значки, анимация отклика и интервал сканирования.',
             sp_tip_grp_groups:     'Организация загруженных элементов по группам после загрузки, а также настройки внешнего вида панели групп.',
             sp_tip_grp_corner:     'Выберите, где на экране будут плавать кнопки шестерёнки/истории (сетка из 9 позиций).',
             sp_tip_grp_advanced:   'Дополнительные параметры: резервное копирование/восстановление настроек, настройки производительности и другие функции для опытных пользователей.',
@@ -4762,11 +4796,10 @@ const _callPageFn = (fn, thisArg, args) => Reflect.apply(fn, thisArg, args);
         body.style.cssText = `font-size: 14px; color: ${C.text};`;
         sanitizeHelpHtml(curT.help_content, body);
 
-        if (dark) {
-            const style = document.createElement('style');
-            style.textContent = `#tm-copy-help-modal code { background: #1e2732; border-radius: 4px; padding: 1px 5px; color: #8b98a5; }`;
-            content.appendChild(style);
-        }
+        const style = document.createElement('style');
+        style.textContent = `#tm-copy-help-modal hr { border: 0; border-top: 1px solid ${C.border}; }`
+            + (dark ? `#tm-copy-help-modal code { background: ${_ex.header}; border-radius: 4px; padding: 1px 5px; color: ${C.sub}; }` : '');
+        content.appendChild(style);
 
         const closeBtn = document.createElement('button');
         setHTML(closeBtn, `<svg viewBox="0 0 16 16" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><line x1="3" y1="3" x2="13" y2="13"/><line x1="13" y1="3" x2="3" y2="13"/></svg>`);
@@ -4800,8 +4833,7 @@ const _callPageFn = (fn, thisArg, args) => Reflect.apply(fn, thisArg, args);
             text:        _t.text,
             sub:         _t.sub,
             border:      _ex.borderB,
-            rowBg:       '#1e2732',
-            rowHover:    '#2d3741',
+            ..._getDarkRowColors(_ex),
             activeBg:    '#1e3a4f',
             activeBorder:'#1d9bf0',
             activeText:  '#1d9bf0',
@@ -4953,7 +4985,7 @@ const _callPageFn = (fn, thisArg, args) => Reflect.apply(fn, thisArg, args);
         const _ex = _getActiveThemeExtras(presetKey, 'settings');
         const C = dark ? {
             overlay: 'rgba(0,0,0,0.82)', panel: _t.bg, text: _t.text, sub: _t.sub, border: _ex.borderB,
-            rowBg: '#1e2732', rowHover: '#2d3741',
+            ..._getDarkRowColors(_ex),
             activeBg: '#1e3a4f', activeBorder: '#1d9bf0', activeText: '#1d9bf0',
         } : {
             overlay: 'rgba(0,0,0,0.72)', panel: _t.bg, text: _t.text, sub: _t.sub, border: _ex.borderB,
@@ -5344,7 +5376,6 @@ const _callPageFn = (fn, thisArg, args) => Reflect.apply(fn, thisArg, args);
         if (!['all', 'gear', 'hist', 'none'].includes(mode)) return;
         GM_setValue(KEY_GEAR_DISPLAY_MODE, mode);
     }
-    
     function _applyGearDisplayMode() {
         const wrapper = document.getElementById('tm-settings-wrapper');
         if (!wrapper) return;
@@ -5464,7 +5495,23 @@ const _callPageFn = (fn, thisArg, args) => Reflect.apply(fn, thisArg, args);
     };
 
     function _isDarkTheme(scope = 'settings') {
+        if (GM_getValue(KEY_CUSTOM_THEME_ENABLED, false)) {
+            const c = _getCustomThemeColors(scope);
+            if (c) return _isDarkColor(c.bg);
+        }
         return _getActiveThemePresetKey(scope) === 'deep';
+    }
+
+    function _isDarkColor(color) {
+        const s = color.trim();
+        let rgb;
+        if (s[0] === '#') {
+            const h = s.length === 4 ? [...s.slice(1)].map(ch => ch + ch).join('') : s.slice(1, 7);
+            rgb = [0, 2, 4].map(i => parseInt(h.slice(i, i + 2), 16));
+        } else {
+            rgb = s.match(/\d+/g).slice(0, 3).map(Number);
+        }
+        return 0.299 * rgb[0] + 0.587 * rgb[1] + 0.114 * rgb[2] <= 140;
     }
 
     function _getActiveThemePresetKey(scope = 'settings') {
@@ -5487,10 +5534,11 @@ const _callPageFn = (fn, thisArg, args) => Reflect.apply(fn, thisArg, args);
     }
 
     function _toggleAppTheme(scope = 'settings') {
+        const wasDark = _isDarkTheme(scope);
         GM_setValue(KEY_CUSTOM_THEME_ENABLED, false);
         const useHistoryKey = scope === 'history' && GM_getValue(KEY_THEME_SYNC, true) === false;
         const key = useHistoryKey ? KEY_APP_THEME_HISTORY : KEY_APP_THEME;
-        const next = _isDarkTheme(scope) ? 'white' : 'deep';
+        const next = wasDark ? 'white' : 'deep';
         GM_setValue(key, next);
         return next === 'deep';
     }
@@ -5554,6 +5602,12 @@ const _callPageFn = (fn, thisArg, args) => Reflect.apply(fn, thisArg, args);
             if (c) return _deriveCustomThemeExtras(c.header, c.border);
         }
         return { ...(THEME_PRESET_EXTRAS[presetKey] || THEME_PRESET_EXTRAS.white) };
+    }
+
+    function _getDarkRowColors(ex) {
+        return GM_getValue(KEY_CUSTOM_THEME_ENABLED, false) && _getCustomThemeColors('settings')
+            ? { rowBg: ex.header, rowHover: ex.borderA }
+            : { rowBg: '#1e2732', rowHover: '#2d3741' };
     }
 
     function _buildThemePickerFlyout(scope, onSelect) {
@@ -5662,27 +5716,27 @@ const _callPageFn = (fn, thisArg, args) => Reflect.apply(fn, thisArg, args);
 
     const QUICK_CUSTOM_PRESETS = {
         milk:   { label: 'Milk',   bg: THEME_PRESETS.milk.bg, text: THEME_PRESETS.milk.text, sub: THEME_PRESETS.milk.sub, header: THEME_PRESET_EXTRAS.milk.header, border: THEME_PRESET_EXTRAS.milk.borderA },
-        slate:  { label: 'Slate',  bg: '#eef1f5', text: '#1e293b', sub: '#64748b', header: '#e2e8f0', border: '#cbd5e1' },
-        sepia:  { label: 'Sepia',  bg: '#f4ecd8', text: '#4b3621', sub: '#8a7355', header: '#ebe0c7', border: '#d8c7a1' },
+        snow:   { label: 'Snow',   bg: '#ffffff', text: '#0f1419', sub: '#536471', header: '#fafbfc', border: '#e8ecef', accent: '#c4cdd5' },
+        sepia:  { label: 'Sepia',  bg: '#f4ecd8', text: '#4b3621', sub: '#7b664c', header: '#ebe0c7', border: '#d8c7a1' },
         frost:  { label: 'Frost',  bg: '#2b3442', text: '#e8edf3', sub: '#98a7ba', header: '#232b37', border: '#3d4a5c' },
         forest: { label: 'Forest', bg: '#232d27', text: '#e3ede4', sub: '#8faa95', header: '#1c241f', border: '#384a3d' },
-        ember:  { label: 'Ember',  bg: '#211611', text: '#f7e4d3', sub: '#c99568', header: '#3a2416', border: '#c2703a' },
-        gold:   { label: 'Gold',   bg: '#1a1608', text: '#f5edd0', sub: '#ab9552', header: '#2d260f', border: '#e8c547' },
-        cyber:  { label: 'Cyber',  bg: '#0d0b16', text: '#e2e8ff', sub: '#8886b3', header: '#191325', border: '#8b5cf6' },
-        volt:   { label: 'Volt',   bg: '#0e0e10', text: '#ececec', sub: '#8a8a90', header: '#1c1c1f', border: '#ef4444' },
-        rose:   { label: 'Rose',   bg: '#20121a', text: '#f5dce7', sub: '#c087a0', header: '#341e2b', border: '#e0448b' },
-        ocean:  { label: 'Ocean',  bg: '#0a1a24', text: '#dcedf5', sub: '#7fa8bf', header: '#122938', border: '#2f9bd6' },
-        mint:   { label: 'Mint',   bg: '#eef7f2', text: '#1c3a2e', sub: '#4d7863', header: '#dcefe4', border: '#2fae7c' },
-        cyan:     { label: 'Cyan',     bg: '#08191c', text: '#d6f0f4', sub: '#6fa8b0', header: '#0f2a2e', border: '#22b8c4' },
-        coral:    { label: 'Coral',    bg: '#23130f', text: '#fbe0d5', sub: '#d1917a', header: '#391f18', border: '#f0654a' },
-        lavender: { label: 'Lavender', bg: '#f3effa', text: '#3a2d52', sub: '#7d6a9c', header: '#e6ddf4', border: '#8b6fd6' },
-        olive:    { label: 'Olive',    bg: '#f6f3e4', text: '#3d3c1f', sub: '#7d7a4a', header: '#ece5c9', border: '#9aa832' },
-        teal:     { label: 'Teal',     bg: '#e6f5f3', text: '#0f3d38', sub: '#3f8a7f', header: '#d3ece8', border: '#189685' },
-        burgundy: { label: 'Burgundy', bg: '#1c0a10', text: '#f2dbe1', sub: '#b57284', header: '#2f1219', border: '#a02040' },
-        indigo:   { label: 'Indigo',   bg: '#10132a', text: '#dfe2f7', sub: '#8790c4', header: '#1b2040', border: '#5a67d8' },
-        peach:    { label: 'Peach',    bg: '#fbeee4', text: '#5a3421', sub: '#a3735a', header: '#f5ddc9', border: '#e8875a' },
-        sakura:    { label: 'Sakura',    bg: '#fdf0f3', text: '#6b2d3d', sub: '#b4788c', header: '#fbe1e7', border: '#e888a3' },
-        champagne: { label: 'Champagne', bg: '#fbf3e3', text: '#5c4a26', sub: '#8c7442', header: '#f5e8c9', border: '#c9a860' },
+        ember:  { label: 'Ember',  bg: '#211611', text: '#f7e4d3', sub: '#c99568', header: '#3a2416', border: '#52321c', accent: '#c2703a' },
+        gold:   { label: 'Gold',   bg: '#1a1608', text: '#f5edd0', sub: '#ab9552', header: '#2d260f', border: '#4f4319', accent: '#e8c547' },
+        cyber:  { label: 'Cyber',  bg: '#0d0b16', text: '#e2e8ff', sub: '#8886b3', header: '#191325', border: '#2e204b', accent: '#8b5cf6' },
+        volt:   { label: 'Volt',   bg: '#0e0e10', text: '#ececec', sub: '#8a8a90', header: '#1c1c1f', border: '#422326', accent: '#ef4444' },
+        rose:   { label: 'Rose',   bg: '#20121a', text: '#f5dce7', sub: '#c087a0', header: '#341e2b', border: '#53253c', accent: '#e0448b' },
+        ocean:  { label: 'Ocean',  bg: '#0a1a24', text: '#dcedf5', sub: '#7fa8bf', header: '#122938', border: '#173e54', accent: '#2f9bd6' },
+        mint:   { label: 'Mint',   bg: '#eef7f2', text: '#1c3a2e', sub: '#4d7863', header: '#dcefe4', border: '#bde3d1', accent: '#2fae7c' },
+        cyan:     { label: 'Cyan',     bg: '#08191c', text: '#d6f0f4', sub: '#6fa8b0', header: '#0f2a2e', border: '#124449', accent: '#22b8c4' },
+        coral:    { label: 'Coral',    bg: '#23130f', text: '#fbe0d5', sub: '#d1917a', header: '#391f18', border: '#5a2c21', accent: '#f0654a' },
+        lavender: { label: 'Lavender', bg: '#f3effa', text: '#3a2d52', sub: '#766493', header: '#e6ddf4', border: '#d6c9ef', accent: '#8b6fd6' },
+        olive:    { label: 'Olive',    bg: '#f6f3e4', text: '#3d3c1f', sub: '#726f43', header: '#ece5c9', border: '#dddaae', accent: '#9aa832' },
+        teal:     { label: 'Teal',     bg: '#e6f5f3', text: '#0f3d38', sub: '#36776d', header: '#d3ece8', border: '#b1ddd6', accent: '#189685' },
+        burgundy: { label: 'Burgundy', bg: '#1c0a10', text: '#f2dbe1', sub: '#b57284', header: '#2f1219', border: '#431520', accent: '#a02040' },
+        indigo:   { label: 'Indigo',   bg: '#10132a', text: '#dfe2f7', sub: '#8790c4', header: '#1b2040', border: '#262d5b', accent: '#5a67d8' },
+        peach:    { label: 'Peach',    bg: '#fbeee4', text: '#5a3421', sub: '#8c634d', header: '#f5ddc9', border: '#f3ceb5', accent: '#e8875a' },
+        sakura:    { label: 'Sakura',    bg: '#fdf0f3', text: '#6b2d3d', sub: '#906070', header: '#fbe1e7', border: '#f8d1db', accent: '#e888a3' },
+        champagne: { label: 'Champagne', bg: '#fbf3e3', text: '#5c4a26', sub: '#816b3d', header: '#f5e8c9', border: '#eddcb6', accent: '#c9a860' },
     };
 
     function _applyQuickPreset(scope, presetKey) {
@@ -5874,16 +5928,18 @@ const _callPageFn = (fn, thisArg, args) => Reflect.apply(fn, thisArg, args);
         const quickPicksWrap = document.createElement('div');
         quickPicksWrap.style.cssText = 'display:flex; gap:8px; margin-bottom: 4px; flex-wrap: wrap;';
         const _quickBtns = [];
-        Object.keys(QUICK_CUSTOM_PRESETS).forEach(pk => {
+        const _isDarkPreset = k => _isDarkColor(QUICK_CUSTOM_PRESETS[k].bg);
+        Object.keys(QUICK_CUSTOM_PRESETS).sort((a, b) => _isDarkPreset(a) - _isDarkPreset(b)).forEach(pk => {
             const preset = QUICK_CUSTOM_PRESETS[pk];
             const qBtn = document.createElement('button');
             qBtn.type = 'button';
             qBtn.title = preset.label;
             qBtn.style.cssText = `
                 width: 26px; height: 26px; border-radius: 50%; cursor: pointer; padding: 0;
-                border: 4px solid ${preset.border}; background: ${preset.bg};
+                border: 1px solid rgba(128,128,128,0.35); background: transparent;
                 box-shadow: 0 1px 3px rgba(0,0,0,0.2); flex-shrink: 0; transition: transform 0.12s ease, opacity 0.12s ease;
             `;
+            setHTML(qBtn, `<svg viewBox="0 0 24 24" width="24" height="24" style="display:block;pointer-events:none"><circle cx="12" cy="12" r="12" fill="${preset.bg}"/><path d="M20.485 3.515A12 12 0 0 1 3.515 20.485Z" fill="${preset.accent || preset.border}"/></svg>`);
             qBtn.addEventListener('mouseenter', () => { if (!qBtn.disabled) qBtn.style.transform = 'scale(1.15)'; });
             qBtn.addEventListener('mouseleave', () => { qBtn.style.transform = 'scale(1)'; });
             qBtn.addEventListener('click', () => {
@@ -6467,8 +6523,8 @@ const _callPageFn = (fn, thisArg, args) => Reflect.apply(fn, thisArg, args);
         const _ex = _getActiveThemeExtras(presetKey, 'settings');
         const C = dark ? {
             overlay: 'rgba(0,0,0,0.82)', panel: _t.bg, text: _t.text,
-            sub: _t.sub, border: _ex.borderA, rowBg: '#1e2732',
-            rowHover: '#2d3741', activeBg: '#1e3a4f',
+            sub: _t.sub, border: _ex.borderA, ..._getDarkRowColors(_ex),
+            activeBg: '#1e3a4f',
             activeBorder: '#1d9bf0', activeText: '#1d9bf0',
         } : {
             overlay: 'rgba(0,0,0,0.72)', panel: _t.bg, text: _t.text,
@@ -6597,6 +6653,7 @@ const _callPageFn = (fn, thisArg, args) => Reflect.apply(fn, thisArg, args);
             valMuted:  _t.sub,
         };
 
+        const SP_ICON_BLEED = 1;
         const panelStyle = document.createElement('style');
         panelStyle.id = 'tm-settings-panel-style';
         panelStyle.textContent = `
@@ -6729,7 +6786,7 @@ const _callPageFn = (fn, thisArg, args) => Reflect.apply(fn, thisArg, args);
 
             #tm-settings-panel {
                 position: absolute; top: calc(100% - 21px); right: 4px;
-                width: 310px; background: ${C.panel};
+                width: 340px; background: ${C.panel};
                 border-radius: 14px;
                 box-shadow: 0 8px 32px rgba(0,0,0,0.18), 0 2px 8px rgba(0,0,0,0.10);
                 border: 1px solid ${C.border};
@@ -6768,7 +6825,7 @@ const _callPageFn = (fn, thisArg, args) => Reflect.apply(fn, thisArg, args);
             }
             .tm-sp-theme-toggle:hover { transform: scale(1.08); }
             .tm-sp-theme-toggle:active { transform: scale(0.94); }
-            .tm-sp-theme-toggle svg { width: 15px; height: 15px; display: block; }
+            .tm-sp-theme-toggle svg { width: 17px; height: 17px; display: block; }
             .tm-theme-picker-wrap { position: relative; display: inline-flex; flex-shrink: 0; }
             .tm-theme-picker-flyout {
                 position: absolute; top: 50%; right: calc(100% + 6px);
@@ -6809,7 +6866,7 @@ const _callPageFn = (fn, thisArg, args) => Reflect.apply(fn, thisArg, args);
             }
             .tm-sp-collapseall-toggle:hover { transform: scale(1.08); }
             .tm-sp-collapseall-toggle:active { transform: scale(0.94); }
-            .tm-sp-collapseall-toggle svg { width: 14px; height: 14px; display: block; }
+            .tm-sp-collapseall-toggle svg { width: 16px; height: 16px; display: block; }
             .tm-sp-group-header {
                 padding: 8px 14px 5px;
                 font-size: 10px; font-weight: 800; letter-spacing: 0.08em;
@@ -6829,9 +6886,9 @@ const _callPageFn = (fn, thisArg, args) => Reflect.apply(fn, thisArg, args);
             .tm-sp-row { display: flex; align-items: center; justify-content: space-between; padding: 9px 14px; gap: 8px; border-bottom: 1px solid ${C.border}; cursor: pointer; transition: background 0.1s; }
             .tm-sp-row:last-child { border-bottom: none; }
             .tm-sp-row:hover { background: ${C.rowHover}; }
-            .tm-sp-row-left { display:flex; flex-direction:column; gap:1px; min-width:0; }
-            .tm-sp-row-label { font-size: 12px; color: ${C.sub}; white-space: nowrap; }
-            .tm-sp-row-value { font-size: 13px; color: ${C.text}; font-weight: 500; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; transition: color 0.2s, text-shadow 0.2s; }
+            .tm-sp-row-left { display:flex; flex-direction:column; gap:1px; min-width:0; flex:1 1 auto; }
+            .tm-sp-row-label { font-size: 12px; color: ${C.sub}; }
+            .tm-sp-row-value { font-size: 13px; color: ${C.text}; font-weight: 500; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; flex: 0 0 auto; max-width: 62%; text-align: right; transition: color 0.2s, text-shadow 0.2s; }
             .tm-sp-val-on  { color: ${dark ? '#38bdf8' : C.text} !important; font-weight: 700; letter-spacing: 0.3px;
                              text-shadow: ${dark ? '0 0 6px rgba(56,189,248,0.85), 0 0 14px rgba(56,189,248,0.45)' : 'none'}; }
             .tm-sp-val-off { color: ${dark ? '#f87171' : C.text} !important; font-weight: 700; letter-spacing: 0.3px;
@@ -6850,10 +6907,10 @@ const _callPageFn = (fn, thisArg, args) => Reflect.apply(fn, thisArg, args);
                 background: #fff; box-shadow: 0 1px 3px rgba(0,0,0,.35); transition: transform 0.2s ease;
             }
             .tm-sp-switch.is-on .tm-sp-switch-knob { transform: translateX(16px); }
-            .tm-sp-label { font-size: 12px; color: ${C.sub}; white-space: nowrap; }
-            .tm-sp-val   { font-size: 13px; color: ${C.text}; font-weight: 500; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; transition: color 0.2s; }
+            .tm-sp-label { font-size: 12px; color: ${C.sub}; flex: 1 1 auto; min-width: 0; }
+            .tm-sp-val   { font-size: 13px; color: ${C.text}; font-weight: 500; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; flex: 0 0 auto; max-width: 62%; text-align: right; transition: color 0.2s; }
             .tm-sp-row-picker {  }
-            .tm-sp-row-desc { font-size: 11px; color: ${C.sub}; opacity: 0.6; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+            .tm-sp-row-desc { font-size: 11px; color: ${C.sub}; line-height: 1.4; }
             .tm-sp-arrow { font-size: 11px; color: ${C.sub}; flex-shrink: 0; margin-left: 4px; opacity: 0.5; }
             .tm-sp-picker {
                 display: none; flex-direction: column;
@@ -6926,7 +6983,7 @@ const _callPageFn = (fn, thisArg, args) => Reflect.apply(fn, thisArg, args);
             .tm-sp-group-header:hover { opacity: 1 !important; }
             .tm-sp-icon-title { display: inline-flex; align-items: center; gap: 5px; min-width: 0; }
             .tm-sp-grp-ico { display: inline-flex; align-items: center; flex-shrink: 0; }
-            .tm-sp-grp-ico svg { display: block; }
+            .tm-sp-grp-ico svg { display: block; margin: -${SP_ICON_BLEED}px; }
             .tm-sp-row-label > .tm-sp-icon-title, .tm-sp-label > .tm-sp-icon-title { display: flex; }
             .tm-sp-group-chevron {
                 margin-left: auto; flex-shrink: 0;
@@ -6934,6 +6991,7 @@ const _callPageFn = (fn, thisArg, args) => Reflect.apply(fn, thisArg, args);
                 transition: transform 0.2s ease;
                 display: inline-flex; align-items: center;
             }
+            .tm-sp-group-chevron svg, .tm-tf-group-header-chevron svg { width: ${9 + SP_ICON_BLEED * 2}px; height: ${9 + SP_ICON_BLEED * 2}px; margin: -${SP_ICON_BLEED}px; }
             .tm-sp-group-header.collapsed .tm-sp-group-chevron {
                 transform: rotate(-90deg);
             }
@@ -6976,31 +7034,6 @@ const _callPageFn = (fn, thisArg, args) => Reflect.apply(fn, thisArg, args);
             .tm-tf-group-body.collapsed {
                 max-height: 0; opacity: 0; pointer-events: none;
             }
-            .tm-tf-row {
-                display: flex; align-items: center; justify-content: space-between;
-                padding: 8px 14px; gap: 8px;
-                border-bottom: 1px solid ${C.border};
-                cursor: pointer; transition: background 0.1s;
-            }
-            .tm-tf-row:last-child { border-bottom: none; }
-            .tm-tf-row:hover { background: ${C.rowHover}; }
-            .tm-tf-row-left { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
-            .tm-tf-row-name { font-size: 12px; color: ${C.sub}; white-space: nowrap; }
-            .tm-tf-row-desc { font-size: 11px; color: ${C.sub}; opacity: 0.6; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-            .tm-tf-row-right { display: flex; align-items: center; gap: 6px; flex-shrink: 0; }
-            .tm-tf-val-on {
-                font-size: 12px; font-weight: 700; letter-spacing: 0.3px;
-                color: ${dark ? '#38bdf8' : C.text};
-                text-shadow: ${dark ? '0 0 6px rgba(56,189,248,0.85), 0 0 14px rgba(56,189,248,0.45)' : 'none'};
-                transition: color 0.2s, text-shadow 0.2s;
-            }
-            .tm-tf-val-off {
-                font-size: 12px; font-weight: 700; letter-spacing: 0.3px;
-                color: ${dark ? '#f87171' : C.text};
-                text-shadow: ${dark ? '0 0 6px rgba(248,113,113,0.8), 0 0 14px rgba(248,113,113,0.45)' : 'none'};
-                transition: color 0.2s, text-shadow 0.2s;
-            }
-            .tm-tf-arrow { font-size: 11px; color: ${C.sub}; opacity: 0.5; flex-shrink: 0; }
             .tm-sp-help-badge {
                 display: inline-flex; align-items: center; justify-content: center;
                 width: 13px; height: 13px; flex-shrink: 0;
@@ -7008,7 +7041,7 @@ const _callPageFn = (fn, thisArg, args) => Reflect.apply(fn, thisArg, args);
                 transition: opacity 0.15s;
             }
             .tm-sp-help-badge:hover { opacity: 0.9; }
-            .tm-sp-help-badge svg { width: 13px; height: 13px; }
+            .tm-sp-help-badge svg { width: ${13 + SP_ICON_BLEED * 2}px; height: ${13 + SP_ICON_BLEED * 2}px; margin: -${SP_ICON_BLEED}px; }
             .tm-sp-slider-row {
                 padding: 7px 14px 8px;
                 border-bottom: 1px solid ${C.border};
@@ -7043,15 +7076,7 @@ const _callPageFn = (fn, thisArg, args) => Reflect.apply(fn, thisArg, args);
                 background: #1d9bf0; cursor: pointer;
             }
             .tm-sp-disabled-child {
-                opacity: 0.32;
-                pointer-events: none;
-                cursor: default;
-                user-select: none;
-                transition: opacity 0.18s ease;
-            }
-            .tm-sp-disabled-child .tm-sp-slider {
-                cursor: default;
-                accent-color: ${C.sliderTrackDisabled};
+                display: none !important;
             }
             .tm-sp-reset-btn {
                 display: inline-flex; align-items: center; justify-content: center;
@@ -7062,6 +7087,7 @@ const _callPageFn = (fn, thisArg, args) => Reflect.apply(fn, thisArg, args);
                 opacity: 0; pointer-events: none;
                 transition: opacity 0.15s, color 0.15s, background 0.15s, transform 0.22s;
             }
+            .tm-sp-reset-btn svg { width: 14px; height: 14px; }
             .tm-sp-reset-btn.is-modified {
                 opacity: 0.55; pointer-events: auto;
             }
@@ -7071,9 +7097,6 @@ const _callPageFn = (fn, thisArg, args) => Reflect.apply(fn, thisArg, args);
                 transform: rotate(-40deg);
             }
             .tm-sp-reset-btn:active { transform: rotate(-160deg); }
-            .tm-sp-disabled-child .tm-sp-reset-btn {
-                pointer-events: none;
-            }
             @keyframes tm-sp-new-pulse {
                 0%, 100% { box-shadow: 0 0 0 0   rgba(29,155,240,0.55); }
                 50%       { box-shadow: 0 0 0 4px rgba(29,155,240,0);    }
@@ -7763,6 +7786,10 @@ const _callPageFn = (fn, thisArg, args) => Reflect.apply(fn, thisArg, args);
             settings: [['path', { d: 'M12 15a3 3 0 1 0 0-6 3 3 0 0 0 0 6z' }],
                        ['path', { d: 'M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83-2.83l.06-.06A1.65 1.65 0 0 0 4.68 15a1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 2.83-2.83l.06.06A1.65 1.65 0 0 0 9 4.68a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 2.83l-.06.06A1.65 1.65 0 0 0 19.4 9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z' }]],
             zap:      [['polygon', { points: '13 2 3 14 12 14 11 22 21 10 12 10 13 2' }]],
+            general:  [['rect', { x: 2, y: 6, width: 20, height: 12, rx: 6 }],
+                       ['circle', { cx: 16, cy: 12, r: 2.5 }]],
+            buttons:  [['rect', { x: 3, y: 4, width: 18, height: 7, rx: 2 }],
+                       ['rect', { x: 3, y: 13, width: 18, height: 7, rx: 2 }]],
             key:      [['path', { d: 'M21 2l-2 2m-7.61 7.61a5.5 5.5 0 1 1-7.778 7.778 5.5 5.5 0 0 1 7.777-7.777zm0 0L15.5 7.5m0 0l3 3L22 7l-3-3m-3.5 3.5L19 4' }]],
             timer:    [['line', { x1: 10, y1: 2, x2: 14, y2: 2 }],
                        ['line', { x1: 12, y1: 14, x2: 15, y2: 11 }],
@@ -7824,7 +7851,7 @@ const _callPageFn = (fn, thisArg, args) => Reflect.apply(fn, thisArg, args);
         const stripLeadingEmoji = (s) => String(s).replace(_LEADING_EMOJI_RE, '');
         const makeIconTitle = (label, iconName, size = 12) => {
             const span = document.createElement('span');
-            const ico = iconName ? makePanelIcon(iconName, size) : null;
+            const ico = iconName ? makePanelIcon(iconName, size + SP_ICON_BLEED * 2) : null;
             if (!ico) { span.textContent = label; return span; }
             span.className = 'tm-sp-icon-title';
             const wrap = document.createElement('span');
@@ -7900,8 +7927,8 @@ const _callPageFn = (fn, thisArg, args) => Reflect.apply(fn, thisArg, args);
                 val.textContent = getVal();
                 _colorOnOff(val.textContent);
                 left.appendChild(lbl);
-                left.appendChild(val);
                 row.appendChild(left);
+                row.appendChild(val);
                 if (featureId && isFeatureNew(featureId)) {
                     const badge = document.createElement('span');
                     badge.className = 'tm-sp-new-badge';
@@ -8111,8 +8138,8 @@ const _callPageFn = (fn, thisArg, args) => Reflect.apply(fn, thisArg, args);
                 val.classList.toggle('tm-sp-val-option', defaultVal !== undefined && currentVal !== defaultVal);
                 val.textContent = (options.find(o => o.value === currentVal) || options[0]).label;
                 left.appendChild(lbl);
-                left.appendChild(val);
                 row.appendChild(left);
+                row.appendChild(val);
 
                 if (featureId && isFeatureNew(featureId)) {
                     const badge = document.createElement('span');
@@ -8188,7 +8215,7 @@ const _callPageFn = (fn, thisArg, args) => Reflect.apply(fn, thisArg, args);
             const makeDockStylePickerRow = (label, options, currentVal, onSelect, featureId = null, defaultVal = undefined, svgW = 28, svgH = 52, iconName = null) => {
                 const _optBgIdle  = dark ? 'rgba(255,255,255,0.04)' : 'rgba(15,20,25,0.04)';
                 const _optOutIdle = dark ? '1px solid rgba(255,255,255,0.08)' : '1px solid rgba(15,20,25,0.12)';
-                const _optFgIdle  = dark ? 'rgba(255,255,255,0.55)' : '#7a6f5c';
+                const _optFgIdle  = dark ? 'rgba(255,255,255,0.55)' : C.sub;
 
                 const wrap = document.createElement('div');
                 wrap.className = 'tm-sp-picker-wrap';
@@ -8324,7 +8351,7 @@ const _callPageFn = (fn, thisArg, args) => Reflect.apply(fn, thisArg, args);
 
                 const _optBgIdle  = dark ? 'rgba(255,255,255,0.04)' : 'rgba(15,20,25,0.04)';
                 const _optOutIdle = dark ? '1px solid rgba(255,255,255,0.08)' : '1px solid rgba(15,20,25,0.12)';
-                const _optFgIdle  = dark ? 'rgba(255,255,255,0.55)' : '#7a6f5c';
+                const _optFgIdle  = dark ? 'rgba(255,255,255,0.55)' : C.sub;
 
                 options.forEach(opt => {
                     const btn = document.createElement('button');
@@ -8404,8 +8431,8 @@ const _callPageFn = (fn, thisArg, args) => Reflect.apply(fn, thisArg, args);
                 val.classList.toggle('tm-sp-val-option', defaultVal !== undefined && currentVal !== defaultVal);
                 val.textContent = (options.find(o => o.value === currentVal) || options[0]).label;
                 left.appendChild(lbl);
-                left.appendChild(val);
                 row.appendChild(left);
+                row.appendChild(val);
 
                 if (featureId && isFeatureNew(featureId)) {
                     const badge = document.createElement('span');
@@ -8610,13 +8637,15 @@ const _callPageFn = (fn, thisArg, args) => Reflect.apply(fn, thisArg, args);
                 return wrap;
             };
 
+            const grpGeneral = makeGroup(T.sp_grp_general || '🎛  General', true, T.sp_tip_grp_general || 'Language, date format, and where the on-screen buttons sit.', null, 'general');
+            const grpButtons = makeGroup(T.sp_grp_buttons || '🔘  Buttons', true, T.sp_tip_grp_buttons || 'Shared by the link and media buttons: click mode, icons, feedback style, and scan interval.', null, 'buttons');
+
             const langLabel = T.menu_lang.replace(/^🌐\s*/, '').replace(/\s*\(Change Language\)/i, '').trim();
-            const grpLang = makeGroup('🌐  ' + langLabel, true, T.sp_tip_change_lang || "Change the script's interface language.", null, 'globe');
             const langRow = makeRow(langLabel, T.langName, () => {
                 showLangPickerModal();
             }, null, 'language');
             langRow.title = T.sp_tip_change_lang || "Change the script's interface language.";
-            grpLang.append(langRow);
+            grpGeneral.append(langRow);
 
             const grpLink = makeGroup('🔗  Link', true, T.sp_tip_grp_link || 'Settings for the link-copy button: which domain it links to, and an optional prefix text (e.g. for Discord).', null, 'link');
 
@@ -8642,9 +8671,12 @@ const _callPageFn = (fn, thisArg, args) => Reflect.apply(fn, thisArg, args);
                 }
             }, null, 'discordPrefix');
             prefixRow.title = T.sp_tip_prefix || 'Optional text prepended when copying a link (e.g. for Discord formatting).';
+            const _prefixVal = prefixRow.querySelector('.tm-sp-row-value');
+            _prefixVal.style.maxWidth = '40%';
+            if (prefix) _prefixVal.title = prefix;
             grpLink.append(prefixRow);
 
-            const grpMedia = makeGroup('🎞  Media', true, T.sp_tip_grp_media || 'Settings for the media copy/download button: click behavior, icon styles, feedback animation, and related toggles.', null, 'film');
+            const grpMedia = makeGroup('🎞  Media', true, T.sp_tip_grp_media || 'Media features: grid download buttons, custom filename, and autoplay.', null, 'film');
 
             const clickModeOpts = [
                 {
@@ -8671,8 +8703,8 @@ const _callPageFn = (fn, thisArg, args) => Reflect.apply(fn, thisArg, args);
                 showToast(toastMsg);
             }, null, 'classic', 'clickMode');
             clickModeRow.querySelector('.tm-sp-row').title =
-                T.sp_tip_click_mode || 'Choose what happens when you click a media button: open a menu, or perform the classic single action.';
-            grpMedia.append(clickModeRow);
+                T.sp_tip_click_mode || 'Choose what happens when you click a link or media button: open a menu, or perform the classic single action.';
+            grpButtons.append(clickModeRow);
 
             (() => {
                 const picker = clickModeRow.querySelector('.tm-sp-picker');
@@ -8849,7 +8881,6 @@ const _callPageFn = (fn, thisArg, args) => Reflect.apply(fn, thisArg, args);
             scanIntervalRow.querySelector('.tm-sp-row-left').appendChild(_siDesc);
             scanIntervalRow.querySelector('.tm-sp-row').title =
                 T.sp_tip_scan_interval || 'How often the script re-scans the page for new tweets to attach buttons to.';
-            grpMedia.append(scanIntervalRow);
 
             const linkIconOpts = [
                 { value: 'classic', label: T.sp_link_icon_classic || 'Classic',
@@ -8882,7 +8913,7 @@ const _callPageFn = (fn, thisArg, args) => Reflect.apply(fn, thisArg, args);
             );
             const linkIconLbl = linkIconRow.querySelector('.tm-sp-label');
             if (linkIconLbl) linkIconLbl.title = T.sp_tip_link_icon || 'Choose the icon style for the link-copy button.';
-            grpMedia.append(linkIconRow);
+            grpButtons.append(linkIconRow);
 
             const mediaIconOpts = [
                 { value: 'classic', label: T.sp_media_icon_classic || 'Classic',
@@ -8915,7 +8946,7 @@ const _callPageFn = (fn, thisArg, args) => Reflect.apply(fn, thisArg, args);
             );
             const mediaIconLbl = mediaIconRow.querySelector('.tm-sp-label');
             if (mediaIconLbl) mediaIconLbl.title = T.sp_tip_media_icon || 'Choose the icon style for the media-download button.';
-            grpMedia.append(mediaIconRow);
+            grpButtons.append(mediaIconRow);
 
             const fbOpts = [
                 { value: 'toast',  label: T.status_feedback_toast  || 'Toast' },
@@ -8934,7 +8965,8 @@ const _callPageFn = (fn, thisArg, args) => Reflect.apply(fn, thisArg, args);
             fbRow.querySelector('.tm-sp-row').title =
                 T.sp_tip_feedback_style || 'Where to see it: the copy/download buttons on tweets — this controls the visual feedback animation shown right on the button after a successful action.';
 
-            grpMedia.append(fbRow);
+            grpButtons.append(fbRow);
+            grpButtons.append(scanIntervalRow);
 
             const fmtOpts = [
                 { value: 'asian',   label: (T.status_date_asian   || 'Asian (YYYY.MM.DD)') },
@@ -8949,34 +8981,32 @@ const _callPageFn = (fn, thisArg, args) => Reflect.apply(fn, thisArg, args);
                 registerMenus(); buildContent();
             }, 'sp_date_picker', 'asian', 'dateFormat');
             fmtRow.querySelector('.tm-sp-row').title =
-                T.sp_tip_date_format || 'Where to see it: date entries shown inside the Download History panel.';
-            grpMedia.append(fmtRow);
+                T.sp_tip_date_format || 'Where to see it: date entries shown inside the Download History panel, and dates in download filenames.';
+            grpGeneral.append(fmtRow);
 
-            const gridBtnRow = makeRow(
+            const gridBtnRow = makeSwitchRow(
                 T.sp_grid_media_btn_label || 'Media Grid Buttons',
-                () => GM_getValue(KEY_GRID_MEDIA_BTN, true) ? (T.status_on || 'On') : (T.status_off || 'Off'),
-                () => {
-                    const next = !GM_getValue(KEY_GRID_MEDIA_BTN, true);
+                () => GM_getValue(KEY_GRID_MEDIA_BTN, true),
+                (next) => {
                     GM_setValue(KEY_GRID_MEDIA_BTN, next);
                     showToast((T.sp_grid_media_btn_label || 'Media Grid Buttons') + ' → ' + (next ? (T.status_on || 'On') : (T.status_off || 'Off')));
                     if (!next) document.querySelectorAll('.tm-grid-btn-layer').forEach(el => el.remove());
                 },
-                'grid_media_btn', 'mediaGridButtons'
+                'grid_media_btn', null, 'mediaGridButtons'
             );
             gridBtnRow.title =
                 T.sp_grid_media_btn_desc || 'Where to see it: a triangle download button on each thumbnail, on your profile\'s /media page (grid view).';
             grpMedia.append(gridBtnRow);
 
-            const avatarBtnRow = makeRow(
+            const avatarBtnRow = makeSwitchRow(
                 T.sp_avatar_media_btn_label || 'Avatar Media Shortcut',
-                () => GM_getValue(KEY_AVATAR_MEDIA_BTN, true) ? (T.status_on || 'On') : (T.status_off || 'Off'),
-                () => {
-                    const next = !GM_getValue(KEY_AVATAR_MEDIA_BTN, true);
+                () => GM_getValue(KEY_AVATAR_MEDIA_BTN, true),
+                (next) => {
                     GM_setValue(KEY_AVATAR_MEDIA_BTN, next);
                     showToast((T.sp_avatar_media_btn_label || 'Avatar Media Shortcut') + ' → ' + (next ? (T.status_on || 'On') : (T.status_off || 'Off')));
                     if (!next) document.querySelectorAll('.tm-avatar-media-btn').forEach(el => el.remove());
                 },
-                'avatar_media_btn', 'avatarMediaShortcut'
+                'avatar_media_btn', null, 'avatarMediaShortcut'
             );
             avatarBtnRow.title =
                 T.sp_avatar_media_btn_desc || 'Where to see it: a small shortcut button next to user avatars on the timeline, linking directly to that user\'s /media page.';
@@ -9059,6 +9089,7 @@ const _callPageFn = (fn, thisArg, args) => Reflect.apply(fn, thisArg, args);
                 T.sp_unified_media_tab_desc || 'Where to see it: a new tab next to Posts/Replies/Reposts on any profile page — a full-screen, chronological mixed photo+video grid (restores the old "mosaic" /media layout). Experimental, on by default.';
             const grpBrowse = makeGroup(T.sp_grp_browse || '🧭  Browse & Pin', true, T.sp_tip_grp_browse || 'Media Wall, the avatar shortcut, and drag-to-pin floating cards.', null, 'compass');
             grpBrowse.append(umTabWrap);
+            avatarBtnRow.style.borderBottom = 'none';
             grpBrowse.append(avatarBtnRow);
             grpBrowse.append(umAvatarWrap);
 
@@ -9082,7 +9113,6 @@ const _callPageFn = (fn, thisArg, args) => Reflect.apply(fn, thisArg, args);
                 );
                 const dpDesc = document.createElement('span');
                 dpDesc.className = 'tm-sp-row-desc';
-                dpDesc.style.whiteSpace = 'normal';
                 dpDesc.textContent = desc;
                 dpRow.querySelector('.tm-sp-row-left').appendChild(dpDesc);
                 grpBrowse.append(dpRow);
@@ -9094,17 +9124,16 @@ const _callPageFn = (fn, thisArg, args) => Reflect.apply(fn, thisArg, args);
                 return { label: T[`cfn_token_${name}`] || token, token, desc: T[`cfn_token_${name}_desc`] || desc || '', isNew, warn };
             });
 
-            const customFnRow = makeRow(
+            const customFnRow = makeSwitchRow(
                 T.sp_custom_filename_label || 'Custom Filename',
-                () => GM_getValue(KEY_CUSTOM_FILENAME_ENABLED, false) ? (T.status_on || 'On') : (T.status_off || 'Off'),
-                () => {
-                    const next = !GM_getValue(KEY_CUSTOM_FILENAME_ENABLED, false);
+                () => GM_getValue(KEY_CUSTOM_FILENAME_ENABLED, false),
+                (next) => {
                     GM_setValue(KEY_CUSTOM_FILENAME_ENABLED, next);
                     _refreshCustomFilenameCache();
                     showToast((T.sp_custom_filename_label || 'Custom Filename') + ' → ' + (next ? (T.status_on || 'On') : (T.status_off || 'Off')));
                     _syncCustomFilenameChildDisabled();
                 },
-                'custom_filename_toggle', 'customFilename'
+                'custom_filename_toggle', null, 'customFilename'
             );
             grpMedia.append(customFnRow);
 
@@ -9126,7 +9155,7 @@ const _callPageFn = (fn, thisArg, args) => Reflect.apply(fn, thisArg, args);
                     font-size: 12px; font-family: ui-monospace, monospace; line-height: 18px;
                     padding: 6px 30px 6px 8px; border-radius: 6px; border: 1px solid ${C.border};
                     background: ${C.panel}; color: ${C.text}; outline: none;
-                    resize: none; overflow-y: hidden; white-space: pre-wrap; word-break: break-all;
+                    resize: none; overflow-y: hidden; white-space: pre-wrap; word-break: normal; overflow-wrap: anywhere;
                 `;
                 const _CFN_INPUT_MAX_H = 18 * 4 + 12 + 2;
                 const _autoGrowTplInput = () => {
@@ -9364,7 +9393,6 @@ const _callPageFn = (fn, thisArg, args) => Reflect.apply(fn, thisArg, args);
                 );
                 const apDesc = document.createElement('span');
                 apDesc.className = 'tm-sp-row-desc';
-                apDesc.style.whiteSpace = 'normal';
                 apDesc.textContent = T.sp_disable_autoplay_desc || 'Videos and GIFs stay paused until you play them yourself.';
                 apRow.querySelector('.tm-sp-row-left').appendChild(apDesc);
                 grpMedia.append(apRow);
@@ -9373,30 +9401,30 @@ const _callPageFn = (fn, thisArg, args) => Reflect.apply(fn, thisArg, args);
             const _syncCustomFilenameChildDisabled = () => {
                 const isOn = GM_getValue(KEY_CUSTOM_FILENAME_ENABLED, false);
                 customFnWrap.classList.toggle('tm-sp-disabled-child', !isOn);
+                if (_lcRcResizeHandler) requestAnimationFrame(_lcRcResizeHandler);
             };
             _syncCustomFilenameChildDisabled();
 
             const grpGroups = makeGroup(T.sp_grp_group || '⭐  Groups', true, T.sp_tip_grp_groups || 'Organize downloaded items into groups after download, plus appearance settings for the group panel.', null, 'star');
 
-            const _grpSub    = dark ? 'rgba(255,255,255,.7)'  : '#7a6f5c';
+            const _grpSub    = dark ? 'rgba(255,255,255,.7)'  : C.sub;
             const _grpDiv    = dark ? 'rgba(255,255,255,.06)' : 'rgba(15,20,25,.08)';
             const _grpBtnBg  = dark ? 'rgba(255,255,255,.06)' : 'rgba(15,20,25,.05)';
             const _grpBtnBgH = dark ? 'rgba(255,255,255,.12)' : 'rgba(15,20,25,.09)';
-            const _grpBtnFg  = dark ? 'rgba(255,255,255,.75)' : '#2b2620';
+            const _grpBtnFg  = dark ? 'rgba(255,255,255,.75)' : C.text;
             const _grpBtnBd  = dark ? 'rgba(255,255,255,.15)' : 'rgba(15,20,25,.18)';
             const _grpBtnBdH = dark ? 'rgba(255,255,255,.3)'  : 'rgba(15,20,25,.32)';
             const _grpSelRing = dark ? 'rgba(255,255,255,.8)' : 'rgba(15,20,25,.65)';
 
-            const groupOnDlRow = makeRow(
+            const groupOnDlRow = makeSwitchRow(
                 T.sp_grp_on_dl || 'Group on Download',
-                () => GM_getValue(KEY_GROUP_ON_DOWNLOAD, false) ? (T.status_on || 'On') : (T.status_off || 'Off'),
-                () => {
-                    const next = !GM_getValue(KEY_GROUP_ON_DOWNLOAD, false);
+                () => GM_getValue(KEY_GROUP_ON_DOWNLOAD, false),
+                (next) => {
                     GM_setValue(KEY_GROUP_ON_DOWNLOAD, next);
                     showToast((T.sp_grp_on_dl || 'Group on Download') + ' → ' + (next ? (T.status_on || 'On') : (T.status_off || 'Off')));
                     _syncGroupChildrenDisabled();
                 },
-                'sp_group_on_dl', 'groupOnDownload'
+                'sp_group_on_dl', null, 'groupOnDownload'
             );
             groupOnDlRow.title =
                 T.sp_tip_group_on_dl || 'Where to see it: open the Download History panel — downloaded items will be organized into groups instead of one flat list.';
@@ -9647,17 +9675,14 @@ const _callPageFn = (fn, thisArg, args) => Reflect.apply(fn, thisArg, args);
                 GM_setValue(KEY_GROUP_PANEL_CFG, JSON.stringify(cfg));
             };
 
-            const fanMaskRow = makeRow(
+            const fanMaskRow = makeSwitchRow(
                 T.sp_grp_fan_mask || 'Fan Backdrop',
-                () => (() => { try { return JSON.parse(GM_getValue(KEY_GROUP_PANEL_CFG, '{}')); } catch(_) { return {}; } })().fanMaskEnabled === false
-                    ? (T.status_off || 'Off') : (T.status_on || 'On'),
-                () => {
-                    const cfg = (() => { try { return JSON.parse(GM_getValue(KEY_GROUP_PANEL_CFG, '{}')); } catch(_) { return {}; } })();
-                    const next = cfg.fanMaskEnabled === false ? true : false;
+                () => (() => { try { return JSON.parse(GM_getValue(KEY_GROUP_PANEL_CFG, '{}')); } catch(_) { return {}; } })().fanMaskEnabled !== false,
+                (next) => {
                     _saveMaskCfg({ fanMaskEnabled: next });
                     showToast((T.sp_grp_fan_mask || 'Fan Backdrop') + ' → ' + (next ? (T.status_on || 'On') : (T.status_off || 'Off')));
                 },
-                null, 'fanBackdrop'
+                null, null, 'fanBackdrop'
             );
             fanMaskRow.title =
                 T.sp_tip_fan_mask || 'Where to see it: expand a group\'s fan-shaped popup menu — a backdrop mask appears behind it (color/opacity/shape configurable below).';
@@ -9854,28 +9879,31 @@ const _callPageFn = (fn, thisArg, args) => Reflect.apply(fn, thisArg, args);
                 _mainToggleOnlyChildren.forEach(el => {
                     el.classList.toggle('tm-sp-disabled-child', !isOn);
                 });
+                if (_lcRcResizeHandler) requestAnimationFrame(_lcRcResizeHandler);
             };
             _syncGroupChildrenDisabled();
 
-            const grpCorner = makeGroup(T.sp_grp_corner || '📌  Corner Position', true, T.sp_tip_grp_corner || 'Choose where the gear/history buttons float on the screen (9-position grid).', () => {
-                markFeatureSeen('sp_corner_position');
-            }, 'pin');
-
-            if (isFeatureNew('sp_corner_position')) {
-                const grpCornerHeader = _spGroupRegistry[_spGroupRegistry.length - 1]?.header || null;
-                if (grpCornerHeader) {
-                    const newBadge = document.createElement('span');
-                    newBadge.className = 'tm-sp-new-badge';
-                    newBadge.textContent = 'NEW';
-                    newBadge.style.marginLeft = '6px';
-                    const chevron = grpCornerHeader.querySelector('.tm-sp-group-chevron');
-                    grpCornerHeader.insertBefore(newBadge, chevron);
-                }
-            }
-
             const _curCorner = GM_getValue(KEY_GEAR_CORNER, 'tr');
             const cornerRow = document.createElement('div');
-            cornerRow.style.cssText = `padding: 10px 12px 12px; display: flex; justify-content: center;`;
+            cornerRow.style.cssText = `padding: 9px 14px 12px; display: flex; flex-direction: column; align-items: center; gap: 8px;`;
+            cornerRow.title = T.sp_tip_grp_corner || 'Choose where the gear/history buttons float on the screen (9-position grid).';
+            const cornerHead = document.createElement('div');
+            cornerHead.style.cssText = `align-self: stretch; display: flex; align-items: center; justify-content: space-between; gap: 8px;`;
+            const cornerLbl = document.createElement('span');
+            cornerLbl.className = 'tm-sp-row-label';
+            cornerLbl.appendChild(makeIconTitle(stripLeadingEmoji(T.sp_grp_corner || '📌  Corner Position'), 'pin', 14));
+            cornerHead.appendChild(cornerLbl);
+            if (isFeatureNew('sp_corner_position')) {
+                const cornerBadge = document.createElement('span');
+                cornerBadge.className = 'tm-sp-new-badge';
+                cornerBadge.textContent = 'NEW';
+                cornerHead.appendChild(cornerBadge);
+            }
+            cornerRow.appendChild(cornerHead);
+            cornerRow.addEventListener('click', () => {
+                markFeatureSeen('sp_corner_position');
+                cornerHead.querySelector('.tm-sp-new-badge')?.remove();
+            }, true);
 
             const cornerGrid = document.createElement('div');
             cornerGrid.style.cssText = `
@@ -10139,7 +10167,7 @@ const _callPageFn = (fn, thisArg, args) => Reflect.apply(fn, thisArg, args);
             }
 
             cornerRow.appendChild(cornerGrid);
-            grpCorner.append(cornerRow);
+            grpGeneral.append(cornerRow);
 
             const HIST_TOOLTIP = T.hist_panel_tooltip ||
                 'Hidden feature: The history panel has invisible dock triggers (⋮) on its left & right edges. Hover or click the ⋮ button to auto-hide the panel to the screen edge!';
@@ -10223,15 +10251,14 @@ const _callPageFn = (fn, thisArg, args) => Reflect.apply(fn, thisArg, args);
             grpHist.append(triggerRRow);
 
             {
-                const _remRow = makeRow(
+                const _remRow = makeSwitchRow(
                     T.sp_dock_remember_pos || 'Remember Edge Position',
-                    () => GM_getValue(KEY_DOCK_REMEMBER_POS, false) ? (T.status_on || 'On') : (T.status_off || 'Off'),
-                    () => {
-                        const next = !GM_getValue(KEY_DOCK_REMEMBER_POS, false);
+                    () => GM_getValue(KEY_DOCK_REMEMBER_POS, false),
+                    (next) => {
                         GM_setValue(KEY_DOCK_REMEMBER_POS, next);
                         showToast('📌 ' + (T.sp_dock_remember_pos || 'Remember Edge Position') + ' → ' + (next ? (T.status_on || 'On') : (T.status_off || 'Off')));
                     },
-                    'sp_dock_remember_pos', 'rememberEdgePosition'
+                    'sp_dock_remember_pos', null, 'rememberEdgePosition'
                 );
                 const _remDesc = document.createElement('span');
                 _remDesc.className = 'tm-sp-row-desc';
@@ -10750,59 +10777,21 @@ const _callPageFn = (fn, thisArg, args) => Reflect.apply(fn, thisArg, args);
                 ];
 
                 const _makeTfToggleRow = (label, desc, key, tfKey, featureId) => {
-                    const row = document.createElement('div');
-                    row.className = 'tm-tf-row';
-
-                    const left = document.createElement('div');
-                    left.className = 'tm-tf-row-left';
-
-                    const nameEl = document.createElement('span');
-                    nameEl.className = 'tm-tf-row-name';
-                    nameEl.textContent = label;
-
+                    const row = makeSwitchRow(
+                        label,
+                        () => GM_getValue(key, false),
+                        (next) => {
+                            GM_setValue(key, next);
+                            if (next) _tfRegistry[tfKey].enable();
+                            else      _tfRegistry[tfKey].disable();
+                            showToast(label + ' → ' + (next ? (T.status_on || 'On') : (T.status_off || 'Off')));
+                        },
+                        featureId
+                    );
                     const descEl = document.createElement('span');
-                    descEl.className = 'tm-tf-row-desc';
+                    descEl.className = 'tm-sp-row-desc';
                     descEl.textContent = desc;
-
-                    left.appendChild(nameEl);
-                    left.appendChild(descEl);
-                    row.appendChild(left);
-
-                    if (featureId && isFeatureNew(featureId)) {
-                        const badge = document.createElement('span');
-                        badge.className = 'tm-sp-new-badge';
-                        badge.textContent = 'NEW';
-                        row.appendChild(badge);
-                    }
-
-                    const right = document.createElement('div');
-                    right.className = 'tm-tf-row-right';
-
-                    const valEl = document.createElement('span');
-                    const updateVal = () => {
-                        const on = GM_getValue(key, false);
-                        valEl.className = on ? 'tm-tf-val-on' : 'tm-tf-val-off';
-                        valEl.textContent = on ? (T.status_on || 'On') : (T.status_off || 'Off');
-                    };
-                    updateVal();
-
-                    const arrow = document.createElement('span');
-                    arrow.className = 'tm-tf-arrow';
-                    arrow.textContent = '›';
-
-                    right.appendChild(valEl);
-                    right.appendChild(arrow);
-                    row.appendChild(right);
-
-                    row.addEventListener('click', () => {
-                        if (featureId) markFeatureSeen(featureId);
-                        const next = !GM_getValue(key, false);
-                        GM_setValue(key, next);
-                        if (next) _tfRegistry[tfKey].enable();
-                        else      _tfRegistry[tfKey].disable();
-                        updateVal();
-                        showToast(label + ' → ' + (next ? (T.status_on || 'On') : (T.status_off || 'Off')));
-                    });
+                    row.querySelector('.tm-sp-row-left').appendChild(descEl);
                     return row;
                 };
 
@@ -10812,7 +10801,7 @@ const _callPageFn = (fn, thisArg, args) => Reflect.apply(fn, thisArg, args);
             }
 
             const SVG_CHEVRONS_OUT = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M7 8l5-5 5 5"/><path d="M7 16l5 5 5-5"/></svg>';
-            const SVG_CHEVRONS_IN  = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M7 10l5-5 5 5"/><path d="M7 14l5 5 5-5"/></svg>';
+            const SVG_CHEVRONS_IN  = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M7 5l5 5 5-5"/><path d="M7 19l5-5 5 5"/></svg>';
 
             const _isAllGroupsOpen = () => _spGroupRegistry.every(gr => !gr.body.classList.contains('collapsed'));
 
@@ -11717,7 +11706,7 @@ const _callPageFn = (fn, thisArg, args) => Reflect.apply(fn, thisArg, args);
         { id:'photo',     label:'Photo',     color:'#ffb74d', svg:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><rect x="2" y="6" width="20" height="15" rx="2"/><circle cx="12" cy="13.5" r="3"/><path d="M8 6V4a1 1 0 0 1 1-1h6a1 1 0 0 1 1 1v2"/></svg>' },
         { id:'video',     label:'Video',     color:'#ff8a65', svg:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><rect x="2" y="4" width="15" height="16" rx="2"/><path d="M17 8l5-3v14l-5-3V8z"/></svg>' },
         { id:'music',     label:'Music',     color:'#f48fb1', svg:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M9 18V5l12-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="18" cy="16" r="3"/></svg>' },
-        { id:'art',       label:'Art',       color:'#ce93d8', svg:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="12" cy="12" r="10"/><path d="M8 12a4 4 0 0 1 4-4 4 4 0 0 1 4 4"/><circle cx="8.5" cy="9" r=".8" fill="currentColor"/><circle cx="15.5" cy="9" r=".8" fill="currentColor"/></svg>' },
+        { id:'art',       label:'Art',       color:'#ce93d8', svg:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="6.5" y="2.5" width="11" height="10.5" rx=".8"/><path d="m8.2 10 2.5-2.7 2.1 2 1.7-1.5 1.3 2.2"/><path d="M7.5 13 4.8 21.5M16.5 13l2.7 8.5M12 13v8.5"/></svg>' },
         { id:'palette',   label:'Palette',   color:'#f06292', svg:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M12 2C6.48 2 2 6.48 2 12c0 5.52 4.48 10 10 10 1.1 0 2-.9 2-2v-.5c0-.55-.22-1.05-.59-1.41-.36-.36-.59-.86-.59-1.41 0-1.1.9-2 2-2h2c3.31 0 6-2.69 6-6 0-4.97-4.48-8.58-9-8.59z"/><circle cx="6.5" cy="11.5" r="1.5" fill="currentColor" stroke="none"/><circle cx="9.5" cy="7.5" r="1.5" fill="currentColor" stroke="none"/><circle cx="14.5" cy="7.5" r="1.5" fill="currentColor" stroke="none"/><circle cx="17.5" cy="11.5" r="1.5" fill="currentColor" stroke="none"/></svg>' },
         { id:'film',      label:'Film',      color:'#ef9a9a', svg:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><rect x="2" y="4" width="20" height="16" rx="2"/><line x1="7" y1="4" x2="7" y2="20"/><line x1="17" y1="4" x2="17" y2="20"/><line x1="2" y1="9" x2="7" y2="9"/><line x1="17" y1="9" x2="22" y2="9"/><line x1="2" y1="15" x2="7" y2="15"/><line x1="17" y1="15" x2="22" y2="15"/></svg>' },
         { id:'mic',       label:'Mic',       color:'#b39ddb', svg:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><rect x="9" y="2" width="6" height="11" rx="3"/><path d="M19 10a7 7 0 0 1-14 0"/><line x1="12" y1="19" x2="12" y2="22"/><line x1="8" y1="22" x2="16" y2="22"/></svg>' },
@@ -11739,14 +11728,14 @@ const _callPageFn = (fn, thisArg, args) => Reflect.apply(fn, thisArg, args);
         { id:'chess',     label:'Chess',     color:'#b0bec5', svg:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M7 21h10"/><path d="M8 21v-3c0-1 .5-2 1-3l1-2-2-2 1-3h6l1 3-2 2 1 2c.5 1 1 2 1 3v3"/><circle cx="12" cy="5" r="2"/></svg>' },
         { div: '🌍  Travel & Lifestyle' },
         { id:'travel',    label:'Travel',    color:'#4dd0e1', svg:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="12" cy="10" r="3"/><path d="M12 2a8 8 0 0 1 8 8c0 5.5-8 13-8 13S4 15.5 4 10a8 8 0 0 1 8-8z"/></svg>' },
-        { id:'plane',     label:'Plane',     color:'#4dd0e1', svg:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M21 16l-9-9-9 9"/><path d="M3 8l4.5 4.5L12 8l4.5 4.5L21 8"/><line x1="12" y1="3" x2="12" y2="8"/></svg>' },
+        { id:'plane',     label:'Plane',     color:'#4dd0e1', svg:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2.5 15 10l6 3v2l-6-1.5V20l2 1.5V23l-5-1-5 1v-1.5L9 20v-6.5L3 15v-2l6-3 3-7.5Z"/></svg>' },
         { id:'globe',     label:'Globe',     color:'#80deea', svg:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="12" cy="12" r="10"/><line x1="2" y1="12" x2="22" y2="12"/><path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"/></svg>' },
         { id:'map',       label:'Map',       color:'#a5d6a7', svg:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><polygon points="1 6 1 22 8 18 16 22 23 18 23 2 16 6 8 2 1 6"/><line x1="8" y1="2" x2="8" y2="18"/><line x1="16" y1="6" x2="16" y2="22"/></svg>' },
         { id:'food',      label:'Food',      color:'#a5d6a7', svg:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M18 8h1a4 4 0 0 1 0 8h-1"/><path d="M2 8h16v9a4 4 0 0 1-4 4H6a4 4 0 0 1-4-4V8z"/><line x1="6" y1="2" x2="6" y2="8"/><line x1="10" y1="2" x2="10" y2="8"/><line x1="14" y1="2" x2="14" y2="8"/></svg>' },
         { id:'fashion',   label:'Fashion',   color:'#f8bbd0', svg:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M20.38 3.46L16 2a4 4 0 0 1-8 0L3.62 3.46a2 2 0 0 0-1.34 2.23l.58 3.57a1 1 0 0 0 .99.84H6v10c0 1.1.9 2 2 2h8a2 2 0 0 0 2-2V10h2.15a1 1 0 0 0 .99-.84l.58-3.57a2 2 0 0 0-1.34-2.23z"/></svg>' },
         { id:'home',      label:'Home',      color:'#ffb74d', svg:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/></svg>' },
         { id:'mountain',  label:'Mountain',  color:'#a5d6a7', svg:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M8 21l4-13 4 13"/><path d="M3 21l6.5-16 2 5"/><path d="M22 21H2"/></svg>' },
-        { id:'tent',      label:'Camping',   color:'#ffb74d', svg:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l7 5v13H5V8z"/><path d="M12 3v9l5 3"/></svg>' },
+        { id:'tent',      label:'Camping',   color:'#ffb74d', svg:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 20.5 12 4l9 16.5H3Z"/><path d="M12 4v16.5M8.5 20.5 12 13l3.5 7.5"/></svg>' },
         { id:'car',       label:'Car',       color:'#90caf9', svg:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 13l2-6a2 2 0 0 1 2-1h10a2 2 0 0 1 2 1l2 6"/><rect x="2" y="13" width="20" height="6" rx="1.5"/><circle cx="7" cy="19" r="1.5"/><circle cx="17" cy="19" r="1.5"/></svg>' },
         { id:'shopping',  label:'Shopping',  color:'#f8bbd0', svg:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M6 2L3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4z"/><line x1="3" y1="6" x2="21" y2="6"/><path d="M16 10a4 4 0 0 1-8 0"/></svg>' },
         { div: '💪  Sport & Health' },
@@ -11763,7 +11752,7 @@ const _callPageFn = (fn, thisArg, args) => Reflect.apply(fn, thisArg, args);
         { div: '💼  Work & Knowledge' },
         { id:'work',      label:'Work',      color:'#b0bec5', svg:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><rect x="2" y="7" width="20" height="14" rx="2"/><path d="M16 7V5a2 2 0 0 0-2-2h-4a2 2 0 0 0-2 2v2"/><line x1="12" y1="12" x2="12" y2="12.01"/></svg>' },
         { id:'tech',      label:'Tech',      color:'#90caf9', svg:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><rect x="2" y="3" width="20" height="14" rx="2"/><line x1="8" y1="21" x2="16" y2="21"/><line x1="12" y1="17" x2="12" y2="21"/></svg>' },
-        { id:'brain',     label:'Brain',     color:'#ce93d8', svg:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M9 3a3 3 0 0 1 6 0"/><path d="M12 3v3"/><path d="M6.6 5A5 5 0 0 0 4 9.5c0 1.8.8 3.4 2 4.5v4a1 1 0 0 0 1 1h2v-3h2v3h2a1 1 0 0 0 1-1v-4a6 6 0 0 0 2-4.5A5 5 0 0 0 17.4 5"/><path d="M9 18h6"/></svg>' },
+        { id:'brain',     label:'Brain',     color:'#ce93d8', svg:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 5.2a3.4 3.4 0 0 0-6.4-1.4 3.2 3.2 0 0 0-3.1 3.1 3.5 3.5 0 0 0 .8 5.2 3.6 3.6 0 0 0 3.1 5.8A3.3 3.3 0 0 0 12 19.5V5.2Z"/><path d="M12 5.2a3.4 3.4 0 0 1 6.4-1.4 3.2 3.2 0 0 1 3.1 3.1 3.5 3.5 0 0 1-.8 5.2 3.6 3.6 0 0 1-3.1 5.8A3.3 3.3 0 0 1 12 19.5V5.2Z"/><path d="M8.2 8.1c1.1 0 1.8.8 1.8 1.8M15.8 8.1c-1.1 0-1.8.8-1.8 1.8M7.8 14.1c1.2-.2 2.1.4 2.4 1.5M16.2 14.1c-1.2-.2-2.1.4-2.4 1.5"/></svg>' },
         { id:'news',      label:'News',      color:'#b0bec5', svg:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M4 22h16a2 2 0 0 0 2-2V4a2 2 0 0 0-2-2H8a2 2 0 0 0-2 2v16a2 2 0 0 0-2 2zm0 0a2 2 0 0 1-2-2v-9c0-1.1.9-2 2-2h2"/><line x1="18" y1="2" x2="18" y2="22"/><line x1="8" y1="10" x2="14" y2="10"/><line x1="8" y1="14" x2="14" y2="14"/></svg>' },
         { id:'finance',   label:'Finance',   color:'#a5d6a7', svg:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><line x1="12" y1="2" x2="12" y2="22"/><path d="M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"/></svg>' },
         { id:'clock',     label:'Clock',     color:'#b0bec5', svg:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>' },
@@ -11773,7 +11762,7 @@ const _callPageFn = (fn, thisArg, args) => Reflect.apply(fn, thisArg, args);
         { id:'folder',    label:'Folder',    color:'#ffcc80', svg:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/></svg>' },
         { id:'code',      label:'Code',      color:'#80cbc4', svg:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><polyline points="9 8 4 12 9 16"/><polyline points="15 8 20 12 15 16"/></svg>' },
         { div: '✨  Special' },
-        { id:'nature',    label:'Nature',    color:'#c5e1a5', svg:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M12 22V12"/><path d="M5 12c0-4 3-7 7-7s7 3 7 7c0 2.5-1.5 4.5-4 5.5"/><path d="M3 18c0-2.5 2-4 4.5-4C9 14 10 15.5 12 16"/></svg>' },
+        { id:'nature',    label:'Nature',    color:'#c5e1a5', svg:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 21v-8"/><path d="M12 14c-4.1 0-7-2.6-7-7 4.1 0 7 2.6 7 7Z"/><path d="M12 17c0-4.1 2.6-7 7-7 0 4.1-2.6 7-7 7Z"/></svg>' },
         { id:'flower',    label:'Flower',    color:'#f48fb1', svg:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="12" cy="12" r="3"/><path d="M12 2a3 3 0 0 1 3 3 3 3 0 0 1-3 3 3 3 0 0 1-3-3 3 3 0 0 1 3-3zm0 14a3 3 0 0 1 3 3 3 3 0 0 1-3 3 3 3 0 0 1-3-3 3 3 0 0 1 3-3zm10-7a3 3 0 0 1 0 6 3 3 0 0 1-3-3 3 3 0 0 1 3-3zM2 12a3 3 0 0 1 3-3 3 3 0 0 1 3 3 3 3 0 0 1-3 3 3 3 0 0 1-3-3zm12.24-5.76a3 3 0 0 1 4.24 0 3 3 0 0 1 0 4.24 3 3 0 0 1-4.24 0 3 3 0 0 1 0-4.24zm-8.48 0a3 3 0 0 1 4.24 0 3 3 0 0 1 0 4.24 3 3 0 0 1-4.24 0 3 3 0 0 1 0-4.24zm0 8.48a3 3 0 0 1 4.24 0 3 3 0 0 1 0 4.24 3 3 0 0 1-4.24 0 3 3 0 0 1 0-4.24zm8.48 0a3 3 0 0 1 4.24 0 3 3 0 0 1 0 4.24 3 3 0 0 1-4.24 0 3 3 0 0 1 0-4.24z"/></svg>' },
         { id:'fire',      label:'Fire',      color:'#ff7043', svg:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2c0 0-4 4-4 9a4 4 0 0 0 8 0c0-2-1-4-1-4s-1 2-3 2c-1 0-2-1-2-2 0-2 2-5 2-5z"/><path d="M12 22c-3.31 0-6-2.69-6-6 0-2.5 1.5-4.5 1.5-4.5S9 13 12 13s4.5-1.5 4.5-1.5S18 13.5 18 16c0 3.31-2.69 6-6 6z"/></svg>' },
         { id:'sun',       label:'Sun',       color:'#ffd54f', svg:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="12" cy="12" r="5"/><line x1="12" y1="1" x2="12" y2="3"/><line x1="12" y1="21" x2="12" y2="23"/><line x1="4.22" y1="4.22" x2="5.64" y2="5.64"/><line x1="18.36" y1="18.36" x2="19.78" y2="19.78"/><line x1="1" y1="12" x2="3" y2="12"/><line x1="21" y1="12" x2="23" y2="12"/><line x1="4.22" y1="19.78" x2="5.64" y2="18.36"/><line x1="18.36" y1="5.64" x2="19.78" y2="4.22"/></svg>' },
@@ -12985,7 +12974,7 @@ const _callPageFn = (fn, thisArg, args) => Reflect.apply(fn, thisArg, args);
                             : _toUrl(rec.tweetUrl);
                         GM_setClipboard(urls);
                     }));
-                    const CTX_PREFIX = `<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><rect x="1" y="4" width="10" height="8" rx="1.2"/><path d="M11 6h2a2 2 0 0 1 0 4h-2"/></svg>`;
+                    const CTX_PREFIX = `<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.45" stroke-linecap="round" stroke-linejoin="round"><path d="M3 10.5V4a1.5 1.5 0 0 1 1.5-1.5h5A1.5 1.5 0 0 1 11 4v1.5"/><rect x="5.25" y="5.25" width="8.25" height="8.25" rx="1.25"/><path d="M7.15 8h4.45M7.15 10.15h4.45M7.15 12.25h2.7"/></svg>`;
                     menu.appendChild(mkItem(CTX_PREFIX, 'Copy with prefix', () => {
                         GM_setClipboard(_buildPrefixedTweetUrl(rec.tweetUrl));
                     }));
@@ -13581,7 +13570,7 @@ const _callPageFn = (fn, thisArg, args) => Reflect.apply(fn, thisArg, args);
             ];
         }
         const _SPIN_HOLLOW = `<svg viewBox="0 0 16 16" width="13" height="13" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="1.8" width="6" height="5.6" rx="1"/><line x1="8" y1="7.4" x2="8" y2="10.8"/><path d="M5.7 10.8h4.6l-2.3 3.4z"/></svg>`;
-        const _SPIN_FILL   = `<svg viewBox="0 0 16 16" width="13" height="13" fill="currentColor" stroke="currentColor" stroke-width="0.5" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="1.8" width="6" height="5.6" rx="1"/><path d="M8 7.4v3.4" stroke-width="1.8" fill="none"/><path d="M5.7 10.8h4.6l-2.3 3.4z"/></svg>`;
+        const _SPIN_FILL   = `<svg viewBox="0 0 16 16" width="13" height="13" fill="currentColor" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="1.8" width="6" height="5.6" rx="1"/><path d="M8 7.4v3.4" stroke-width="1.8" fill="none"/><path d="M5.7 10.8h4.6L8 14.2Z"/></svg>`;
         function _buildSearchHistRow(item) {
             const row = document.createElement('div');
             row.className = 'tm-search-hist-item';
@@ -14304,6 +14293,7 @@ const _callPageFn = (fn, thisArg, args) => Reflect.apply(fn, thisArg, args);
                     initDragHandle(handle, pill);
                 }
                 const iconSpan = document.createElement('span');
+                iconSpan.className = 'tm-gtab-ico';
                 setHTML(iconSpan, iconHtml);
                 iconSpan.style.cssText = 'display:inline-flex;align-items:center;flex-shrink:0';
                 pill.appendChild(iconSpan);
@@ -14418,7 +14408,7 @@ const _callPageFn = (fn, thisArg, args) => Reflect.apply(fn, thisArg, args);
                 scrollArea.appendChild(makePill(iconHtml, g.name, g.id, true));
             });
 
-            const SVG_BROKEN_HEART = `<svg viewBox="0 0 64 64" width="12" height="12" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M31 53.5 9.8 32.1 C-1 21.2 6.2 7 18.2 7 C23.7 7 27.8 9.8 31 14.1"/><path d="M34 14.1 C37 9.7 41.2 7 45.8 7 C57.8 7 65 21.2 54.2 32.1 L32 53.5"/><path d="M30.5 16 35.5 27 28.5 33 35.5 38 31.5 53.5"/></svg>`;
+            const SVG_BROKEN_HEART = `<svg viewBox="0 0 24 24" width="12" height="12" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M20.3 5.1a5.1 5.1 0 0 0-7.2 0L12 6.2l-1.1-1.1a5.1 5.1 0 0 0-7.2 7.2L12 21l8.3-8.7a5.1 5.1 0 0 0 0-7.2Z"/><path d="m10.9 6.5 2 4-2.1 2.1 2.3 2.2-1 4.1"/></svg>`;
             scrollArea.appendChild(makePill(SVG_BROKEN_HEART, '', '__ungrouped__'));
 
             groupTabBar.appendChild(btnAddGroup);
@@ -14762,7 +14752,7 @@ const _callPageFn = (fn, thisArg, args) => Reflect.apply(fn, thisArg, args);
 
             const SVG_CSV  = `<svg width="13" height="13" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><rect x="2" y="1" width="12" height="14" rx="1.5"/><line x1="5" y1="5" x2="11" y2="5"/><line x1="5" y1="8" x2="11" y2="8"/><line x1="5" y1="11" x2="8" y2="11"/></svg>`;
             const SVG_JSON = `<svg width="13" height="13" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><path d="M5 2C3.5 2 3 3 3 4v2c0 1-.5 1.5-1 2 .5.5 1 1 1 2v2c0 1 .5 2 2 2"/><path d="M11 2c1.5 0 2 1 2 2v2c0 1 .5 1.5 1 2-.5.5-1 1-1 2v2c0 1-.5 2-2 2"/></svg>`;
-            const SVG_IMP  = `<svg width="13" height="13" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><path d="M8 10V2M5 7l3 3 3-3"/><path d="M2 12h12"/></svg>`;
+            const SVG_IMP  = `<svg width="13" height="13" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.45" stroke-linecap="round" stroke-linejoin="round"><path d="M4.8 3.5h-.5A1.3 1.3 0 0 0 3 4.8v1.1c0 .7-.3 1.1-.9 1.4.6.3.9.7.9 1.4v1.1a1.3 1.3 0 0 0 1.3 1.3h.5"/><path d="M7.1 3.5h.5a1.3 1.3 0 0 1 1.3 1.3v1.1c0 .7.3 1.1.9 1.4-.6.3-.9.7-.9 1.4v1.1a1.3 1.3 0 0 1-1.3 1.3h-.5"/><path d="M12.5 13V4.5m-2.2 2.2 2.2-2.2 2.2 2.2M10.5 13.5h4"/></svg>`;
 
             const divider = document.createElement('div');
             divider.style.cssText = 'height:1px;background:rgba(255,255,255,.08);margin:3px 4px';
@@ -14903,8 +14893,8 @@ const _callPageFn = (fn, thisArg, args) => Reflect.apply(fn, thisArg, args);
             }
             .tm-hist-theme-fade { transition: opacity 0.16s ease; }
             #tm-hist-titlebar {
-                display: flex; align-items: center; gap: 6px;
-                padding: 9px 12px; cursor: grab;
+                display: flex; align-items: center; gap: 4px;
+                padding: 9px 10px; cursor: grab;
                 background: ${C.header}; border-bottom: 1px solid ${C.border};
                 user-select: none; flex-shrink: 0;
             }
@@ -14982,7 +14972,7 @@ const _callPageFn = (fn, thisArg, args) => Reflect.apply(fn, thisArg, args);
             }
             #tm-hist-titlebar:active { cursor: grabbing; }
             .tm-hist-title {
-                flex: 1; min-width: 0;
+                flex: 1 1 auto; min-width: 31px;
                 display: flex; align-items: center;
             }
             .tm-hist-badge {
@@ -15015,6 +15005,9 @@ const _callPageFn = (fn, thisArg, args) => Reflect.apply(fn, thisArg, args);
                 color: ${dark ? '#f87171' : '#8a3a35'} !important;
                 text-shadow: ${dark ? '0 0 6px rgba(248,113,113,0.8), 0 0 14px rgba(248,113,113,0.45)' : 'none'};
             }
+            .tm-hist-badge.is-compact .tm-hist-badge-prefix { display: none; }
+            .tm-hist-badge.is-icon-only .tm-hist-badge-text { display: none; }
+            .tm-hist-badge.is-icon-only { padding: 5px 7px; }
             .tm-hist-badge-new-dot,
             .tm-hist-icon-new-dot {
                 position: absolute; top: -2px; right: -2px;
@@ -15732,7 +15725,7 @@ const _callPageFn = (fn, thisArg, args) => Reflect.apply(fn, thisArg, args);
             }
             #tm-group-tab-bar.tm-gtab-expanded { align-items: flex-start; }
             #tm-group-tab-scroll {
-                display: flex; align-items: center; gap: 4px;
+                display: flex; align-items: center; gap: 2px;
                 padding: 5px 8px;
                 overflow-x: auto; overflow-y: hidden;
                 scrollbar-width: none; flex: 1; min-width: 0;
@@ -15748,7 +15741,7 @@ const _callPageFn = (fn, thisArg, args) => Reflect.apply(fn, thisArg, args);
             }
             .tm-gtab-pill {
                 display: inline-flex; align-items: center; gap: 4px;
-                padding: 3px 9px 3px 7px;
+                padding: 3px 7px 3px 5px;
                 border-radius: 99px; border: 1px solid transparent;
                 font-size: 11px; font-weight: 500;
                 color: ${C.sub}; white-space: nowrap;
@@ -15771,6 +15764,7 @@ const _callPageFn = (fn, thisArg, args) => Reflect.apply(fn, thisArg, args);
                 width: 12px; height: 12px;
                 flex-shrink: 0; pointer-events: none;
             }
+            .tm-gtab-pill .tm-gtab-ico svg { width: 15px; height: 15px; }
             .tm-gtab-scroll-btn {
                 flex-shrink: 0; width: 22px; height: 100%;
                 border: none; background: transparent;
@@ -15879,6 +15873,11 @@ const _callPageFn = (fn, thisArg, args) => Reflect.apply(fn, thisArg, args);
 
         const titleText = document.createElement('span');
         titleText.className = 'tm-hist-badge-text';
+        const titlePrefix = document.createElement('span');
+        titlePrefix.className = 'tm-hist-badge-prefix';
+        titlePrefix.textContent = 'Hist ';
+        const titleState = document.createElement('span');
+        titleText.append(titlePrefix, titleState);
 
         const titleBadge = document.createElement('span');
         titleBadge.className = 'tm-hist-badge';
@@ -15892,14 +15891,22 @@ const _callPageFn = (fn, thisArg, args) => Reflect.apply(fn, thisArg, args);
             titleBadge.appendChild(_histNewDot);
         }
 
+        const _fitHistBadge = () => {
+            const isCut = () => titleText.scrollWidth > titleText.clientWidth;
+            titleBadge.classList.remove('is-compact', 'is-icon-only');
+            if (!isCut()) return;
+            titleBadge.classList.add('is-compact');
+            if (isCut()) titleBadge.classList.add('is-icon-only');
+        };
         const _syncHistBadgeState = () => {
             const disabled = GM_getValue(KEY_DISABLE_HISTORY, false);
-            titleText.textContent = disabled ? 'Hist OFF' : 'Hist ON';
+            titleState.textContent = disabled ? 'OFF' : 'ON';
             titleBadge.classList.toggle('is-hist-on', !disabled);
             titleBadge.classList.toggle('is-hist-off', disabled);
             titleBadge.title = disabled
                 ? (T.hist_badge_tip_off || 'Download history is OFF — click to turn it back on')
                 : (T.hist_badge_tip_on  || 'Download history is ON — click to turn it off');
+            _fitHistBadge();
         };
         _syncHistBadgeState();
         titleBadge.addEventListener('click', (e) => {
@@ -15917,6 +15924,7 @@ const _callPageFn = (fn, thisArg, args) => Reflect.apply(fn, thisArg, args);
         const titleEl = document.createElement('span');
         titleEl.className = 'tm-hist-title';
         titleEl.appendChild(titleBadge);
+        new ResizeObserver(_fitHistBadge).observe(titlebar);
 
         const themeToggleBtn = document.createElement('button');
         themeToggleBtn.className = 'tm-hist-icon-btn tm-hist-theme-toggle';
@@ -15977,16 +15985,13 @@ const _callPageFn = (fn, thisArg, args) => Reflect.apply(fn, thisArg, args);
         const btnExp   = _mkIconBtn(SVG_EXP,   'Export');
         const btnClose = _mkIconBtn(SVG_CLOSE, 'Close');
 
-        const SVG_PIN = `<svg viewBox="0 0 16 16" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round">
-            <circle cx="10" cy="5" r="3.2"/>
-            <circle cx="8.7" cy="3.7" r="0.55" fill="currentColor" stroke="none" opacity="0.6"/>
-            <line x1="7.6" y1="7.3" x2="3.6" y2="14.4"/>
+        const SVG_PIN = `<svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M12 17v5"/>
+            <path d="M5 17h14v-1.76a2 2 0 0 0-1.11-1.79l-1.78-.9A2 2 0 0 1 15 10.76V6h1a2 2 0 0 0 0-4H8a2 2 0 0 0 0 4h1v4.76a2 2 0 0 1-1.11 1.79l-1.78.9A2 2 0 0 0 5 15.24Z"/>
         </svg>`;
-        const SVG_PIN_FILLED = `<svg viewBox="0 0 16 16" width="15" height="15" fill="currentColor" stroke="currentColor" stroke-width="0.3" stroke-linecap="round" stroke-linejoin="round">
-            <circle cx="10" cy="5" r="3.2"/>
-            <circle cx="8.7" cy="3.7" r="0.6" fill="${C.bg}" stroke="none"/>
-            <path d="M7.4 7.05 L8.3 7.6 L3.6 14.4 Z"/>
-            <line x1="1.6" y1="13.5" x2="5.6" y2="14.7" stroke-width="1.1" opacity="0.55"/>
+        const SVG_PIN_FILLED = `<svg viewBox="0 0 24 24" width="15" height="15" fill="currentColor" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M12 17v5"/>
+            <path d="M5 17h14v-1.76a2 2 0 0 0-1.11-1.79l-1.78-.9A2 2 0 0 1 15 10.76V6h1a2 2 0 0 0 0-4H8a2 2 0 0 0 0 4h1v4.76a2 2 0 0 1-1.11 1.79l-1.78.9A2 2 0 0 0 5 15.24Z"/>
         </svg>`;
 
         const btnPin = document.createElement('button');
@@ -16030,8 +16035,8 @@ const _callPageFn = (fn, thisArg, args) => Reflect.apply(fn, thisArg, args);
         sortSel.title = T.tt_sort_order || 'Sort order';
         sortSel.style.cssText = `
             background:${C.inputBg};color:${C.text};border:1px solid ${C.border};
-            border-radius:6px;padding:3px 7px;font:13px system-ui;cursor:pointer;margin-left:4px;
-            max-width:110px;
+            border-radius:6px;padding:3px 4px;font:13px system-ui;cursor:pointer;
+            max-width:110px;min-width:76px;flex:0 9999 auto;
         `;
         [
             ['newest', T.hist_sort_newest || 'Newest'],
@@ -17105,6 +17110,22 @@ const _callPageFn = (fn, thisArg, args) => Reflect.apply(fn, thisArg, args);
 
     let _activeMenuCloseFn = null;
 
+    function _getPopupPalette() {
+        const c = GM_getValue(KEY_CUSTOM_THEME_ENABLED, false) ? _getCustomThemeColors('settings') : null;
+        const dark = c
+            ? _isDarkColor(c.bg)
+            : window.matchMedia('(prefers-color-scheme: dark)').matches
+              || document.documentElement.style.colorScheme === 'dark'
+              || document.documentElement.getAttribute('data-color-scheme') === 'dark';
+        return {
+            dark,
+            bg:     c ? c.bg     : dark ? '#1e2732' : '#fbf8f2',
+            border: c ? c.border : dark ? 'rgba(255,255,255,0.12)' : 'rgba(0,0,0,0.12)',
+            text:   c ? c.text   : dark ? 'rgba(255,255,255,0.92)' : '#2b2620',
+            hover:  dark ? 'rgba(255,255,255,0.08)' : 'rgba(0,0,0,0.06)',
+        };
+    }
+
     function _showActionMenu(anchorEl, items) {
         const existing = document.getElementById('tm-action-menu');
         if (existing) {
@@ -17114,13 +17135,7 @@ const _callPageFn = (fn, thisArg, args) => Reflect.apply(fn, thisArg, args);
             if (prev === anchorEl) return () => {};
         }
 
-        const dark = window.matchMedia('(prefers-color-scheme: dark)').matches
-                  || document.documentElement.style.colorScheme === 'dark'
-                  || document.documentElement.getAttribute('data-color-scheme') === 'dark';
-        const bg     = dark ? '#1e2732' : '#fbf8f2';
-        const border = dark ? 'rgba(255,255,255,0.12)' : 'rgba(0,0,0,0.12)';
-        const text   = dark ? 'rgba(255,255,255,0.92)' : '#2b2620';
-        const hover  = dark ? 'rgba(255,255,255,0.08)' : 'rgba(0,0,0,0.06)';
+        const { dark, bg, border, text, hover } = _getPopupPalette();
         const shadow = dark ? '0 4px 20px rgba(0,0,0,0.6)' : '0 4px 20px rgba(0,0,0,0.16)';
 
         if (!document.getElementById('tm-action-menu-style')) {
@@ -17476,9 +17491,7 @@ const _callPageFn = (fn, thisArg, args) => Reflect.apply(fn, thisArg, args);
         if (_zipPop && _zipPop.anchorEl === anchorEl) { clearTimeout(_zipPop.closeTimer); return; }
         _closeZipPop(true);
 
-        const dark = window.matchMedia('(prefers-color-scheme: dark)').matches
-                  || document.documentElement.style.colorScheme === 'dark'
-                  || document.documentElement.getAttribute('data-color-scheme') === 'dark';
+        const { dark, bg, border } = _getPopupPalette();
 
         if (!document.getElementById('tm-zip-pop-style')) {
             const s = document.createElement('style');
@@ -17512,8 +17525,8 @@ const _callPageFn = (fn, thisArg, args) => Reflect.apply(fn, thisArg, args);
         el.setAttribute('role', 'button');
         el.title = T.cma_action_download_zip || 'Download All as ZIP';
         el.textContent = '📦';
-        el.style.background = dark ? '#1e2732' : '#fbf8f2';
-        el.style.border     = `1px solid ${dark ? 'rgba(255,255,255,0.12)' : 'rgba(0,0,0,0.12)'}`;
+        el.style.background = bg;
+        el.style.border     = `1px solid ${border}`;
         el.style.boxShadow  = dark ? '0 4px 14px rgba(0,0,0,0.6)' : '0 4px 14px rgba(0,0,0,0.16)';
 
         const r = anchorEl.getBoundingClientRect();
