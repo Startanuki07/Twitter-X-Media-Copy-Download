@@ -9,7 +9,7 @@
 // @name:fr      Twitter / X — Copier & Télécharger les Médias
 // @name:ru      Twitter / X — Копирование и загрузка медиа
 // @namespace    https://greasyfork.org/en/users/1575945-star-tanuki07
-// @version      3.6.3.0
+// @version      3.6.4.0
 // @homepageURL  https://github.com/Startanuki07
 // @license      MIT
 // @author       Star_tanuki07
@@ -486,6 +486,7 @@ const _callPageFn = (fn, thisArg, args) => Reflect.apply(fn, thisArg, args);
         return on;
     };
     const KEY_UM_FILTER_OPEN    = 'app_um_filter_open';
+    const KEY_UM_DATA_SAVER     = 'app_um_data_saver';
     const KEY_APP_THEME         = 'app_theme';
     const KEY_THEME_SYNC        = 'app_theme_sync';
     const KEY_APP_THEME_HISTORY = 'app_theme_history';
@@ -653,6 +654,10 @@ const _callPageFn = (fn, thisArg, args) => Reflect.apply(fn, thisArg, args);
             unified_media_view_profile: 'View profile',
             unified_media_exit_tip: 'Exit to /media grid',
             unified_media_filter_tip: 'Filter by media type',
+            unified_media_saver_on: 'Data saver on: batches grow from 24 to 72 thumbnails, via button or scroll wheel',
+            unified_media_saver_off: 'Data saver off',
+            unified_media_tools_tip: 'More tools',
+            unified_media_back_to_top: 'Back to top',
             unified_media_filter_all: 'All',
             unified_media_filter_photo: 'Photos',
             unified_media_filter_video: 'Videos',
@@ -1087,6 +1092,10 @@ const _callPageFn = (fn, thisArg, args) => Reflect.apply(fn, thisArg, args);
             unified_media_view_profile: '查看個人檔案',
             unified_media_exit_tip: '退出並前往 /media 格狀頁面',
             unified_media_filter_tip: '依媒體類型篩選',
+            unified_media_saver_on: '省流模式開啟：每批由 24 格逐次增至 72 格，按按鈕或在底部滾動滾輪才載入',
+            unified_media_saver_off: '省流模式關閉',
+            unified_media_tools_tip: '更多功能',
+            unified_media_back_to_top: '回到頂端',
             unified_media_filter_all: '全部',
             unified_media_filter_photo: '圖片',
             unified_media_filter_video: '影片',
@@ -1521,6 +1530,10 @@ const _callPageFn = (fn, thisArg, args) => Reflect.apply(fn, thisArg, args);
             unified_media_view_profile: '查看个人资料',
             unified_media_exit_tip: '退出并前往 /media 网格页面',
             unified_media_filter_tip: '按媒体类型筛选',
+            unified_media_saver_on: '省流模式开启：每批由 24 格逐次增至 72 格，点按钮或在底部滚动滚轮才加载',
+            unified_media_saver_off: '省流模式关闭',
+            unified_media_tools_tip: '更多功能',
+            unified_media_back_to_top: '回到顶部',
             unified_media_filter_all: '全部',
             unified_media_filter_photo: '图片',
             unified_media_filter_video: '视频',
@@ -1955,6 +1968,10 @@ const _callPageFn = (fn, thisArg, args) => Reflect.apply(fn, thisArg, args);
             unified_media_view_profile: 'プロフィールを見る',
             unified_media_exit_tip: '/media グリッド表示に戻る',
             unified_media_filter_tip: 'メディアの種類で絞り込む',
+            unified_media_saver_on: 'データセーバー オン：24 件から 72 件まで段階的に、ボタンか下端でのホイール操作で読み込み',
+            unified_media_saver_off: 'データセーバー オフ',
+            unified_media_tools_tip: 'その他の機能',
+            unified_media_back_to_top: '一番上へ戻る',
             unified_media_filter_all: 'すべて',
             unified_media_filter_photo: '画像',
             unified_media_filter_video: '動画',
@@ -2389,6 +2406,10 @@ const _callPageFn = (fn, thisArg, args) => Reflect.apply(fn, thisArg, args);
             unified_media_view_profile: '프로필 보기',
             unified_media_exit_tip: '/media 그리드로 나가기',
             unified_media_filter_tip: '미디어 유형별로 필터링',
+            unified_media_saver_on: '데이터 절약 켜짐: 24개에서 72개까지 점차 늘리며, 버튼 또는 맨 아래에서 휠 스크롤로 불러오기',
+            unified_media_saver_off: '데이터 절약 꺼짐',
+            unified_media_tools_tip: '추가 기능',
+            unified_media_back_to_top: '맨 위로',
             unified_media_filter_all: '전체',
             unified_media_filter_photo: '사진',
             unified_media_filter_video: '동영상',
@@ -2823,6 +2844,10 @@ const _callPageFn = (fn, thisArg, args) => Reflect.apply(fn, thisArg, args);
             unified_media_view_profile: 'Ver perfil',
             unified_media_exit_tip: 'Salir a la cuadrícula de /media',
             unified_media_filter_tip: 'Filtrar por tipo de contenido',
+            unified_media_saver_on: 'Ahorro de datos activado: tandas de 24 a 72 miniaturas, con botón o rueda',
+            unified_media_saver_off: 'Ahorro de datos desactivado',
+            unified_media_tools_tip: 'Más herramientas',
+            unified_media_back_to_top: 'Volver arriba',
             unified_media_filter_all: 'Todo',
             unified_media_filter_photo: 'Fotos',
             unified_media_filter_video: 'Videos',
@@ -3257,6 +3282,10 @@ const _callPageFn = (fn, thisArg, args) => Reflect.apply(fn, thisArg, args);
             unified_media_view_profile: 'Ver perfil',
             unified_media_exit_tip: 'Sair para a grade de /media',
             unified_media_filter_tip: 'Filtrar por tipo de mídia',
+            unified_media_saver_on: 'Economia de dados ativada: lotes de 24 a 72 miniaturas, com botão ou rolagem',
+            unified_media_saver_off: 'Economia de dados desativada',
+            unified_media_tools_tip: 'Mais ferramentas',
+            unified_media_back_to_top: 'Voltar ao topo',
             unified_media_filter_all: 'Tudo',
             unified_media_filter_photo: 'Fotos',
             unified_media_filter_video: 'Vídeos',
@@ -3691,6 +3720,10 @@ const _callPageFn = (fn, thisArg, args) => Reflect.apply(fn, thisArg, args);
             unified_media_view_profile: 'Voir le profil',
             unified_media_exit_tip: 'Quitter vers la grille /media',
             unified_media_filter_tip: 'Filtrer par type de média',
+            unified_media_saver_on: 'Économie de données activée : lots de 24 à 72 vignettes, bouton ou molette',
+            unified_media_saver_off: 'Économie de données désactivée',
+            unified_media_tools_tip: 'Plus d’outils',
+            unified_media_back_to_top: 'Haut de page',
             unified_media_filter_all: 'Tout',
             unified_media_filter_photo: 'Photos',
             unified_media_filter_video: 'Vidéos',
@@ -4125,6 +4158,10 @@ const _callPageFn = (fn, thisArg, args) => Reflect.apply(fn, thisArg, args);
             unified_media_view_profile: 'Просмотреть профиль',
             unified_media_exit_tip: 'Выйти к сетке /media',
             unified_media_filter_tip: 'Фильтр по типу медиа',
+            unified_media_saver_on: 'Экономия трафика вкл.: партии от 24 до 72 миниатюр, по кнопке или колесом',
+            unified_media_saver_off: 'Экономия трафика выкл.',
+            unified_media_tools_tip: 'Другие функции',
+            unified_media_back_to_top: 'Наверх',
             unified_media_filter_all: 'Все',
             unified_media_filter_photo: 'Фото',
             unified_media_filter_video: 'Видео',
@@ -5610,6 +5647,41 @@ const _callPageFn = (fn, thisArg, args) => Reflect.apply(fn, thisArg, args);
             : { rowBg: '#1e2732', rowHover: '#2d3741' };
     }
 
+    function _getDepthStyle(dark, presetKey, border) {
+        const custom = GM_getValue(KEY_CUSTOM_THEME_ENABLED, false);
+        const shade = dark ? 'rgba(0,0,0,0.5)'
+            : (!custom && presetKey === 'milk') ? 'rgba(90,70,30,0.2)' : 'rgba(15,20,25,0.13)';
+        const glint = !dark ? '' : custom ? 'rgba(255,255,255,0.28)' : 'rgba(150,200,250,0.55)';
+        const fall = (to, edge) => (glint
+            ? `linear-gradient(90deg, transparent, ${glint}, transparent) ${edge} / 100% 1px no-repeat, `
+            : '') + `linear-gradient(to ${to}, ${shade}, transparent)`;
+        return {
+            groove: `border-bottom: 1px solid ${dark ? 'rgba(255,255,255,0.09)' : 'rgba(255,255,255,0.95)'}; box-shadow: inset 0 -1px 0 ${dark ? 'rgba(0,0,0,0.55)' : border};`,
+            fade: `content: ''; position: absolute; left: 0; right: 0; height: 10px; pointer-events: none; opacity: 0; transition: opacity 0.15s ease;`,
+            below: fall('bottom', 'top'),
+            above: fall('top', 'bottom'),
+        };
+    }
+
+    function _bindScrollDepth(scroller, getEdges) {
+        let queued = false;
+        const update = () => {
+            queued = false;
+            const { top, bottom } = getEdges();
+            const y = scroller.scrollTop;
+            top?.classList.toggle('tm-depth-on', y > 1);
+            bottom?.classList.toggle('tm-depth-on', scroller.scrollHeight - scroller.clientHeight - y > 1);
+        };
+        const schedule = () => {
+            if (queued) return;
+            queued = true;
+            requestAnimationFrame(update);
+        };
+        scroller.addEventListener('scroll', schedule, { passive: true });
+        new MutationObserver(schedule).observe(scroller, { childList: true, subtree: true, attributes: true, attributeFilter: ['class', 'style'] });
+        new ResizeObserver(schedule).observe(scroller);
+    }
+
     function _buildThemePickerFlyout(scope, onSelect) {
         const wrap = document.createElement('span');
         wrap.className = 'tm-theme-picker-wrap';
@@ -5737,6 +5809,8 @@ const _callPageFn = (fn, thisArg, args) => Reflect.apply(fn, thisArg, args);
         peach:    { label: 'Peach',    bg: '#fbeee4', text: '#5a3421', sub: '#8c634d', header: '#f5ddc9', border: '#f3ceb5', accent: '#e8875a' },
         sakura:    { label: 'Sakura',    bg: '#fdf0f3', text: '#6b2d3d', sub: '#906070', header: '#fbe1e7', border: '#f8d1db', accent: '#e888a3' },
         champagne: { label: 'Champagne', bg: '#fbf3e3', text: '#5c4a26', sub: '#816b3d', header: '#f5e8c9', border: '#eddcb6', accent: '#c9a860' },
+        sky:       { label: 'Sky',       bg: '#eef6fd', text: '#17324d', sub: '#4d6b87', header: '#dcecfa', border: '#bfdbf3', accent: '#3b8fd9' },
+        orchid:    { label: 'Orchid',    bg: '#fbf0fa', text: '#4e2350', sub: '#85588a', header: '#f5def3', border: '#ebc6e8', accent: '#c264c4' },
     };
 
     function _applyQuickPreset(scope, presetKey) {
@@ -5926,20 +6000,23 @@ const _callPageFn = (fn, thisArg, args) => Reflect.apply(fn, thisArg, args);
         quickPicksLabel.textContent = T.tp_quick_label || 'Quick presets';
         quickPicksLabel.style.cssText = `font-size:11px; color:${C.sub}; margin: 2px 0 6px;`;
         const quickPicksWrap = document.createElement('div');
-        quickPicksWrap.style.cssText = 'display:flex; gap:8px; margin-bottom: 4px; flex-wrap: wrap;';
+        quickPicksWrap.style.cssText = 'display:grid; grid-template-columns:repeat(12, minmax(0, 26px)); justify-content:space-between; gap:8px 4px; margin-bottom: 4px;';
         const _quickBtns = [];
         const _isDarkPreset = k => _isDarkColor(QUICK_CUSTOM_PRESETS[k].bg);
-        Object.keys(QUICK_CUSTOM_PRESETS).sort((a, b) => _isDarkPreset(a) - _isDarkPreset(b)).forEach(pk => {
+        const _sortedKeys = Object.keys(QUICK_CUSTOM_PRESETS).sort((a, b) => _isDarkPreset(a) - _isDarkPreset(b));
+        const _firstDarkKey = _sortedKeys.find(_isDarkPreset);
+        _sortedKeys.forEach(pk => {
             const preset = QUICK_CUSTOM_PRESETS[pk];
             const qBtn = document.createElement('button');
             qBtn.type = 'button';
             qBtn.title = preset.label;
             qBtn.style.cssText = `
-                width: 26px; height: 26px; border-radius: 50%; cursor: pointer; padding: 0;
+                width: 100%; aspect-ratio: 1; border-radius: 50%; cursor: pointer; padding: 0;
                 border: 1px solid rgba(128,128,128,0.35); background: transparent;
-                box-shadow: 0 1px 3px rgba(0,0,0,0.2); flex-shrink: 0; transition: transform 0.12s ease, opacity 0.12s ease;
+                box-shadow: 0 1px 3px rgba(0,0,0,0.2); transition: transform 0.12s ease, opacity 0.12s ease;
             `;
-            setHTML(qBtn, `<svg viewBox="0 0 24 24" width="24" height="24" style="display:block;pointer-events:none"><circle cx="12" cy="12" r="12" fill="${preset.bg}"/><path d="M20.485 3.515A12 12 0 0 1 3.515 20.485Z" fill="${preset.accent || preset.border}"/></svg>`);
+            if (pk === _firstDarkKey) qBtn.style.gridColumnStart = '1';
+            setHTML(qBtn, `<svg viewBox="0 0 24 24" style="display:block;width:100%;height:auto;pointer-events:none"><circle cx="12" cy="12" r="12" fill="${preset.bg}"/><path d="M20.485 3.515A12 12 0 0 1 3.515 20.485Z" fill="${preset.accent || preset.border}"/></svg>`);
             qBtn.addEventListener('mouseenter', () => { if (!qBtn.disabled) qBtn.style.transform = 'scale(1.15)'; });
             qBtn.addEventListener('mouseleave', () => { qBtn.style.transform = 'scale(1)'; });
             qBtn.addEventListener('click', () => {
@@ -6652,8 +6729,11 @@ const _callPageFn = (fn, thisArg, args) => Reflect.apply(fn, thisArg, args);
             sliderTrackDisabled: 'rgba(15,20,25,.15)',
             valMuted:  _t.sub,
         };
+        const _customOn = !!(GM_getValue(KEY_CUSTOM_THEME_ENABLED, false) && _getCustomThemeColors('settings'));
 
+        const depthStyle = _getDepthStyle(dark, presetKey, C.border);
         const SP_ICON_BLEED = 1;
+        const SP_DEFAULT_VAL_COLOR = dark ? '#1d9bf0' : C.text;
         const panelStyle = document.createElement('style');
         panelStyle.id = 'tm-settings-panel-style';
         panelStyle.textContent = `
@@ -6814,7 +6894,9 @@ const _callPageFn = (fn, thisArg, args) => Reflect.apply(fn, thisArg, args);
                 transform: translateX(-50%) scale(1) translateY(0);
             }
 
-            .tm-sp-header { position: sticky; top: 0; z-index: 2; display: flex; align-items: center; padding: 11px 14px 10px; background: ${C.header}; border-bottom: 1px solid ${C.border}; font-size: 12px; font-weight: 700; color: ${C.sub}; letter-spacing: 0.04em; text-transform: uppercase; }
+            .tm-sp-header { position: sticky; top: 0; z-index: 2; display: flex; align-items: center; padding: 11px 14px 10px; background: ${C.header}; ${depthStyle.groove} font-size: 12px; font-weight: 700; color: ${C.sub}; letter-spacing: 0.04em; text-transform: uppercase; }
+            .tm-sp-header::after { ${depthStyle.fade} top: calc(100% + 1px); background: ${depthStyle.below}; }
+            .tm-sp-header.tm-depth-on::after { opacity: 1; }
             .tm-sp-header-title { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
             .tm-sp-theme-toggle {
                 flex-shrink: 0; display: flex; align-items: center; justify-content: center;
@@ -6888,7 +6970,10 @@ const _callPageFn = (fn, thisArg, args) => Reflect.apply(fn, thisArg, args);
             .tm-sp-row:hover { background: ${C.rowHover}; }
             .tm-sp-row-left { display:flex; flex-direction:column; gap:1px; min-width:0; flex:1 1 auto; }
             .tm-sp-row-label { font-size: 12px; color: ${C.sub}; }
-            .tm-sp-row-value { font-size: 13px; color: ${C.text}; font-weight: 500; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; flex: 0 0 auto; max-width: 62%; text-align: right; transition: color 0.2s, text-shadow 0.2s; }
+            .tm-sp-row-value { font-size: 13px; color: ${SP_DEFAULT_VAL_COLOR}; font-weight: 500; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; flex: 0 0 auto; max-width: 62%; text-align: right; transition: color 0.2s, text-shadow 0.2s; }
+            .tm-sp-row-value, .tm-sp-val {
+                ${dark ? 'box-sizing: content-box; padding: 10px; margin: -10px;' : ''}
+                text-shadow: ${dark ? '0 0 6px rgba(29,155,240,0.85), 0 0 14px rgba(29,155,240,0.45)' : 'none'}; }
             .tm-sp-val-on  { color: ${dark ? '#38bdf8' : C.text} !important; font-weight: 700; letter-spacing: 0.3px;
                              text-shadow: ${dark ? '0 0 6px rgba(56,189,248,0.85), 0 0 14px rgba(56,189,248,0.45)' : 'none'}; }
             .tm-sp-val-off { color: ${dark ? '#f87171' : C.text} !important; font-weight: 700; letter-spacing: 0.3px;
@@ -6908,7 +6993,7 @@ const _callPageFn = (fn, thisArg, args) => Reflect.apply(fn, thisArg, args);
             }
             .tm-sp-switch.is-on .tm-sp-switch-knob { transform: translateX(16px); }
             .tm-sp-label { font-size: 12px; color: ${C.sub}; flex: 1 1 auto; min-width: 0; }
-            .tm-sp-val   { font-size: 13px; color: ${C.text}; font-weight: 500; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; flex: 0 0 auto; max-width: 62%; text-align: right; transition: color 0.2s; }
+            .tm-sp-val   { font-size: 13px; color: ${SP_DEFAULT_VAL_COLOR}; font-weight: 500; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; flex: 0 0 auto; max-width: 62%; text-align: right; transition: color 0.2s; }
             .tm-sp-row-picker {  }
             .tm-sp-row-desc { font-size: 11px; color: ${C.sub}; line-height: 1.4; }
             .tm-sp-arrow { font-size: 11px; color: ${C.sub}; flex-shrink: 0; margin-left: 4px; opacity: 0.5; }
@@ -7763,6 +7848,7 @@ const _callPageFn = (fn, thisArg, args) => Reflect.apply(fn, thisArg, args);
 
         const panel = document.createElement('div');
         panel.id = 'tm-settings-panel';
+        _bindScrollDepth(panel, () => ({ top: panel.querySelector('.tm-sp-header') }));
 
         let _lastEggBubbleAC = null;
         let _lastCfnMenuAC = null;
@@ -7818,7 +7904,7 @@ const _callPageFn = (fn, thisArg, args) => Reflect.apply(fn, thisArg, args);
             dockStyle:               [['rect', { x: 2.8, y: 3.5, width: 18.4, height: 17, rx: 2 }], ['path', { d: 'M3 15.5h18' }], ['rect', { x: 5.5, y: 17, width: 2.5, height: 2, rx: 0.5 }], ['rect', { x: 10.8, y: 17, width: 2.5, height: 2, rx: 0.5 }], ['rect', { x: 16, y: 17, width: 2.5, height: 2, rx: 0.5 }]],
             rememberEdgePosition:    [['path', { d: 'M19 10c0 5-7 11-7 11S5 15 5 10a7 7 0 1 1 14 0Z' }], ['circle', { cx: 12, cy: 10, r: 2.2 }], ['path', { d: 'M21.5 4v16' }]],
             resetPanelPosition:      [['rect', { x: 2.8, y: 5, width: 11.5, height: 15, rx: 1.7 }], ['path', { d: 'M2.8 9h11.5M6.5 5v15' }], ['path', { d: 'M17 5.2a6.1 6.1 0 1 1-3.7 11M17 2.8v3.6h-3.6' }]],
-            mediaWallTab:            [['rect', { x: 3, y: 3.5, width: 8, height: 7, rx: 1 }], ['rect', { x: 13, y: 3.5, width: 8, height: 4.5, rx: 1 }], ['rect', { x: 13, y: 10, width: 8, height: 10.5, rx: 1 }], ['rect', { x: 3, y: 12.5, width: 8, height: 8, rx: 1 }]],
+            mediaWallTab:            [['rect', { x: 6.5, y: 3, width: 15, height: 13, rx: 2 }], ['path', { d: 'M6.5 6h-2a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h11a2 2 0 0 0 2-2v-1' }]],
             disableDownloadHistory:  [['path', { d: 'M4.2 8A8.5 8.5 0 1 1 3.8 15' }], ['path', { d: 'M4.2 3.8V8h4.2M12 7.5v5l3.2 1.8' }], ['path', { d: 'm3 3 18 18' }]],
             resetDefaults:           [['path', { d: 'M4 6h10M18 6h2M4 12h2M10 12h10M4 18h7M15 18h5' }], ['circle', { cx: 16, cy: 6, r: 2 }], ['circle', { cx: 8, cy: 12, r: 2 }], ['circle', { cx: 13, cy: 18, r: 2 }], ['path', { d: 'M5 2.8A9.5 9.5 0 0 1 21 8M21 8V4.8M21 8h-3.2' }]],
             helpManual:              [['path', { d: 'M12 6.2C9.7 4.5 6.5 4 3 5v14c3.5-1 6.7-.5 9 1.2 2.3-1.7 5.5-2.2 9-1.2V5c-3.5-1-6.7-.5-9 1.2Z' }], ['path', { d: 'M12 6.2v14M6 8.5c1.5-.2 3-.1 4.3.5M6 12c1.5-.2 3-.1 4.3.5M18 8.5c-1.5-.2-3-.1-4.3.5M18 12c-1.5-.2-3-.1-4.3.5' }]],
@@ -8215,7 +8301,7 @@ const _callPageFn = (fn, thisArg, args) => Reflect.apply(fn, thisArg, args);
             const makeDockStylePickerRow = (label, options, currentVal, onSelect, featureId = null, defaultVal = undefined, svgW = 28, svgH = 52, iconName = null) => {
                 const _optBgIdle  = dark ? 'rgba(255,255,255,0.04)' : 'rgba(15,20,25,0.04)';
                 const _optOutIdle = dark ? '1px solid rgba(255,255,255,0.08)' : '1px solid rgba(15,20,25,0.12)';
-                const _optFgIdle  = dark ? 'rgba(255,255,255,0.55)' : C.sub;
+                const _optFgIdle  = dark && !_customOn ? 'rgba(255,255,255,0.55)' : C.sub;
 
                 const wrap = document.createElement('div');
                 wrap.className = 'tm-sp-picker-wrap';
@@ -8351,7 +8437,7 @@ const _callPageFn = (fn, thisArg, args) => Reflect.apply(fn, thisArg, args);
 
                 const _optBgIdle  = dark ? 'rgba(255,255,255,0.04)' : 'rgba(15,20,25,0.04)';
                 const _optOutIdle = dark ? '1px solid rgba(255,255,255,0.08)' : '1px solid rgba(15,20,25,0.12)';
-                const _optFgIdle  = dark ? 'rgba(255,255,255,0.55)' : C.sub;
+                const _optFgIdle  = dark && !_customOn ? 'rgba(255,255,255,0.55)' : C.sub;
 
                 options.forEach(opt => {
                     const btn = document.createElement('button');
@@ -9407,11 +9493,11 @@ const _callPageFn = (fn, thisArg, args) => Reflect.apply(fn, thisArg, args);
 
             const grpGroups = makeGroup(T.sp_grp_group || '⭐  Groups', true, T.sp_tip_grp_groups || 'Organize downloaded items into groups after download, plus appearance settings for the group panel.', null, 'star');
 
-            const _grpSub    = dark ? 'rgba(255,255,255,.7)'  : C.sub;
+            const _grpSub    = dark && !_customOn ? 'rgba(255,255,255,.7)'  : C.sub;
             const _grpDiv    = dark ? 'rgba(255,255,255,.06)' : 'rgba(15,20,25,.08)';
             const _grpBtnBg  = dark ? 'rgba(255,255,255,.06)' : 'rgba(15,20,25,.05)';
             const _grpBtnBgH = dark ? 'rgba(255,255,255,.12)' : 'rgba(15,20,25,.09)';
-            const _grpBtnFg  = dark ? 'rgba(255,255,255,.75)' : C.text;
+            const _grpBtnFg  = dark && !_customOn ? 'rgba(255,255,255,.75)' : C.text;
             const _grpBtnBd  = dark ? 'rgba(255,255,255,.15)' : 'rgba(15,20,25,.18)';
             const _grpBtnBdH = dark ? 'rgba(255,255,255,.3)'  : 'rgba(15,20,25,.32)';
             const _grpSelRing = dark ? 'rgba(255,255,255,.8)' : 'rgba(15,20,25,.65)';
@@ -10328,7 +10414,7 @@ const _callPageFn = (fn, thisArg, args) => Reflect.apply(fn, thisArg, args);
                 KEY_UNIFIED_MEDIA_TAB,
                 KEY_DISABLE_AUTOPLAY,
                 KEY_TIMELINE_DRAG_PIN, KEY_MEDIA_DRAG_PIN,
-                KEY_AVATAR_TO_UM, KEY_UM_VIDEO_VOLUME, KEY_UM_VIDEO_MUTED,
+                KEY_AVATAR_TO_UM, KEY_UM_VIDEO_VOLUME, KEY_UM_VIDEO_MUTED, KEY_UM_DATA_SAVER,
             ];
             function _exportSettings(skipFollowUp = false) {
                 const snap = {};
@@ -12643,30 +12729,7 @@ const _callPageFn = (fn, thisArg, args) => Reflect.apply(fn, thisArg, args);
                 dlBtn.addEventListener('click', (e) => {
                     e.stopPropagation();
                     if (!hasMedia) { window.open(rec.tweetUrl, '_blank'); return; }
-                    const safeDisplay = sanitizeForFilename(rec.displayName || rec.screenName || 'unknown');
-                    const safeScreen  = sanitizeForFilename(rec.screenName  || 'unknown');
-                    const datePart    = rec.tweetDate || rec.downloadDate || 'unknown';
-                    const textPart    = rec.text ? `_${sanitizeForFilename(rec.text, 40)}` : '';
-                    const safeTextForToken = sanitizeForFilename(rec.text || '', CUSTOM_FN_TEXT_MAXLEN);
-                    const idPart      = rec.tweetId || rec.id;
-                    const _postDateObj = _idToDate(idPart);
-                    const postDatePart = _postDateObj ? formatDate(_postDateObj) : '';
-                    rec.mediaUrls.forEach((url, i) => {
-                        let ext = 'jpg';
-                        if (url.includes('.mp4')) {
-                            ext = 'mp4';
-                        } else {
-                            try {
-                                const fmtParam = new URL(url).searchParams.get('format');
-                                ext = fmtParam || url.match(/\.(\w{3,4})(?:\?|$)/)?.[1] || 'jpg';
-                            } catch (_) {}
-                        }
-                        const fname = buildCustomFilename(
-                            { screenName: safeScreen, displayName: safeDisplay, date: datePart, postDate: postDatePart, id: idPart, index: i + 1, ext, text: safeTextForToken, origName: _extractOrigMediaName(url) },
-                            () => `[twitter] ${safeDisplay}(@${safeScreen})_${datePart}${textPart}_${idPart}_${i + 1}.${ext}`
-                        );
-                        setTimeout(() => forceDownloadBlob(url, fname), i * 600);
-                    });
+                    _redownloadRecord(rec);
                 });
 
                 acts.appendChild(copyBtn);
@@ -12827,30 +12890,7 @@ const _callPageFn = (fn, thisArg, args) => Reflect.apply(fn, thisArg, args);
                 gridDlBtn.addEventListener('click', e => {
                     e.stopPropagation();
                     if (!_gcHasMedia) { window.open(rec.tweetUrl, '_blank'); return; }
-                    const safeDisplay = sanitizeForFilename(rec.displayName || rec.screenName || 'unknown');
-                    const safeScreen  = sanitizeForFilename(rec.screenName  || 'unknown');
-                    const datePart    = rec.tweetDate || rec.downloadDate || 'unknown';
-                    const textPart    = rec.text ? `_${sanitizeForFilename(rec.text, 40)}` : '';
-                    const safeTextForToken = sanitizeForFilename(rec.text || '', CUSTOM_FN_TEXT_MAXLEN);
-                    const idPart      = rec.tweetId || rec.id;
-                    const _postDateObj = _idToDate(idPart);
-                    const postDatePart = _postDateObj ? formatDate(_postDateObj) : '';
-                    rec.mediaUrls.forEach((url, i) => {
-                        let ext = 'jpg';
-                        if (url.includes('.mp4')) {
-                            ext = 'mp4';
-                        } else {
-                            try {
-                                const fmtParam = new URL(url).searchParams.get('format');
-                                ext = fmtParam || url.match(/\.(\w{3,4})(?:\?|$)/)?.[1] || 'jpg';
-                            } catch (_) {}
-                        }
-                        const fname = buildCustomFilename(
-                            { screenName: safeScreen, displayName: safeDisplay, date: datePart, postDate: postDatePart, id: idPart, index: i + 1, ext, text: safeTextForToken, origName: _extractOrigMediaName(url) },
-                            () => `[twitter] ${safeDisplay}(@${safeScreen})_${datePart}${textPart}_${idPart}_${i + 1}.${ext}`
-                        );
-                        setTimeout(() => forceDownloadBlob(url, fname), i * 600);
-                    });
+                    _redownloadRecord(rec);
                 });
                 if (!rec.textOnly) cell.appendChild(gridDlBtn);
 
@@ -12997,30 +13037,7 @@ const _callPageFn = (fn, thisArg, args) => Reflect.apply(fn, thisArg, args);
                     const hasMedia = rec.mediaUrls && rec.mediaUrls.length > 0;
                     menu.appendChild(mkItem(CTX_DLOAD, hasMedia ? 'Re-download' : 'Open tweet to re-download', () => {
                         if (!hasMedia) { window.open(rec.tweetUrl, '_blank'); return; }
-                        const safeDisplay = sanitizeForFilename(rec.displayName || rec.screenName || 'unknown');
-                        const safeScreen  = sanitizeForFilename(rec.screenName  || 'unknown');
-                        const datePart    = rec.tweetDate || rec.downloadDate || 'unknown';
-                        const textPart    = rec.text ? `_${sanitizeForFilename(rec.text, 40)}` : '';
-                        const safeTextForToken = sanitizeForFilename(rec.text || '', CUSTOM_FN_TEXT_MAXLEN);
-                        const idPart      = rec.tweetId || rec.id;
-                        const _postDateObj = _idToDate(idPart);
-                        const postDatePart = _postDateObj ? formatDate(_postDateObj) : '';
-                        rec.mediaUrls.forEach((url, i) => {
-                            let ext = 'jpg';
-                            if (url.includes('.mp4')) {
-                                ext = 'mp4';
-                            } else {
-                                try {
-                                    const fmtParam = new URL(url).searchParams.get('format');
-                                    ext = fmtParam || url.match(/\.(\w{3,4})(?:\?|$)/)?.[1] || 'jpg';
-                                } catch (_) {}
-                            }
-                            const fname = buildCustomFilename(
-                                { screenName: safeScreen, displayName: safeDisplay, date: datePart, postDate: postDatePart, id: idPart, index: i + 1, ext, text: safeTextForToken, origName: _extractOrigMediaName(url) },
-                                () => `[twitter] ${safeDisplay}(@${safeScreen})_${datePart}${textPart}_${idPart}_${i + 1}.${ext}`
-                            );
-                            setTimeout(() => forceDownloadBlob(url, fname), i * 600);
-                        });
+                        _redownloadRecord(rec);
                     }));
                     if (!rec.textOnly && !editMode) {
                         const sepType = document.createElement('div');
@@ -14163,7 +14180,7 @@ const _callPageFn = (fn, thisArg, args) => Reflect.apply(fn, thisArg, args);
     }
 
     function _createGroupTabsBuilder(deps) {
-        const { groupTabBar, C, render, getMediaFilter, getActiveGroupId, setActiveGroupId } = deps;
+        const { groupTabBar, C, dark, render, getMediaFilter, getActiveGroupId, setActiveGroupId } = deps;
         let _gtabExpanded = false;
 
         function buildGroupTabs() {
@@ -14274,7 +14291,7 @@ const _callPageFn = (fn, thisArg, args) => Reflect.apply(fn, thisArg, args);
                 });
             };
 
-            const makePill = (iconHtml, label, value, reorderable = false) => {
+            const makePill = (iconHtml, label, value, reorderable = false, iconColor = '') => {
                 const pill = document.createElement('button');
                 pill.type = 'button';
                 const isActive =
@@ -14296,6 +14313,7 @@ const _callPageFn = (fn, thisArg, args) => Reflect.apply(fn, thisArg, args);
                 iconSpan.className = 'tm-gtab-ico';
                 setHTML(iconSpan, iconHtml);
                 iconSpan.style.cssText = 'display:inline-flex;align-items:center;flex-shrink:0';
+                if (iconColor) iconSpan.style.color = iconColor;
                 pill.appendChild(iconSpan);
                 if (label) {
                     const txtSpan = document.createElement('span');
@@ -14404,8 +14422,7 @@ const _callPageFn = (fn, thisArg, args) => Reflect.apply(fn, thisArg, args);
 
             groups.forEach(g => {
                 const ic = _resolveGroupIcon(g.icon);
-                const iconHtml = `<svg viewBox="0 0 24 24" width="12" height="12" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round">${ic.svg.match(/<svg[^>]*>([\s\S]*?)<\/svg>/)?.[1] || ''}</svg>`;
-                scrollArea.appendChild(makePill(iconHtml, g.name, g.id, true));
+                scrollArea.appendChild(makePill(ic.svg, g.name, g.id, true, dark ? ic.color : ''));
             });
 
             const SVG_BROKEN_HEART = `<svg viewBox="0 0 24 24" width="12" height="12" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M20.3 5.1a5.1 5.1 0 0 0-7.2 0L12 6.2l-1.1-1.1a5.1 5.1 0 0 0-7.2 7.2L12 21l8.3-8.7a5.1 5.1 0 0 0 0-7.2Z"/><path d="m10.9 6.5 2 4-2.1 2.1 2.3 2.2-1 4.1"/></svg>`;
@@ -14880,6 +14897,7 @@ const _callPageFn = (fn, thisArg, args) => Reflect.apply(fn, thisArg, args);
             histStyleEl.id = 'tm-hist-style';
             document.head.appendChild(histStyleEl);
         }
+        const depthStyle = _getDepthStyle(dark, presetKey, C.border);
         histStyleEl.textContent = `
             #tm-hist-panel {
                 position: fixed; z-index: 999992;
@@ -14895,9 +14913,14 @@ const _callPageFn = (fn, thisArg, args) => Reflect.apply(fn, thisArg, args);
             #tm-hist-titlebar {
                 display: flex; align-items: center; gap: 4px;
                 padding: 9px 10px; cursor: grab;
-                background: ${C.header}; border-bottom: 1px solid ${C.border};
+                background: ${C.header}; ${depthStyle.groove}
                 user-select: none; flex-shrink: 0;
             }
+            .tm-depth-edge { position: relative; z-index: 1; height: 0; flex-shrink: 0; pointer-events: none; }
+            #tm-hist-panel .tm-depth-edge::before { ${depthStyle.fade} }
+            #tm-hist-panel .tm-depth-top::before { top: 0; background: ${depthStyle.below}; }
+            #tm-hist-panel .tm-depth-bottom::before { bottom: 0; background: ${depthStyle.above}; }
+            #tm-hist-panel .tm-depth-on::before { opacity: 1; }
 
             @keyframes tm-pin-on {
                 0%   { transform: rotate(-45deg) scale(0.7); opacity: 0; }
@@ -16130,7 +16153,7 @@ const _callPageFn = (fn, thisArg, args) => Reflect.apply(fn, thisArg, args);
         groupTabBar.id = 'tm-group-tab-bar';
 
         const groupTabsBuilder = _createGroupTabsBuilder({
-            groupTabBar, C, render,
+            groupTabBar, C, dark, render,
             getMediaFilter: () => mediaFilter,
             getActiveGroupId: () => activeGroupId,
             setActiveGroupId: (v) => { activeGroupId = v; },
@@ -16141,7 +16164,12 @@ const _callPageFn = (fn, thisArg, args) => Reflect.apply(fn, thisArg, args);
         panel.appendChild(groupTabBar);
         const body = document.createElement('div');
         body.id = 'tm-hist-body';
-        panel.appendChild(body);
+        const depthTop = document.createElement('div');
+        depthTop.className = 'tm-depth-edge tm-depth-top';
+        const depthBottom = document.createElement('div');
+        depthBottom.className = 'tm-depth-edge tm-depth-bottom';
+        panel.append(depthTop, body, depthBottom);
+        _bindScrollDepth(body, () => ({ top: depthTop, bottom: depthBottom }));
 
         let _histScrollTimer = null;
         body.addEventListener('scroll', () => {
@@ -17653,16 +17681,55 @@ const _callPageFn = (fn, thisArg, args) => Reflect.apply(fn, thisArg, args);
                     const tag = document.createElement('a');
                     tag.href = url; tag.download = filename; tag.target = '_blank';
                     document.body.appendChild(tag); tag.click(); document.body.removeChild(tag);
-                    resolve();
+                    reject(new Error('GM fallback timeout'));
                 },
                 onerror: function(err) {
                     console.error('[MediaDL] GM fallback also failed:', err);
                     const tag = document.createElement('a');
                     tag.href = url; tag.download = filename; tag.target = '_blank';
                     document.body.appendChild(tag); tag.click(); document.body.removeChild(tag);
-                    resolve();
+                    reject(new Error('GM fallback network error'));
                 }
             });
+        });
+    }
+
+    function _redownloadRecord(rec) {
+        const safeDisplay = sanitizeForFilename(rec.displayName || rec.screenName || 'unknown');
+        const safeScreen  = sanitizeForFilename(rec.screenName  || 'unknown');
+        const datePart    = rec.tweetDate || rec.downloadDate || 'unknown';
+        const textPart    = rec.text ? `_${sanitizeForFilename(rec.text, 40)}` : '';
+        const safeTextForToken = sanitizeForFilename(rec.text || '', CUSTOM_FN_TEXT_MAXLEN);
+        const idPart      = rec.tweetId || rec.id;
+        const _postDateObj = _idToDate(idPart);
+        const postDatePart = _postDateObj ? formatDate(_postDateObj) : '';
+        let failCount = 0;
+        const jobs = rec.mediaUrls.map((url, i) => {
+            let ext = 'jpg';
+            if (url.includes('.mp4')) {
+                ext = 'mp4';
+            } else {
+                try {
+                    const fmtParam = new URL(url).searchParams.get('format');
+                    ext = fmtParam || url.match(/\.(\w{3,4})(?:\?|$)/)?.[1] || 'jpg';
+                } catch (_) {}
+            }
+            const fname = buildCustomFilename(
+                { screenName: safeScreen, displayName: safeDisplay, date: datePart, postDate: postDatePart, id: idPart, index: i + 1, ext, text: safeTextForToken, origName: _extractOrigMediaName(url) },
+                () => `[twitter] ${safeDisplay}(@${safeScreen})_${datePart}${textPart}_${idPart}_${i + 1}.${ext}`
+            );
+            return new Promise(r => setTimeout(r, i * 600))
+                .then(() => forceDownloadBlob(url, fname))
+                .catch(err => { failCount++; _log('MediaDL', 're-download failed:', err); });
+        });
+        Promise.all(jobs).then(() => {
+            if (!failCount) return;
+            const total = jobs.length;
+            if (failCount === total) {
+                showToast(T.msg_download_failed || '❌ Download failed', 2500, 'error');
+            } else {
+                showToast(_fmt(T.msg_dl_partial || '⚠️ Downloaded {ok} of {total} files ({fail} failed).', { ok: total - failCount, total, fail: failCount }), 2500, 'warning');
+            }
         });
     }
 
@@ -18228,7 +18295,7 @@ const _callPageFn = (fn, thisArg, args) => Reflect.apply(fn, thisArg, args);
                                 if (!mp4Url && group.tweetId) {
                                     try {
                                         const d = await fetchTweetMediaFromAPIWithRetry(group.tweetId);
-                                        const c = d?.videos?.[0];
+                                        const c = _pickVideoByThumb(d?.videos || [], item.thumb);
                                         if (isValidUrl(c)) mp4Url = c;
                                     } catch(_) {}
                                 }
@@ -18353,23 +18420,14 @@ const _callPageFn = (fn, thisArg, args) => Reflect.apply(fn, thisArg, args);
                 if (!poster || seenUrls.has(poster)) return;
                 seenUrls.add(poster);
 
-                let mp4 = _fiberVideoCache.get(article)?.urls?.[0] || null;
-
-                if (!mp4 && tweetId) {
-                    const entry = _apiVideoCache.get(tweetId);
-                    if (entry && (Date.now() - entry.ts < _API_CACHE_TTL)) {
-                        mp4 = entry.urls?.[0] || null;
-                    }
-                }
-
-                if (!mp4) {
-                    const m = poster.match(/(?:amplify_video_thumb|ext_tw_video_thumb|tweet_video_thumb)\/(\d+)/);
-                    if (m) {
-                        const entry = _apiVideoCache.get(m[1]);
-                        if (entry && (Date.now() - entry.ts < _API_CACHE_TTL)) {
-                            mp4 = entry.urls?.[0] || null;
-                        }
-                    }
+                const key = _videoKey(poster);
+                const cachedEntry = tweetId ? _apiVideoCache.get(tweetId) : null;
+                const known = _fiberVideoCache.get(article)?.urls
+                    || (cachedEntry && Date.now() - cachedEntry.ts < _API_CACHE_TTL ? cachedEntry.urls : []);
+                let mp4 = (key && (_apiVideoByKey.get(key) || known.find(u => _videoKey(u) === key))) || null;
+                if (!mp4 && !_quotedVideos.has(vid) && known.length === 1
+                    && article.querySelectorAll('video[poster]').length === 1) {
+                    mp4 = known[0];
                 }
 
                 (_quotedVideos.has(vid) ? quotedItems : ownItems).push({ type: 'video', thumb: poster, url: mp4 });
@@ -18991,7 +19049,7 @@ const _callPageFn = (fn, thisArg, args) => Reflect.apply(fn, thisArg, args);
             if (!mp4Url && group.tweetId) {
                 try {
                     const apiData = await fetchTweetMediaFromAPIWithRetry(group.tweetId);
-                    const candidate = apiData?.videos?.[0];
+                    const candidate = _pickVideoByThumb(apiData?.videos || [], item.thumb);
                     if (_lbIsHttpUrl(candidate)) mp4Url = candidate;
                 } catch (_) {}
             }
@@ -19997,7 +20055,7 @@ const _callPageFn = (fn, thisArg, args) => Reflect.apply(fn, thisArg, args);
         clean = clean.replace(/[\u0000-\u001f\u007f\uff0f\uff3c\uff1a\uff0a\uff1f\uff02\uff1c\uff1e\uff5c\u200b\u200c\u200d\uFEFF]/g, '');
         clean = clean.replace(/\.+$/, '').replace(/^\.+/, '');
         clean = clean.trim();
-        if (clean.length > maxLength) clean = clean.substring(0, maxLength).trimEnd().replace(/\.+$/, '');
+        if (clean.length > maxLength) clean = clean.substring(0, maxLength).replace(/[\uD800-\uDBFF]$/, '').trimEnd().replace(/\.+$/, '');
         if (!clean) return '_';
         if (/^(CON|PRN|AUX|NUL|COM[1-9]|LPT[1-9])$/i.test(clean)) clean = '_' + clean;
         return clean;
@@ -20158,6 +20216,20 @@ const _callPageFn = (fn, thisArg, args) => Reflect.apply(fn, thisArg, args);
 
     const _apiVideoCache = new Map();
     const _API_CACHE_TTL = 300_000;
+    const _apiVideoByKey = new Map();
+    const _API_VIDEO_KEY_MAX = 400;
+    const _videoKey = u => String(u || '').match(/\/(?:ext_tw_video|amplify_video|tweet_video)(?:_thumb)?\/([A-Za-z0-9_-]+)/)?.[1] || null;
+    function _indexVideoUrl(url) {
+        const key = _videoKey(url);
+        if (!key) return;
+        _apiVideoByKey.delete(key);
+        _apiVideoByKey.set(key, url);
+        if (_apiVideoByKey.size > _API_VIDEO_KEY_MAX) _apiVideoByKey.delete(_apiVideoByKey.keys().next().value);
+    }
+    const _pickVideoByThumb = (videos, thumb) => {
+        const key = _videoKey(thumb);
+        return (key && videos.find(u => _videoKey(u) === key)) || videos[0];
+    };
 
     const _FALLBACK_BEARER = 'Bearer AAAAAAAAAAAAAAAAAAAAANRILgAAAAAAnNwIzUejRCOuH5E6I8xnZz4puTs%3D1Zv7ttfk8LF81IUq16cHjhLTvJu4FA33AGWWjCpTnA';
     let _cachedBearerToken = null;
@@ -20211,27 +20283,31 @@ const _callPageFn = (fn, thisArg, args) => Reflect.apply(fn, thisArg, args);
 
             let mp4Urls = [];
 
-            const searchVariants = (obj, depth = 0) => {
+            const searchVariants = (obj, depth = 0, quoted = false) => {
                 if (depth > 12 || !obj || typeof obj !== 'object') return;
 
                 if (Array.isArray(obj.variants)) {
                     const mp4s = obj.variants.filter(v => v.content_type === 'video/mp4');
                     if (mp4s.length > 0) {
                         const best = mp4s.sort((a, b) => (b.bitrate || 0) - (a.bitrate || 0))[0];
-                        if (best?.url) mp4Urls.push(best.url.split('?')[0]);
+                        if (best?.url) {
+                            const clean = best.url.split('?')[0];
+                            _indexVideoUrl(clean);
+                            if (!quoted) mp4Urls.push(clean);
+                        }
                     }
                 }
 
                 if (typeof obj.value === 'string' && obj.value.startsWith('{') && obj.value.includes('"video/mp4"')) {
                     try {
                         const parsedCard = JSON.parse(obj.value);
-                        searchVariants(parsedCard, depth + 1);
+                        searchVariants(parsedCard, depth + 1, quoted);
                     } catch(e) {}
                 }
 
                 for (const key in obj) {
                     if (obj[key] && typeof obj[key] === 'object') {
-                        searchVariants(obj[key], depth + 1);
+                        searchVariants(obj[key], depth + 1, quoted || key === 'quoted_status_result' || key === 'quoted_tweet_results');
                     }
                 }
             };
@@ -20383,8 +20459,6 @@ const _callPageFn = (fn, thisArg, args) => Reflect.apply(fn, thisArg, args);
     let _apiTokenToastTs = 0;
 
     async function fetchTweetMediaFromAPI(statusId) {
-        const _cacheHit = _apiVideoCache.get(statusId);
-        if (_cacheHit && (Date.now() - _cacheHit.ts < _API_CACHE_TTL)) return { videos: _cacheHit.urls, images: [] };
 
         if (!_isTwitterDomain) return null;
 
@@ -20562,6 +20636,10 @@ const _callPageFn = (fn, thisArg, args) => Reflect.apply(fn, thisArg, args);
             } catch(_) {  }
 
             _circuitRecordSuccess();
+            if (!result.videos.length && !result.images.length) {
+                const hit = _apiVideoCache.get(statusId);
+                if (hit && Date.now() - hit.ts < _API_CACHE_TTL) result.videos = [...hit.urls];
+            }
             return result;
         } catch(e) {
             _log('TMApi', 'fetchTweetMediaFromAPI 未預期錯誤', e);
@@ -20633,11 +20711,14 @@ const _callPageFn = (fn, thisArg, args) => Reflect.apply(fn, thisArg, args);
             for (const na of _nestedArticlesForVideo) { if (na.contains(v)) return false; }
             return true;
         });
-        let result = (_ownVideoEls.length ? _ownVideoEls : _allVideoEls)
-            .map(v => v.src || v.querySelector('source')?.src)
-            .filter(src => src && src.includes('mp4') && !src.startsWith('blob:'))
-            .map(src => src.split('?')[0]);
-        return result;
+        const result = (_ownVideoEls.length ? _ownVideoEls : _allVideoEls)
+            .map(v => {
+                const src = v.src || v.querySelector('source')?.src;
+                if (src && src.includes('mp4') && !src.startsWith('blob:')) return src.split('?')[0];
+                return _apiVideoByKey.get(_videoKey(v.getAttribute('poster'))) || null;
+            })
+            .filter(Boolean);
+        return [...new Set(result)];
     }
 
     async function extractMediaUrls(article) {
@@ -20901,9 +20982,14 @@ const _callPageFn = (fn, thisArg, args) => Reflect.apply(fn, thisArg, args);
             }
         };
 
-            const _doDownloadAll = async () => {
-                const urls = await extractMediaUrls(article);
-                if (!urls.length) { setMediaIcon('msg', T.msg_no_media, 'No Media'); setTimeout(() => setMediaIcon('default'), 1500); return; }
+            let _batchBusy = false;
+            const _exclusiveBatch = task => async () => {
+                if (_batchBusy) return;
+                _batchBusy = true;
+                try { await task(); } finally { _batchBusy = false; }
+            };
+
+            const _saveAllSequentially = async (urls) => {
                 const info = getTweetInfo(article);
                 setMediaIcon('dl');
                 const ring = createProgressRing();
@@ -20932,7 +21018,7 @@ const _callPageFn = (fn, thisArg, args) => Reflect.apply(fn, thisArg, args);
                             ring.update(pct === null ? null : Math.round((fileOffset + fileShare * pct / 100) * 100));
                         });
                         succeededUrls.push(url);
-                    } catch(err) { failCount++; _log('warn', 'downloadAll (menu-item) failed for one file:', err); }
+                    } catch(err) { failCount++; _log('MediaDL', 'downloadAll failed for one file:', err); }
                     await new Promise(r => setTimeout(r, 250));
                     index++;
                 }
@@ -20940,8 +21026,13 @@ const _callPageFn = (fn, thisArg, args) => Reflect.apply(fn, thisArg, args);
                 const successCount = total - failCount;
                 if (failCount > 0) {
                     setMediaIcon('warn', `⚠️ ${successCount}/${total}`);
-                    showToast(_fmt(T.msg_dl_partial || '⚠️ Downloaded {ok} of {total} files ({fail} failed).', { ok: successCount, total, fail: failCount }), 2500, 'warning');
-                    if (succeededUrls.length) { recordHistory(info, succeededUrls, btn); fireMeteor(btn); }
+                    if (successCount) {
+                        showToast(_fmt(T.msg_dl_partial || '⚠️ Downloaded {ok} of {total} files ({fail} failed).', { ok: successCount, total, fail: failCount }), 2500, 'warning');
+                        recordHistory(info, succeededUrls, btn);
+                        fireMeteor(btn);
+                    } else {
+                        showToast(T.msg_download_failed || '❌ Download failed', 2500, 'error');
+                    }
                 } else {
                     setMediaIcon('ok', T.msg_downloaded, 'Downloaded', 'download');
                     showToast(_fmt(T.msg_dl_done || '✅ Downloaded {total} file(s).', { total }), 2500, 'success');
@@ -20951,7 +21042,13 @@ const _callPageFn = (fn, thisArg, args) => Reflect.apply(fn, thisArg, args);
                 setTimeout(() => setMediaIcon('default'), 2000);
             };
 
-            const _downloadAllAsZip = async () => {
+            const _doDownloadAll = _exclusiveBatch(async () => {
+                const urls = await extractMediaUrls(article);
+                if (!urls.length) { setMediaIcon('msg', T.msg_no_media, 'No Media'); setTimeout(() => setMediaIcon('default'), 1500); return; }
+                await _saveAllSequentially(urls);
+            });
+
+            const _downloadAllAsZip = _exclusiveBatch(async () => {
                 const urls = await extractMediaUrls(article);
                 if (!urls.length) { setMediaIcon('msg', T.msg_no_media, 'No Media'); setTimeout(() => setMediaIcon('default'), 1500); return; }
                 const info = getTweetInfo(article);
@@ -21047,7 +21144,7 @@ const _callPageFn = (fn, thisArg, args) => Reflect.apply(fn, thisArg, args);
                 recordHistory(info, succeededUrls, btn);
                 fireMeteor(btn);
                 setTimeout(() => setMediaIcon('default'), 2000);
-            };
+            });
 
             const _getMediaItems = () => {
                 return [
@@ -21190,7 +21287,7 @@ const _callPageFn = (fn, thisArg, args) => Reflect.apply(fn, thisArg, args);
                 }
             };
 
-            const _mediaActionDownloadAll = async () => {
+            const _mediaActionDownloadAll = _exclusiveBatch(async () => {
                 const urls = await extractMediaUrls(article);
 
                 if (urls.length === 0) {
@@ -21250,69 +21347,8 @@ const _callPageFn = (fn, thisArg, args) => Reflect.apply(fn, thisArg, args);
                     return;
                 }
 
-                const info = getTweetInfo(article);
-                setMediaIcon('dl');
-
-                const ring = createProgressRing();
-                ring.el.style.cssText = 'position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);pointer-events:none;';
-                btn.appendChild(ring.el);
-
-                let index = 1;
-                let failCount = 0;
-                const succeededUrls = [];
-                const total = urls.length;
-
-                for (const url of urls) {
-                    let ext = '.jpg';
-                    if (url.includes('.mp4')) ext = '.mp4';
-                    else if (url.includes('format=png')) ext = '.png';
-                    else {
-                         const parts = url.split('/').pop().split('?')[0].split('.');
-                         if (parts.length > 1) ext = '.' + parts.pop();
-                    }
-
-                    const textPart = info.text ? `_${sanitizeForFilename(info.text, 40)}` : "";
-                    const safeTextForToken = sanitizeForFilename(info.text || '', CUSTOM_FN_TEXT_MAXLEN);
-                    const safeDisplay = sanitizeForFilename(info.displayName);
-                    const safeScreen = sanitizeForFilename(info.screenName);
-                    const filename = buildCustomFilename(
-                        { screenName: safeScreen, displayName: safeDisplay, date: info.date, year: info.year, month: info.month, day: info.day, postDate: info.postDate, id: info.id, index, ext: ext.replace(/^\./, ''), text: safeTextForToken, origName: _extractOrigMediaName(url) },
-                        () => `[twitter] ${safeDisplay}(@${safeScreen})_${info.date}${textPart}_${info.id}_${index}${ext}`
-                    );
-
-                    const fileOffset = (index - 1) / total;
-                    const fileShare  = 1 / total;
-                    try {
-                        await forceDownloadBlob(url, filename, (pct) => {
-                            if (pct === null) {
-                                ring.update(null);
-                            } else {
-                                ring.update(Math.round((fileOffset + fileShare * pct / 100) * 100));
-                            }
-                        });
-                        succeededUrls.push(url);
-                    } catch(err) {
-                        failCount++;
-                        _log('warn', 'downloadAll (classic-rclick) failed for one file:', err);
-                    }
-                    await new Promise(r => setTimeout(r, 250));
-                    index++;
-                }
-
-                ring.remove();
-                const successCount = total - failCount;
-                if (failCount > 0) {
-                    setMediaIcon('warn', `⚠️ ${successCount}/${total}`);
-                    showToast(_fmt(T.msg_dl_partial || '⚠️ Downloaded {ok} of {total} files ({fail} failed).', { ok: successCount, total, fail: failCount }), 2500, 'warning');
-                    if (succeededUrls.length) { recordHistory(info, succeededUrls, btn); fireMeteor(btn); }
-                } else {
-                    setMediaIcon('ok', T.msg_downloaded, 'Downloaded', 'download');
-                    showToast(_fmt(T.msg_dl_done || '✅ Downloaded {total} file(s).', { total }), 2500, 'success');
-                    recordHistory(info, succeededUrls, btn);
-                    fireMeteor(btn);
-                }
-                setTimeout(() => setMediaIcon('default'), 2000);
-            };
+                await _saveAllSequentially(urls);
+            });
 
         return {
             setIcon: setMediaIcon,
@@ -21895,6 +21931,9 @@ const _callPageFn = (fn, thisArg, args) => Reflect.apply(fn, thisArg, args);
     const SVG_GRID_SHARE = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><line x1="8.6" y1="10.5" x2="15.4" y2="6.5"/><line x1="8.6" y1="13.5" x2="15.4" y2="17.5"/></svg>`;
     const SVG_GRID_CHECK = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><polyline points="4,12 9,17 20,6"/></svg>`;
     const SVG_UM_EXIT = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 4H8a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h6"/><line x1="11" y1="12" x2="21" y2="12"/><polyline points="17 8 21 12 17 16"/></svg>`;
+    const SVG_UM_SAVER = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 19C5 10 11 5 20 5c0 9-5 14-12 14H5z"/><path d="M4 21c3-6 7-9 11-11"/></svg>`;
+    const SVG_UM_TOOLS = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/><path d="M17.5 3v7M14 6.5h7"/></svg>`;
+    const SVG_UM_TOP = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 19V5M5 12l7-7 7 7"/></svg>`;
     const SVG_UM_CHEVRON = `<svg viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="2,4 6,8 10,4"/></svg>`;
     const SVG_UM_FILTER_PHOTO = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="8.5" cy="8.5" r="1.5"/><path d="M21 15l-5-5L5 21"/></svg>`;
     const SVG_UM_FILTER_VIDEO = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="23 7 16 12 23 17 23 7"/><rect x="1" y="5" width="15" height="14" rx="2"/></svg>`;
@@ -21997,8 +22036,22 @@ const _callPageFn = (fn, thisArg, args) => Reflect.apply(fn, thisArg, args);
                 );
             };
 
-            const _gridDownloadOne = async (apiData, url, idx) => {
-                try { await forceDownloadBlob(url, _gridFilename(apiData, url, idx)); } catch (_) {}
+            const _gridDownloadAndReport = async (apiData, urls, firstIdx = 1) => {
+                let failCount = 0;
+                for (let i = 0; i < urls.length; i++) {
+                    try { await forceDownloadBlob(urls[i], _gridFilename(apiData, urls[i], firstIdx + i)); }
+                    catch (err) { failCount++; _log('MediaDL', 'grid download failed:', err); }
+                }
+                if (failCount === urls.length) {
+                    showToast(T.msg_download_failed || '❌ Download failed', 2500, 'error');
+                    return;
+                }
+                _gridBtnFeedback(dlBtn, SVG_GRID_DL);
+                if (failCount) {
+                    showToast(_fmt(T.msg_dl_partial || '⚠️ Downloaded {ok} of {total} files ({fail} failed).', { ok: urls.length - failCount, total: urls.length, fail: failCount }), 2500, 'warning');
+                } else {
+                    showToast(T.toast_grid_media_saved || 'Media saved!', 2500, 'success');
+                }
             };
 
             const _buildGridCopyMenuItems = (apiData, urls) => urls.map((url, i) => ({
@@ -22156,23 +22209,14 @@ const _callPageFn = (fn, thisArg, args) => Reflect.apply(fn, thisArg, args);
                     icon: SVG_GRID_DL,
                     label: T.cma_action_download_all || 'Download All',
                     itemClass: 'tm-menu-item--downloaded',
-                    action: async () => {
-                        let idx = 1;
-                        for (const url of urls) { await _gridDownloadOne(apiData, url, idx); idx++; }
-                        _gridBtnFeedback(dlBtn, SVG_GRID_DL);
-                        showToast(T.toast_grid_media_saved || 'Media saved!', 2500, 'success');
-                    },
+                    action: () => _gridDownloadAndReport(apiData, urls),
                 },
                 'divider',
                 ...urls.map((url, i) => ({
                     icon: SVG_GRID_DL,
                     label: (url.includes('.mp4') ? (T.grid_menu_item_video || 'Video {n}') : (T.grid_menu_item_image || 'Image {n}')).replace('{n}', i + 1),
                     itemClass: 'tm-menu-item--downloaded',
-                    action: async () => {
-                        await _gridDownloadOne(apiData, url, i + 1);
-                        _gridBtnFeedback(dlBtn, SVG_GRID_DL);
-                        showToast(T.toast_grid_media_saved || 'Media saved!', 2500, 'success');
-                    },
+                    action: () => _gridDownloadAndReport(apiData, [url], i + 1),
                 })),
             ];
             dlBtn.addEventListener('mousedown', (e) => {
@@ -22192,9 +22236,7 @@ const _callPageFn = (fn, thisArg, args) => Reflect.apply(fn, thisArg, args);
                     const urls = _gridMediaUrls(apiData);
                     if (!urls.length) { showToast(T.msg_no_media || 'No media found', 2500, 'warning'); return; }
                     if (urls.length === 1) {
-                        await _gridDownloadOne(apiData, urls[0], 1);
-                        _gridBtnFeedback(dlBtn, SVG_GRID_DL);
-                        showToast(T.toast_grid_media_saved || 'Media saved!', 2500, 'success');
+                        await _gridDownloadAndReport(apiData, urls);
                     } else {
                         _showActionMenu(dlBtn, _dlBuildMenuItems(apiData, urls));
                     }
@@ -22215,16 +22257,7 @@ const _callPageFn = (fn, thisArg, args) => Reflect.apply(fn, thisArg, args);
                     }
                     const urls = _gridMediaUrls(apiData);
                     if (!urls.length) { showToast(T.msg_no_media || 'No media found', 2500, 'warning'); return; }
-                    if (urls.length === 1) {
-                        await _gridDownloadOne(apiData, urls[0], 1);
-                        _gridBtnFeedback(dlBtn, SVG_GRID_DL);
-                        showToast(T.toast_grid_media_saved || 'Media saved!', 2500, 'success');
-                    } else {
-                        let idx = 1;
-                        for (const url of urls) { await _gridDownloadOne(apiData, url, idx); idx++; }
-                        _gridBtnFeedback(dlBtn, SVG_GRID_DL);
-                        showToast(T.toast_grid_media_saved || 'Media saved!', 2500, 'success');
-                    }
+                    await _gridDownloadAndReport(apiData, urls);
                 }
             });
             dlBtn.addEventListener('mouseleave', () => { if (_dlLTimer && !_dlPressing) { clearTimeout(_dlLTimer); _dlLTimer = null; } });
@@ -22433,61 +22466,44 @@ const _callPageFn = (fn, thisArg, args) => Reflect.apply(fn, thisArg, args);
         _umEnsureTab();
     }
 
-    const _UM_DEFAULT_GQL_IDS = {
+    const _UM_QID_FALLBACK = {
         UserByScreenName: 'Gb-d6r0vxPOADdG62OEBpQ',
         UserMedia: 'VyudDWQnr9vJNw7GasFz2g',
     };
-    const _UM_GQL_IDS_KEY = 'app_gql_unified_media_ids';
-    let _umGqlIdsCache = null;
-    let _umGqlIdsPending = null;
+    const _UM_QID_KEY = 'app_gql_unified_media_ids';
+    let _umQidJob = null;
 
-    function _umMainBundleUrl() {
-        for (const script of document.querySelectorAll('script[src*="main."]')) {
-            if (script.src) return script.src;
-        }
-        return null;
-    }
-
-    async function _umResolveGqlIds() {
-        const mainUrl = _umMainBundleUrl();
-        if (_umGqlIdsCache && _umGqlIdsCache.mainUrl === mainUrl) return _umGqlIdsCache.ids;
-        if (_umGqlIdsPending) return _umGqlIdsPending;
-
-        _umGqlIdsPending = (async () => {
-            try {
-                const persisted = GM_getValue(_UM_GQL_IDS_KEY, null);
-                if (persisted && persisted.mainUrl === mainUrl && persisted.ids) {
-                    _umGqlIdsCache = { mainUrl, ids: { ..._UM_DEFAULT_GQL_IDS, ...persisted.ids } };
-                    return _umGqlIdsCache.ids;
-                }
-                if (!mainUrl) {
-                    _umGqlIdsCache = { mainUrl, ids: { ..._UM_DEFAULT_GQL_IDS } };
-                    return _umGqlIdsCache.ids;
-                }
-                const resp = await _scriptFetch(mainUrl, {});
-                const text = await resp.text();
-                const ids = {};
-                const re = /queryId:"([\w-]+)",operationName:"(\w+)"/g;
-                let m;
-                while ((m = re.exec(text))) if (m[2] in _UM_DEFAULT_GQL_IDS) ids[m[2]] = m[1];
-                const merged = { ..._UM_DEFAULT_GQL_IDS, ...ids };
-                _umGqlIdsCache = { mainUrl, ids: merged };
-                if (Object.keys(ids).length) GM_setValue(_UM_GQL_IDS_KEY, { mainUrl, ids, at: Date.now() });
-                return merged;
-            } catch (e) {
-                _log('TMUnifiedMedia', '_umResolveGqlIds: main bundle 掃描失敗，退回預設 queryId', e);
-                _umGqlIdsCache = { mainUrl, ids: { ..._UM_DEFAULT_GQL_IDS } };
-                return _umGqlIdsCache.ids;
-            } finally {
-                _umGqlIdsPending = null;
+    async function _umScanQueryIds(mainUrl) {
+        try {
+            const saved = GM_getValue(_UM_QID_KEY, null);
+            if (saved?.mainUrl === mainUrl && saved.ids) return saved.ids;
+            if (!mainUrl) return {};
+            const source = await (await _scriptFetch(mainUrl, {})).text();
+            const ids = {};
+            for (const operation of Object.keys(_UM_QID_FALLBACK)) {
+                const hit = source.match(new RegExp(`queryId:"([\\w-]+)",operationName:"${operation}"`));
+                if (hit) ids[operation] = hit[1];
             }
-        })();
-        return _umGqlIdsPending;
+            if (Object.keys(ids).length) GM_setValue(_UM_QID_KEY, { mainUrl, ids, at: Date.now() });
+            return ids;
+        } catch (e) {
+            _log('TMUnifiedMedia', 'queryId scan failed, using fallback ids', e);
+            return {};
+        }
     }
 
-    function _umInvalidateGqlIds() {
-        _umGqlIdsCache = null;
-        GM_deleteValue(_UM_GQL_IDS_KEY);
+    function _umQueryIds() {
+        const mainUrl = [...document.querySelectorAll('script[src*="main."]')].find(el => el.src)?.src || null;
+        if (_umQidJob?.mainUrl !== mainUrl) {
+            const promise = _umScanQueryIds(mainUrl).then(found => ({ ..._UM_QID_FALLBACK, ...found }));
+            _umQidJob = { mainUrl, promise };
+        }
+        return _umQidJob.promise;
+    }
+
+    function _umDropQueryIds() {
+        _umQidJob = null;
+        GM_deleteValue(_UM_QID_KEY);
     }
 
     const _UM_CIRCUIT_FAIL_THRESHOLD = 4;
@@ -22543,8 +22559,7 @@ const _callPageFn = (fn, thisArg, args) => Reflect.apply(fn, thisArg, args);
         if (!_isTwitterDomain) return null;
         if (_umCircuitIsOpen()) return null;
 
-        const ids = await _umResolveGqlIds();
-        const qid = ids[operation];
+        const qid = (await _umQueryIds())[operation];
         const params = new URLSearchParams({ variables: JSON.stringify(variables), features: JSON.stringify(features) });
         if (fieldToggles) params.set('fieldToggles', JSON.stringify(fieldToggles));
         const url = `https://${location.hostname}/i/api/graphql/${qid}/${operation}?${params}`;
@@ -22578,7 +22593,7 @@ const _callPageFn = (fn, thisArg, args) => Reflect.apply(fn, thisArg, args);
 
         if (res.status === 429) { _umCircuitRecordFailure(); return null; }
         if ((res.status === 404 || res.status === 400) && !retried) {
-            _umInvalidateGqlIds();
+            _umDropQueryIds();
             return _umGql(operation, variables, features, fieldToggles, { retried: true });
         }
         if (!res.ok) { _umCircuitRecordFailure(); return null; }
@@ -22600,94 +22615,92 @@ const _callPageFn = (fn, thisArg, args) => Reflect.apply(fn, thisArg, args);
             { screen_name: screenName, withGrokTranslatedBio: false },
             _UM_USER_FEATURES,
             { withPayments: false, withAuxiliaryUserLabels: true });
-        const r = json?.data?.user?.result;
-        if (!r || !r.rest_id) return null;
-        const _avatarRaw = r.avatar?.image_url || r.legacy?.profile_image_url_https || '';
+        const user = json?.data?.user?.result;
+        if (!user?.rest_id) return null;
+        const { core, legacy, avatar } = user;
         return {
-            id: r.rest_id,
-            screenName: r.core?.screen_name || r.legacy?.screen_name || screenName,
-            displayName: r.core?.name || r.legacy?.name || screenName,
-            avatarUrl: _avatarRaw.replace('_normal.', '_200x200.'),
+            id: user.rest_id,
+            displayName: core?.name || legacy?.name || screenName,
+            avatarUrl: (avatar?.image_url || legacy?.profile_image_url_https || '').replace('_normal.', '_200x200.'),
         };
     }
 
     async function fetchUnifiedMediaPage(userId, cursor) {
         const variables = {
-            userId, count: 40,
+            userId,
+            count: 40,
             includePromotedContent: false, withClientEventToken: false,
             withBirdwatchNotes: false, withVoice: true,
+            ...(cursor && { cursor }),
         };
-        if (cursor) variables.cursor = cursor;
         const json = await _umGql('UserMedia', variables, _UM_TIMELINE_FEATURES, { withArticlePlainText: false });
-        if (!json) return null;
-        return _umParseTimeline(json);
+        return json ? _umReadMediaPage(json) : null;
     }
 
-    function _umParseTimeline(json) {
-        const timeline = json?.data?.user?.result?.timeline?.timeline
-            || json?.data?.user?.result?.timeline_v2?.timeline;
-        if (!Array.isArray(timeline?.instructions)) return null;
+    function _umReadMediaPage(json) {
+        const user = json?.data?.user?.result;
+        const instructions = user?.timeline?.timeline?.instructions || user?.timeline_v2?.timeline?.instructions;
+        if (!Array.isArray(instructions)) return null;
 
         const tweets = [];
-        let cursor = null;
-        const pushTweet = (result) => { const t = _umNormalizeTweet(result); if (t) tweets.push(t); };
-        const visitEntry = (entry) => {
-            const c = entry?.content;
-            if (!c) return;
-            if (c.cursorType) { if (c.cursorType === 'Bottom') cursor = c.value; return; }
-            if (c.itemContent?.tweet_results) pushTweet(c.itemContent.tweet_results.result);
-            for (const it of c.items || []) if (it.item?.itemContent?.tweet_results) pushTweet(it.item.itemContent.tweet_results.result);
+        const collect = node => {
+            if (!node || typeof node !== 'object') return;
+            if (node.tweet_results) {
+                const tweet = _umToWallTweet(node.tweet_results.result);
+                if (tweet) tweets.push(tweet);
+                return;
+            }
+            Object.values(node).forEach(collect);
         };
-        for (const ins of timeline.instructions) {
-            if (ins.type === 'TimelineAddEntries') (ins.entries || []).forEach(visitEntry);
-            else if (ins.type === 'TimelineAddToModule') { for (const it of ins.moduleItems || []) if (it.item?.itemContent?.tweet_results) pushTweet(it.item.itemContent.tweet_results.result); }
-            else if ((ins.type === 'TimelineReplaceEntry' || ins.type === 'TimelinePinEntry') && ins.entry) visitEntry(ins.entry);
-        }
-        if (json?.errors?.length && !tweets.length) return null;
+        collect(instructions);
+
+        const cursor = instructions
+            .flatMap(ins => ins.entries || ins.entry || [])
+            .filter(entry => entry?.content?.cursorType === 'Bottom')
+            .pop()?.content.value ?? null;
+
+        if (json.errors?.length && !tweets.length) return null;
         return { tweets, cursor };
     }
 
-    function _umNormalizeMedia(m, index) {
-        if (!m?.media_url_https) return null;
-        const kind = m.type === 'photo' ? 'photo' : m.type === 'video' ? 'video' : m.type === 'animated_gif' ? 'gif' : null;
-        if (!kind) return null;
-        const media = {
-            key: m.media_key || m.id_str,
-            index, kind,
-            w: m.original_info?.width || m.sizes?.large?.w || 1,
-            h: m.original_info?.height || m.sizes?.large?.h || 1,
-            url: m.media_url_https,
-        };
+    const _UM_MEDIA_KIND = { photo: 'photo', video: 'video', animated_gif: 'gif' };
+
+    function _umToWallMedia(raw, order) {
+        const kind = _UM_MEDIA_KIND[raw?.type];
+        const url = raw?.media_url_https;
+        if (!kind || !url) return null;
+        let videoUrl;
         if (kind !== 'photo') {
-            const mp4 = (m.video_info?.variants || [])
-                .filter(v => v.content_type === 'video/mp4' && v.url)
-                .sort((a, b) => (b.bitrate || 0) - (a.bitrate || 0))[0];
-            if (!mp4) return null;
-            media.videoUrl = mp4.url.split('?')[0];
-            media.duration = m.video_info?.duration_millis || 0;
+            let best = null;
+            for (const variant of raw.video_info?.variants || []) {
+                if (variant.content_type !== 'video/mp4' || !variant.url) continue;
+                if (!best || (variant.bitrate || 0) > (best.bitrate || 0)) best = variant;
+            }
+            if (!best) return null;
+            videoUrl = best.url.split('?')[0];
         }
-        return media;
+        const { width, height } = raw.original_info || {};
+        return {
+            index: order + 1,
+            kind, url, videoUrl,
+            w: width || raw.sizes?.large?.w || 1,
+            h: height || raw.sizes?.large?.h || 1,
+        };
     }
 
-    function _umNormalizeTweet(result) {
-        let tr = result;
-        if (tr?.__typename === 'TweetWithVisibilityResults') tr = tr.tweet;
-        const legacy = tr?.legacy;
-        if (!legacy) return null;
-        const user = tr.core?.user_results?.result;
-        const media = (legacy.extended_entities?.media || legacy.entities?.media || [])
-            .map((m, i) => _umNormalizeMedia(m, i + 1))
-            .filter(Boolean);
+    function _umToWallTweet(result) {
+        const tweet = result?.__typename === 'TweetWithVisibilityResults' ? result.tweet : result;
+        const body = tweet?.legacy;
+        if (!body) return null;
+        const media = (body.extended_entities?.media || body.entities?.media || []).map(_umToWallMedia).filter(Boolean);
         if (!media.length) return null;
-        const screenName = user?.core?.screen_name || user?.legacy?.screen_name || '';
-        const displayName = user?.core?.name || user?.legacy?.name || '';
-        const id = tr.rest_id || legacy.id_str;
+        const author = tweet.core?.user_results?.result;
         return {
-            id,
-            screenName,
-            displayName,
-            text: legacy.full_text || '',
-            createdAt: new Date(legacy.created_at),
+            id: tweet.rest_id || body.id_str,
+            screenName: author?.core?.screen_name || author?.legacy?.screen_name || '',
+            displayName: author?.core?.name || author?.legacy?.name || '',
+            text: body.full_text || '',
+            createdAt: new Date(body.created_at),
             media,
         };
     }
@@ -22809,15 +22822,19 @@ const _callPageFn = (fn, thisArg, args) => Reflect.apply(fn, thisArg, args);
         setHTML(el, `
             <div class="tm-um-header" style="flex: 0 0 auto; display:flex; align-items:center; padding:10px 16px; border-bottom:1px solid rgba(127,127,127,0.25); position:relative;">
                 <button type="button" class="tm-um-close" aria-label="Close" style="background:transparent;border:0;cursor:pointer;font-size:20px;line-height:1;padding:8px;border-radius:999px;color:inherit;position:relative;z-index:1;">✕</button>
-                <div class="tm-um-identity" style="position:absolute;left:0;right:0;display:flex;align-items:center;justify-content:center;gap:8px;pointer-events:none;">
+                <div class="tm-um-identity" style="position:absolute;left:88px;right:88px;display:flex;align-items:center;justify-content:center;gap:8px;pointer-events:none;">
                     <a class="tm-um-avatar-link" rel="noopener noreferrer" style="pointer-events:auto;display:none;width:28px;height:28px;border-radius:50%;overflow:hidden;flex-shrink:0;line-height:0;">
                         <img class="tm-um-avatar" alt="" style="width:100%;height:100%;object-fit:cover;display:block;" />
                     </a>
-                    <div class="tm-um-title-wrap" style="display:flex;flex-direction:row;align-items:center;pointer-events:none;">
-                        <div class="tm-um-title" style="font-weight:700;font-size:16px;line-height:1;">@${_escHtml(screenName)}</div>
+                    <div class="tm-um-title-wrap" style="display:flex;flex-direction:row;align-items:center;pointer-events:none;min-width:0;">
+                        <div class="tm-um-title" style="font-weight:700;font-size:16px;line-height:1.25;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">@${_escHtml(screenName)}</div>
                         <button type="button" class="tm-um-filter-toggle" aria-label="Filter" style="pointer-events:auto;background:transparent;border:0;cursor:pointer;padding:4px;margin-left:2px;color:inherit;opacity:0.6;display:flex;align-items:center;justify-content:center;line-height:0;"></button>
                     </div>
-                    <button type="button" class="tm-um-exit" style="pointer-events:auto;background:transparent;border:0;cursor:pointer;padding:6px;border-radius:999px;color:inherit;display:flex;align-items:center;justify-content:center;"></button>
+                    <button type="button" class="tm-um-exit" style="flex-shrink:0;pointer-events:auto;background:transparent;border:0;cursor:pointer;padding:6px;border-radius:999px;color:inherit;display:flex;align-items:center;justify-content:center;"></button>
+                </div>
+                <div class="tm-um-tools" style="margin-left:auto;display:flex;align-items:center;gap:2px;position:relative;z-index:1;">
+                    <button type="button" class="tm-um-tool tm-um-saver-btn"></button>
+                    <button type="button" class="tm-um-tool tm-um-tools-btn" aria-haspopup="menu"></button>
                 </div>
             </div>
             <div class="tm-um-filter-bar collapsed" style="flex:0 0 auto;display:flex;gap:6px;padding:8px 12px;border-bottom:1px solid rgba(127,127,127,0.15);overflow:hidden;">
@@ -22849,6 +22866,40 @@ const _callPageFn = (fn, thisArg, args) => Reflect.apply(fn, thisArg, args);
                 window.dispatchEvent(new Event('popstate'));
             } catch (_) { window.open(mediaUrl, '_blank'); }
         });
+
+        const saverBtn = el.querySelector('.tm-um-saver-btn');
+        const _applySaverState = (on) => {
+            el.dataset.umSaver = on ? '1' : '0';
+            saverBtn.setAttribute('aria-pressed', String(on));
+            saverBtn.title = on
+                ? (T?.unified_media_saver_on || 'Data saver on: batches grow from 24 to 72 thumbnails, via button or scroll wheel')
+                : (T?.unified_media_saver_off || 'Data saver off');
+            saverBtn.setAttribute('aria-label', saverBtn.title);
+        };
+        setHTML(saverBtn, SVG_UM_SAVER);
+        let saverOn = false;
+        try { saverOn = !!GM_getValue(KEY_UM_DATA_SAVER, false); } catch (_) {}
+        _applySaverState(saverOn);
+        saverBtn.addEventListener('click', (e) => {
+            e.preventDefault(); e.stopPropagation();
+            saverOn = !saverOn;
+            try { GM_setValue(KEY_UM_DATA_SAVER, saverOn); } catch (_) {}
+            _applySaverState(saverOn);
+            showToast(saverBtn.title, 2500, 'success');
+            el._umOnSaverChange?.();
+        });
+
+        const toolsBtn = el.querySelector('.tm-um-tools-btn');
+        setHTML(toolsBtn, SVG_UM_TOOLS);
+        toolsBtn.title = T?.unified_media_tools_tip || 'More tools';
+        toolsBtn.setAttribute('aria-label', toolsBtn.title);
+        _bindMenuClick(toolsBtn, () => [
+            {
+                icon: SVG_UM_TOP,
+                label: T?.unified_media_back_to_top || 'Back to top',
+                action: () => el.querySelector('.tm-um-body').scrollTo({ top: 0, behavior: 'smooth' }),
+            },
+        ]);
 
         const filterToggleBtn = el.querySelector('.tm-um-filter-toggle');
         const filterBar = el.querySelector('.tm-um-filter-bar');
@@ -22942,6 +22993,8 @@ const _callPageFn = (fn, thisArg, args) => Reflect.apply(fn, thisArg, args);
             _umOverlayKeydownHandler = null;
         }
         _umOverlayEl._umIO?.disconnect();
+        const _openMenu = document.getElementById('tm-action-menu');
+        if (_openMenu && _umOverlayEl.contains(_openMenu._anchorEl)) _activeMenuCloseFn?.();
         _umOverlayEl.remove();
         _umOverlayEl = null;
         _umOverlayScreenName = null;
@@ -23074,6 +23127,14 @@ const _callPageFn = (fn, thisArg, args) => Reflect.apply(fn, thisArg, args);
                 0%,100% { box-shadow: 0 0 0 0 rgba(255,107,53,0.55); }
                 50%     { box-shadow: 0 0 0 4px rgba(255,107,53,0); }
             }
+            .tm-um-tool {
+                width: 34px; height: 34px; padding: 0; border: 0; border-radius: 999px;
+                background: transparent; color: inherit; cursor: pointer;
+                display: flex; align-items: center; justify-content: center;
+            }
+            .tm-um-tool:hover { background: rgba(127,127,127,0.1); }
+            .tm-um-tool svg { width: 18px; height: 18px; pointer-events: none; }
+            .tm-um-tool[aria-pressed="true"] { background: rgba(0,153,95,0.18); color: #00995f; }
             .tm-um-filter-bar {
                 max-height: 60px;
                 transition: max-height 0.3s cubic-bezier(0.4,0,0.2,1), opacity 0.2s ease,
@@ -24127,7 +24188,9 @@ const _callPageFn = (fn, thisArg, args) => Reflect.apply(fn, thisArg, args);
         cell.style.cssText = 'position:relative; aspect-ratio:1/1; overflow:hidden; background:#000; cursor:pointer; user-select:none;';
 
         const _thumbUrl = `${media.url}?format=jpg&name=240x240`;
-        cell.style.setProperty('--tm-um-thumb-url', `url("${_thumbUrl}")`);
+        cell.addEventListener('mouseenter', () => {
+            cell.style.setProperty('--tm-um-thumb-url', `url("${_thumbUrl}")`);
+        }, { once: true });
 
         const img = document.createElement('img');
         img.loading = 'lazy';
@@ -24347,64 +24410,117 @@ const _callPageFn = (fn, thisArg, args) => Reflect.apply(fn, thisArg, args);
         container.appendChild(inlineStatus);
 
         const _UM_MAX_EMPTY_PAGES = 6;
-        const state = { cursor: null, loading: false, done: false, paused: false, emptyPages: 0 };
+        const _UM_SAVER_BATCH = 24;
+        const _UM_SAVER_STEP = 12;
+        const _UM_SAVER_MAX = 72;
+        const _UM_SAVER_MAX_REQUESTS = 4;
+        const isSaver = () => _headerEl?.dataset.umSaver === '1';
+        const state = { cursor: null, loading: false, done: false, paused: false, emptyPages: 0, queue: [], batch: _UM_SAVER_BATCH };
+        const batchQuota = () => (isSaver() ? state.batch : Infinity);
         const _UM_PREFETCH_PX = 600;
         const isSentinelNear = () =>
             inlineStatus.getBoundingClientRect().top <= container.getBoundingClientRect().bottom + _UM_PREFETCH_PX + 1;
 
-        const renderLoadMoreButton = (label = T?.unified_media_load_more || 'Load more', note = '') => {
+        const renderLoadMoreButton = (label, note = '') => {
             inlineStatus.textContent = note;
+            if (!label) {
+                label = T?.unified_media_load_more || 'Load more';
+                if (isSaver()) label += ` (+${state.done ? Math.min(state.batch, state.queue.length) : state.batch})`;
+            }
             const btn = makePillButton(label, () => {
                 state.paused = false;
                 state.emptyPages = 0;
-                loadMore();
+                loadMore(true);
             });
             if (note) btn.style.marginLeft = '12px';
+            else btn.dataset.umWheel = '1';
             inlineStatus.appendChild(btn);
         };
 
-        const loadMore = async () => {
-            if (!container.isConnected || state.loading || state.done || state.paused) return;
-            state.loading = true;
-            inlineStatus.textContent = T?.unified_media_loading || 'Loading…';
-
-            const page = await fetchUnifiedMediaPage(userInfo.id, state.cursor);
-            state.loading = false;
-            if (!container.isConnected) return;
-            if (!page) {
-                state.paused = true;
-                renderLoadMoreButton(T?.unified_media_retry || 'Retry', T?.unified_media_load_error || 'Failed to load.');
-                return;
-            }
+        const flushQueue = (quota) => {
+            const filter = grid.dataset.umFilter;
             const _umFrag = document.createDocumentFragment();
-            for (const tweet of page.tweets) {
-                for (const media of tweet.media) _umFrag.appendChild(_umBuildCell(tweet, media, screenName));
+            let shown = 0, used = 0;
+            while (used < state.queue.length && shown < quota) {
+                const { tweet, media } = state.queue[used++];
+                if (filter === 'all' || filter === (media.kind === 'photo' ? 'photo' : 'video')) shown++;
+                _umFrag.appendChild(_umBuildCell(tweet, media, screenName));
             }
+            state.queue.splice(0, used);
             grid.appendChild(_umFrag);
+            return shown;
+        };
 
-            if (!page.cursor || page.cursor === state.cursor) {
-                state.done = true;
-                inlineStatus.textContent = grid.children.length ? '' : (T?.unified_media_empty || '沒有找到媒體貼文');
-                return;
+        const showFooter = () => {
+            if (state.paused) return;
+            if (state.queue.length || (isSaver() && !state.done)) renderLoadMoreButton();
+            else inlineStatus.textContent = state.done && !grid.children.length ? (T?.unified_media_empty || '沒有找到媒體貼文') : '';
+        };
+
+        const loadMore = async (byUser = false) => {
+            if (!container.isConnected || state.loading || state.paused) return;
+            let shown = flushQueue(batchQuota());
+
+            for (let requests = 0; shown < batchQuota() && !state.done && requests < (isSaver() ? _UM_SAVER_MAX_REQUESTS : 1); requests++) {
+                state.loading = true;
+                inlineStatus.textContent = T?.unified_media_loading || 'Loading…';
+
+                const page = await fetchUnifiedMediaPage(userInfo.id, state.cursor);
+                state.loading = false;
+                if (!container.isConnected) return;
+                if (!page) {
+                    state.paused = true;
+                    renderLoadMoreButton(T?.unified_media_retry || 'Retry', T?.unified_media_load_error || 'Failed to load.');
+                    return;
+                }
+                for (const tweet of page.tweets) {
+                    for (const media of tweet.media) state.queue.push({ tweet, media });
+                }
+                shown += flushQueue(batchQuota() - shown);
+
+                if (!page.cursor || page.cursor === state.cursor) {
+                    state.done = true;
+                } else {
+                    state.cursor = page.cursor;
+                    state.emptyPages = page.tweets.length ? 0 : state.emptyPages + 1;
+                    if (state.emptyPages >= _UM_MAX_EMPTY_PAGES) {
+                        state.paused = true;
+                        renderLoadMoreButton();
+                        return;
+                    }
+                }
             }
-            state.cursor = page.cursor;
+            if (byUser && isSaver()) state.batch = Math.min(_UM_SAVER_MAX, state.batch + _UM_SAVER_STEP);
+            showFooter();
 
-            state.emptyPages = page.tweets.length ? 0 : state.emptyPages + 1;
-            if (state.emptyPages >= _UM_MAX_EMPTY_PAGES) {
-                state.paused = true;
-                renderLoadMoreButton();
-                return;
-            }
-            inlineStatus.textContent = '';
+            if (!isSaver() && !state.done) requestAnimationFrame(() => { if (isSentinelNear()) loadMore(); });
+        };
 
-            requestAnimationFrame(() => { if (isSentinelNear()) loadMore(); });
+        if (_headerEl) _headerEl._umOnSaverChange = () => {
+            state.batch = _UM_SAVER_BATCH;
+            if (state.loading) return;
+            if (!isSaver()) flushQueue(Infinity);
+            showFooter();
+            if (state.paused && inlineStatus.querySelector('button[data-um-wheel]')) renderLoadMoreButton();
+            if (!isSaver() && !state.done && isSentinelNear()) loadMore();
         };
 
         const io = new IntersectionObserver((entries) => {
-            if (entries[entries.length - 1]?.isIntersecting) loadMore();
+            if (entries[entries.length - 1]?.isIntersecting && !isSaver()) loadMore();
         }, { root: container, rootMargin: `${_UM_PREFETCH_PX}px 0px` });
         io.observe(inlineStatus);
         container.parentElement._umIO = io;
+
+        const _UM_WHEEL_COOLDOWN_MS = 800;
+        let wheelReadyAt = 0;
+        container.addEventListener('wheel', (e) => {
+            if (e.deltaY <= 0 || e.ctrlKey || state.loading || Date.now() < wheelReadyAt) return;
+            const btn = inlineStatus.querySelector('button[data-um-wheel]');
+            if (!btn || btn.getBoundingClientRect().top >= container.getBoundingClientRect().bottom) return;
+            state.paused = false;
+            wheelReadyAt = Infinity;
+            loadMore(true).finally(() => { wheelReadyAt = Date.now() + _UM_WHEEL_COOLDOWN_MS; });
+        }, { passive: true });
 
         await loadMore();
     }
