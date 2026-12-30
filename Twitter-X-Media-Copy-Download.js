@@ -9,7 +9,7 @@
 // @name:fr      Twitter / X — Copier & Télécharger les Médias
 // @name:ru      Twitter / X — Копирование и загрузка медиа
 // @namespace    https://greasyfork.org/en/users/1575945-star-tanuki07
-// @version      3.6.4.0
+// @version      3.6.4.2
 // @homepageURL  https://github.com/Startanuki07
 // @license      MIT
 // @author       Star_tanuki07
@@ -523,6 +523,12 @@ const _callPageFn = (fn, thisArg, args) => Reflect.apply(fn, thisArg, args);
         return sr.width * sr.height <= r.width * r.height * _AP_PLAYER_AREA_RATIO;
     }
 
+    function _apInXLightbox(video) {
+        return /\/status\/\d+\/(photo|video)\/\d+/.test(location.pathname)
+            && !!video.closest('[aria-modal="true"], [role="dialog"], #layers')
+            && !video.closest('article');
+    }
+
     function _initAutoplayGuard() {
         const opts = { capture: true, passive: true };
         const record = (e, x, y) => {
@@ -537,6 +543,7 @@ const _callPageFn = (fn, thisArg, args) => Reflect.apply(fn, thisArg, args);
             const v = e.target;
             if (v?.tagName !== 'VIDEO' || _apOwnVideos.has(v) || !_apBlocked()) return;
             if (v === document.pictureInPictureElement || _apUserStarted(v)) return;
+            if (_apInXLightbox(v)) return;
             v.pause();
         }, true);
     }
@@ -633,7 +640,7 @@ const _callPageFn = (fn, thisArg, args) => Reflect.apply(fn, thisArg, args);
             sp_grp_browse:             '🧭  Browse & Pin',
             sp_tip_grp_browse:         'Media Wall, the avatar shortcut, and drag-to-pin floating cards.',
             sp_disable_autoplay:       'Disable Autoplay',
-            sp_disable_autoplay_desc:  'Videos and GIFs stay paused until you play them yourself. Does not apply to the Media Wall tab.',
+            sp_disable_autoplay_desc:  'Videos and GIFs stay paused until you play them; opening a lightbox or player still plays. Does not apply to the Media Wall tab.',
             sp_avatar_to_um_label: 'Open Media Wall instead',
             sp_avatar_to_um_disabled_tip: 'Enable Media Wall Tab first to use this option',
             sp_avatar_to_um_on_tip: 'Clicking the avatar shortcut opens the Media Wall instead of the /media page',
@@ -1071,7 +1078,7 @@ const _callPageFn = (fn, thisArg, args) => Reflect.apply(fn, thisArg, args);
             sp_grp_browse:             '🧭  瀏覽與釘選',
             sp_tip_grp_browse:         '媒體牆、頭像捷徑，以及拖曳釘選浮動卡片的設定。',
             sp_disable_autoplay:       '停用自動播放',
-            sp_disable_autoplay_desc:  '影片與 GIF 一律保持暫停，直到你自己按下播放。不包括媒體牆分頁。',
+            sp_disable_autoplay_desc:  '影片與 GIF 保持暫停，直到你自己播放；開啟燈箱或播放器時照常播放。不包括媒體牆分頁。',
             sp_avatar_to_um_label: '改為開啟媒體牆',
             sp_avatar_to_um_disabled_tip: '請先開啟「Media Wall Tab」才能使用此選項',
             sp_avatar_to_um_on_tip: '點擊頭像捷徑會開啟媒體牆，而非前往 /media 頁面',
@@ -1509,7 +1516,7 @@ const _callPageFn = (fn, thisArg, args) => Reflect.apply(fn, thisArg, args);
             sp_grp_browse:             '🧭  浏览与固定',
             sp_tip_grp_browse:         '媒体墙、头像快捷入口，以及拖拽固定浮动卡片的设置。',
             sp_disable_autoplay:       '停用自动播放',
-            sp_disable_autoplay_desc:  '视频与 GIF 一律保持暂停，直到你自己点击播放。不包括媒体墙分页。',
+            sp_disable_autoplay_desc:  '视频与 GIF 保持暂停，直到你自己播放；打开灯箱或播放器时照常播放。不包括媒体墙分页。',
             sp_avatar_to_um_label: '改为打开媒体墙',
             sp_avatar_to_um_disabled_tip: '请先打开「Media Wall Tab」才能使用此选项',
             sp_avatar_to_um_on_tip: '点击头像快捷方式会打开媒体墙，而非前往 /media 页面',
@@ -1947,7 +1954,7 @@ const _callPageFn = (fn, thisArg, args) => Reflect.apply(fn, thisArg, args);
             sp_grp_browse:             '🧭  閲覧とピン留め',
             sp_tip_grp_browse:         'メディアウォール、アバターのショートカット、ドラッグでのピン留めに関する設定。',
             sp_disable_autoplay:       '自動再生を無効化',
-            sp_disable_autoplay_desc:  '動画と GIF は、自分で再生するまで一時停止のままになります。メディアウォールタブには適用されません。',
+            sp_disable_autoplay_desc:  '動画と GIF は自分で再生するまで一時停止します。ライトボックスやプレーヤーを開くと再生されます。メディアウォールタブには適用されません。',
             sp_avatar_to_um_label: '代わりにメディアウォールを開く',
             sp_avatar_to_um_disabled_tip: 'このオプションを使うには先に「Media Wall Tab」を有効にしてください',
             sp_avatar_to_um_on_tip: 'アバターショートカットをクリックすると /media ページではなくメディアウォールが開きます',
@@ -2385,7 +2392,7 @@ const _callPageFn = (fn, thisArg, args) => Reflect.apply(fn, thisArg, args);
             sp_grp_browse:             '🧭  탐색 및 고정',
             sp_tip_grp_browse:         '미디어 월, 아바타 바로가기, 드래그 고정 플로팅 카드 설정.',
             sp_disable_autoplay:       '자동 재생 끄기',
-            sp_disable_autoplay_desc:  '동영상과 GIF는 직접 재생하기 전까지 일시정지 상태로 유지됩니다. 미디어 월 탭에는 적용되지 않습니다.',
+            sp_disable_autoplay_desc:  '동영상과 GIF는 직접 재생하기 전까지 일시정지됩니다. 라이트박스나 플레이어를 열면 재생됩니다. 미디어 월 탭에는 적용되지 않습니다.',
             sp_avatar_to_um_label: '대신 미디어 월 열기',
             sp_avatar_to_um_disabled_tip: '이 옵션을 사용하려면 먼저 "Media Wall Tab"을 켜주세요',
             sp_avatar_to_um_on_tip: '아바타 바로가기를 클릭하면 /media 페이지 대신 미디어 월이 열립니다',
@@ -2823,7 +2830,7 @@ const _callPageFn = (fn, thisArg, args) => Reflect.apply(fn, thisArg, args);
             sp_grp_browse:             '🧭  Explorar y fijar',
             sp_tip_grp_browse:         'Media Wall, el acceso directo del avatar y las tarjetas flotantes fijadas al arrastrar.',
             sp_disable_autoplay:       'Desactivar reproducción automática',
-            sp_disable_autoplay_desc:  'Los videos y GIF permanecen en pausa hasta que tú los reproduzcas. No se aplica a la pestaña Media Wall.',
+            sp_disable_autoplay_desc:  'Los videos y GIF quedan en pausa hasta que los reproduzcas; al abrir el visor o el reproductor sí se reproducen. No se aplica a la pestaña Media Wall.',
             sp_avatar_to_um_label: 'Abrir el Muro de Medios en su lugar',
             sp_avatar_to_um_disabled_tip: 'Activa primero "Media Wall Tab" para usar esta opción',
             sp_avatar_to_um_on_tip: 'Al hacer clic en el atajo del avatar se abrirá el Muro de Medios en lugar de la página /media',
@@ -3261,7 +3268,7 @@ const _callPageFn = (fn, thisArg, args) => Reflect.apply(fn, thisArg, args);
             sp_grp_browse:             '🧭  Navegar e fixar',
             sp_tip_grp_browse:         'Media Wall, o atalho do avatar e os cartões flutuantes fixados ao arrastar.',
             sp_disable_autoplay:       'Desativar reprodução automática',
-            sp_disable_autoplay_desc:  'Vídeos e GIFs ficam pausados até você reproduzi-los. Não se aplica à aba Media Wall.',
+            sp_disable_autoplay_desc:  'Vídeos e GIFs ficam pausados até você reproduzi-los; ao abrir o lightbox ou o player, eles tocam. Não se aplica à aba Media Wall.',
             sp_avatar_to_um_label: 'Abrir o Mural de Mídia em vez disso',
             sp_avatar_to_um_disabled_tip: 'Ative primeiro o "Media Wall Tab" para usar esta opção',
             sp_avatar_to_um_on_tip: 'Clicar no atalho do avatar abrirá o Mural de Mídia em vez da página /media',
@@ -3699,7 +3706,7 @@ const _callPageFn = (fn, thisArg, args) => Reflect.apply(fn, thisArg, args);
             sp_grp_browse:             '🧭  Parcourir et épingler',
             sp_tip_grp_browse:         'Media Wall, le raccourci d’avatar et les cartes flottantes épinglées par glisser.',
             sp_disable_autoplay:       'Désactiver la lecture automatique',
-            sp_disable_autoplay_desc:  'Les vidéos et les GIF restent en pause tant que vous ne les lancez pas. Ne s\u2019applique pas \u00e0 l\u2019onglet Media Wall.',
+            sp_disable_autoplay_desc:  'Les vidéos et GIF restent en pause tant que vous ne les lancez pas ; la visionneuse et le lecteur les lisent. Ne s\u2019applique pas \u00e0 l\u2019onglet Media Wall.',
             sp_avatar_to_um_label: 'Ouvrir le Mur de M\u00e9dias \u00e0 la place',
             sp_avatar_to_um_disabled_tip: 'Activez d\u2019abord \u00ab Media Wall Tab \u00bb pour utiliser cette option',
             sp_avatar_to_um_on_tip: 'Cliquer sur le raccourci de l\u2019avatar ouvrira le Mur de M\u00e9dias au lieu de la page /media',
@@ -4137,7 +4144,7 @@ const _callPageFn = (fn, thisArg, args) => Reflect.apply(fn, thisArg, args);
             sp_grp_browse:             '🧭  Просмотр и закрепление',
             sp_tip_grp_browse:         'Media Wall, ярлык аватара и плавающие карточки, закреплённые перетаскиванием.',
             sp_disable_autoplay:       'Отключить автовоспроизведение',
-            sp_disable_autoplay_desc:  'Видео и GIF остаются на паузе, пока вы не запустите их сами. Не распространяется на вкладку Media Wall.',
+            sp_disable_autoplay_desc:  'Видео и GIF на паузе, пока вы их не запустите; в лайтбоксе и плеере они воспроизводятся. Не распространяется на вкладку Media Wall.',
             sp_avatar_to_um_label: 'Открывать медиастену вместо этого',
             sp_avatar_to_um_disabled_tip: 'Сначала включите «Media Wall Tab», чтобы использовать эту опцию',
             sp_avatar_to_um_on_tip: 'Клик по значку на аватаре откроет медиастену вместо страницы /media',
@@ -9479,7 +9486,7 @@ const _callPageFn = (fn, thisArg, args) => Reflect.apply(fn, thisArg, args);
                 );
                 const apDesc = document.createElement('span');
                 apDesc.className = 'tm-sp-row-desc';
-                apDesc.textContent = T.sp_disable_autoplay_desc || 'Videos and GIFs stay paused until you play them yourself.';
+                apDesc.textContent = T.sp_disable_autoplay_desc || 'Videos and GIFs stay paused until you play them; opening a lightbox or player still plays.';
                 apRow.querySelector('.tm-sp-row-left').appendChild(apDesc);
                 grpMedia.append(apRow);
             }
@@ -17937,7 +17944,7 @@ const _callPageFn = (fn, thisArg, args) => Reflect.apply(fn, thisArg, args);
         const video = document.createElement('video');
         video.controls = true;
         _apOwnVideos.add(video);
-        video.autoplay = !_apBlocked();
+        video.autoplay = true;
         video.volume = Math.max(0, Math.min(1, parseFloat(GM_getValue(KEY_VIDEO_VOLUME, '1')) || 1));
         video.addEventListener('volumechange', () => {
             GM_setValue(KEY_VIDEO_VOLUME, String(video.volume));
@@ -18046,7 +18053,7 @@ const _callPageFn = (fn, thisArg, args) => Reflect.apply(fn, thisArg, args);
 
         function updatePlayer() {
             video.src = videoUrls[currentIndex];
-            if (!_apBlocked()) video.play().catch(() => {});
+            video.play().catch(() => {});
             video.playbackRate = parseFloat(_speed) || 1;
             video.loop = _loop;
             if (total > 1) {
@@ -23571,7 +23578,9 @@ const _callPageFn = (fn, thisArg, args) => Reflect.apply(fn, thisArg, args);
         let baseArea = rect.width * rect.width;
         if (opts.fitMediaArea && rect.height > 0) {
             const shownW = Math.min(rect.width, rect.height * ratio);
-            baseArea = Math.min(baseArea, shownW * shownW / ratio);
+            baseArea = shownW * shownW / ratio;
+        } else if (opts.coverBoxArea) {
+            baseArea = Math.max(baseArea, rect.width * rect.height);
         }
         let targetArea = baseArea * AREA_MULT;
         if (_umSizeBoostOn) targetArea *= _UM_SIZE_BOOST_RATIO * _UM_SIZE_BOOST_RATIO;
@@ -23966,9 +23975,9 @@ const _callPageFn = (fn, thisArg, args) => Reflect.apply(fn, thisArg, args);
 
                 if (isVideo) mediaEl.pause();
 
-                const media = isVideo ? _tlBuildVideoMediaPlaceholder(mediaEl) : _tlBuildImageMedia(mediaEl);
+                const media = isVideo ? _tlBuildVideoMediaPlaceholder(mediaEl, container) : _tlBuildImageMedia(mediaEl);
                 const thumbSrc = isVideo ? (mediaEl.getAttribute('poster') || '') : (mediaEl.currentSrc || mediaEl.src);
-                const { ov } = _umCreateFocusOverlay(container, media, { areaMult: 1.69, deferVideoPlay: isVideo, thumbSrc, fitMediaArea: isVideo });
+                const { ov } = _umCreateFocusOverlay(container, media, { areaMult: 1.69, deferVideoPlay: isVideo, thumbSrc, fitMediaArea: isVideo, coverBoxArea: !isVideo });
                 _umPinFloat(ov);
 
                 ov.style.transition = 'none';
@@ -24010,15 +24019,23 @@ const _callPageFn = (fn, thisArg, args) => Reflect.apply(fn, thisArg, args);
         };
     }
 
-    function _tlBuildVideoMediaPlaceholder(video) {
+    function _tlBuildVideoMediaPlaceholder(video, container) {
         const src = video.currentSrc || video.src || video.querySelector('source')?.src || '';
+        const poster = video.getAttribute('poster') || '';
+        const posterImg = Array.from(container.querySelectorAll('img'))
+            .find(i => i.getAttribute('src') === poster && i.naturalWidth && i.naturalHeight);
+        const box = container.getBoundingClientRect();
+        const [w, h] = video.videoWidth && video.videoHeight ? [video.videoWidth, video.videoHeight]
+            : posterImg ? [posterImg.naturalWidth, posterImg.naturalHeight]
+            : box.width && box.height ? [box.width, box.height]
+            : [16, 9];
         if (src && !src.startsWith('blob:')) {
-            return { kind: 'video', url: null, videoUrl: src, w: video.videoWidth || 16, h: video.videoHeight || 9 };
+            return { kind: 'video', url: null, videoUrl: src, w, h };
         }
         return {
             kind: 'photo',
             url: video.getAttribute('poster') || '',
-            w: video.videoWidth || 16, h: video.videoHeight || 9,
+            w, h,
             _tlPending: true,
         };
     }
