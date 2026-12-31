@@ -9,7 +9,7 @@
 // @name:fr      Twitter / X — Copier & Télécharger les Médias
 // @name:ru      Twitter / X — Копирование и загрузка медиа
 // @namespace    https://greasyfork.org/en/users/1575945-star-tanuki07
-// @version      3.6.4.2
+// @version      3.6.4.6
 // @homepageURL  https://github.com/Startanuki07
 // @license      MIT
 // @author       Star_tanuki07
@@ -15609,6 +15609,7 @@ const _callPageFn = (fn, thisArg, args) => Reflect.apply(fn, thisArg, args);
                 transition: opacity 0.22s ease;
             }
             #tm-hist-dock-tab:hover { width: 9px; transition: width 0.18s ease, opacity 0.22s ease; }
+            html[data-xtg-on] #tm-hist-dock-tab .tm-dock-hotzone { width: 16px !important; }
 
             #tm-hist-dock-tab.style-ruler {
                 background: ${C.border};
@@ -23563,6 +23564,18 @@ const _callPageFn = (fn, thisArg, args) => Reflect.apply(fn, thisArg, args);
         _umSwapPhoto(ov, ov._umOrigPhotoUrl);
     }
 
+    const _UM_TL_AREA_MULT = 1.69;
+    const _UM_TL_MEDIA_W = 516, _UM_TL_MEDIA_MAX_H = 510;
+    function _umTimelineSizeOpts(media) {
+        const ratio = (media.w && media.h) ? media.w / media.h : 1;
+        const width = Math.min(_UM_TL_MEDIA_W, _UM_TL_MEDIA_MAX_H * ratio);
+        const isVideo = media.kind !== 'photo';
+        return {
+            areaMult: _UM_TL_AREA_MULT, sizeBox: { width, height: width / ratio },
+            fitMediaArea: isVideo, coverBoxArea: !isVideo,
+        };
+    }
+
     function _umCreateFocusOverlay(cell, media, opts = {}) {
         const rect = cell.getBoundingClientRect();
         const ov = document.createElement('div');
@@ -23575,12 +23588,13 @@ const _callPageFn = (fn, thisArg, args) => Reflect.apply(fn, thisArg, args);
         const vw = window.innerWidth, vh = window.innerHeight;
         const ratio = (media.w && media.h) ? media.w / media.h : 1;
         const AREA_MULT = opts.areaMult ?? (1.8 * 1.8 / (9 / 16));
-        let baseArea = rect.width * rect.width;
-        if (opts.fitMediaArea && rect.height > 0) {
-            const shownW = Math.min(rect.width, rect.height * ratio);
+        const box = opts.sizeBox ?? rect;
+        let baseArea = box.width * box.width;
+        if (opts.fitMediaArea && box.height > 0) {
+            const shownW = Math.min(box.width, box.height * ratio);
             baseArea = shownW * shownW / ratio;
         } else if (opts.coverBoxArea) {
-            baseArea = Math.max(baseArea, rect.width * rect.height);
+            baseArea = Math.max(baseArea, box.width * box.height);
         }
         let targetArea = baseArea * AREA_MULT;
         if (_umSizeBoostOn) targetArea *= _UM_SIZE_BOOST_RATIO * _UM_SIZE_BOOST_RATIO;
@@ -23656,7 +23670,7 @@ const _callPageFn = (fn, thisArg, args) => Reflect.apply(fn, thisArg, args);
         if (_umFocusedCell && _umFocusedCell._umSourceCell === cell) { _umCollapseOverlay(_umFocusedCell); return; }
         if (_umFocusedCell) _umCollapseOverlay(_umFocusedCell);
 
-        const { ov, left, top } = _umCreateFocusOverlay(cell, media, { userGesture: true });
+        const { ov, left, top } = _umCreateFocusOverlay(cell, media, { ..._umTimelineSizeOpts(media), userGesture: true });
         _umFocusedCell = ov;
 
         requestAnimationFrame(() => requestAnimationFrame(() => {
@@ -23687,7 +23701,7 @@ const _callPageFn = (fn, thisArg, args) => Reflect.apply(fn, thisArg, args);
 
                 if (_umFocusedCell) _umCollapseOverlay(_umFocusedCell);
 
-                const { ov } = _umCreateFocusOverlay(cell, media, { userGesture: true });
+                const { ov } = _umCreateFocusOverlay(cell, media, { ..._umTimelineSizeOpts(media), userGesture: true });
                 _umPinFloat(ov);
 
                 ov.style.transition = 'none';
@@ -23943,6 +23957,12 @@ const _callPageFn = (fn, thisArg, args) => Reflect.apply(fn, thisArg, args);
         return firstPositioned || mediaEl.parentElement;
     }
 
+    const _TL_NATIVE_CELL_W = 600;
+    function _tlColumnZoom(container) {
+        const width = container.closest('[data-xtg-card]')?.getBoundingClientRect().width;
+        return width ? Math.max(1, _TL_NATIVE_CELL_W / width) : 1;
+    }
+
     function _tlAttachDragHandle(container, mediaEl, isVideo) {
         if (_processedTlDragHandles.has(container)) return;
         _processedTlDragHandles.add(container);
@@ -23977,7 +23997,8 @@ const _callPageFn = (fn, thisArg, args) => Reflect.apply(fn, thisArg, args);
 
                 const media = isVideo ? _tlBuildVideoMediaPlaceholder(mediaEl, container) : _tlBuildImageMedia(mediaEl);
                 const thumbSrc = isVideo ? (mediaEl.getAttribute('poster') || '') : (mediaEl.currentSrc || mediaEl.src);
-                const { ov } = _umCreateFocusOverlay(container, media, { areaMult: 1.69, deferVideoPlay: isVideo, thumbSrc, fitMediaArea: isVideo, coverBoxArea: !isVideo });
+                const areaMult = _UM_TL_AREA_MULT * _tlColumnZoom(container) ** 2;
+                const { ov } = _umCreateFocusOverlay(container, media, { areaMult, deferVideoPlay: isVideo, thumbSrc, fitMediaArea: isVideo, coverBoxArea: !isVideo });
                 _umPinFloat(ov);
 
                 ov.style.transition = 'none';
